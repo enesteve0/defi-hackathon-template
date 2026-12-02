@@ -31,7 +31,7 @@ Remotes: `origin` = private working repo, `fork` = public fork of the template (
 - [ ] Demo flow on chain; tx hashes in README 3.2 and `hackathon.json`
 - [ ] README sections 1–16 filled; `hackathon.json` complete; mocks declared in README 13, `hackathon.json` and the UI
 - [ ] Evening: feature freeze; demo video (2.5 minutes at most, public link)
-- [ ] `git fetch upstream fork`; `git merge-base --is-ancestor fork/main main` (if the template moved, merge it; never force-push)
+- [ ] `git fetch --multiple upstream fork`; `git merge-base --is-ancestor fork/main main` (if the template moved, merge it; never force-push)
 
 ## D3, Sat Dec 5: Arkhaus İstanbul
 - [ ] At the venue by 11:00
