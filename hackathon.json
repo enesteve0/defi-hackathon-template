@@ -49,6 +49,31 @@
       "what": "Swap while the session was open: LP fee 0.05%, no band",
       "chainId": 43113,
       "txHash": "0x1eccf2f3cb3e20da943ed5139eb8ebc94fe7073a3c3a85b1232add4479a7583f"
+    },
+    {
+      "what": "Reference frozen: Chainlink round 965, published before the close",
+      "chainId": 43113,
+      "txHash": "0xe4f9af1b7decf7a29d15cb7fe8f719e13d4d05729ef81e5e2ef90eb7b166d6ed"
+    },
+    {
+      "what": "Corrective swap while closed: ends closer to the band, still outside it (LP fee 0.30%)",
+      "chainId": 43113,
+      "txHash": "0x891b2a63d42f41574a9288037df1fdb206c8a6bb93b88af7ddc59909c6532670"
+    },
+    {
+      "what": "Corrective swap while closed: ends inside the band (LP fee 0.30%)",
+      "chainId": 43113,
+      "txHash": "0xa25e27c0a02b7d1ef88c5aeae2fe46923fd360257dda244f3a72e9460f76911f"
+    },
+    {
+      "what": "In-band swap while closed (LP fee 0.30%)",
+      "chainId": 43113,
+      "txHash": "0x63e46b0fbd940c8d7b1a949da329b6ae24bf74bf01338be3e6b9920d7fdd344e"
+    },
+    {
+      "what": "A tenth of the liquidity removed while the band applies",
+      "chainId": 43113,
+      "txHash": "0x05c9423cf33b21c865bc006bd6f240cb46a15b7744f36baf2b55721b5540f9df"
     }
   ],
   "mocked": [],

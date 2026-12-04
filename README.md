@@ -97,11 +97,11 @@ How the hook is deployed:
 | The pool is initialized about 110 ticks above the reference, outside the band, on purpose | Avalanche Fuji | [`0x43685472…5fad`](https://testnet.snowtrace.io/tx/0x436854723868e227e3823e0b5d017507ab8d5e809a73463f94e11f90b2555fad) |
 | Liquidity is added through the organizers' PositionManager (position 12) | Avalanche Fuji | [`0xc384fdf1…35bb`](https://testnet.snowtrace.io/tx/0xc384fdf1c9231787b653349683aa4060b5563f58d46ce3ac01590013931e35bb) |
 | Swap while the session was still open: the `Swap` event records an LP fee of 500 (0.05%) and no band applies | Avalanche Fuji | [`0x1eccf2f3…583f`](https://testnet.snowtrace.io/tx/0x1eccf2f3cb3e20da943ed5139eb8ebc94fe7073a3c3a85b1232add4479a7583f) |
-| `freeze` stores the last Chainlink round before the close as the reference of this closure | Avalanche Fuji | pending: Fuji deployment |
-| Corrective swap (USDC in): the pool ends closer to the band, still outside it | Avalanche Fuji | pending: Fuji deployment |
-| Corrective swap (USDC in): the pool ends inside the band | Avalanche Fuji | pending: Fuji deployment |
-| In-band swap (EURC in): the pool stays inside the band | Avalanche Fuji | pending: Fuji deployment |
-| Partial liquidity withdrawal (a tenth of the position) while the band applies | Avalanche Fuji | pending: Fuji deployment |
+| `freeze` stores the last Chainlink round before the close (round 965, 1.08362 USD per EUR) as the reference of this closure | Avalanche Fuji | [`0xe4f9af1b…d6ed`](https://testnet.snowtrace.io/tx/0xe4f9af1b7decf7a29d15cb7fe8f719e13d4d05729ef81e5e2ef90eb7b166d6ed) |
+| Corrective swap (USDC in): the pool moves from tick −696 to −707, closer to the band and still outside it (band edge −729); LP fee 0.30% | Avalanche Fuji | [`0x891b2a63…2670`](https://testnet.snowtrace.io/tx/0x891b2a63d42f41574a9288037df1fdb206c8a6bb93b88af7ddc59909c6532670) |
+| Corrective swap (USDC in): the pool ends inside the band, at tick −766; LP fee 0.30% | Avalanche Fuji | [`0xa25e27c0…911f`](https://testnet.snowtrace.io/tx/0xa25e27c0a02b7d1ef88c5aeae2fe46923fd360257dda244f3a72e9460f76911f) |
+| In-band swap (EURC in): the pool stays inside the band, at tick −757; LP fee 0.30% | Avalanche Fuji | [`0x63e46b0f…344e`](https://testnet.snowtrace.io/tx/0x63e46b0fbd940c8d7b1a949da329b6ae24bf74bf01338be3e6b9920d7fdd344e) |
+| Partial liquidity withdrawal (a tenth of position 12) while the band applies | Avalanche Fuji | [`0x05c9423c…f9df`](https://testnet.snowtrace.io/tx/0x05c9423cf33b21c865bc006bd6f240cb46a15b7744f36baf2b55721b5540f9df) |
 
 Two things a reader should know about these transactions:
 
