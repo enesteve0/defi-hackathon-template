@@ -1,10 +1,78 @@
-import { Probe } from "@/components/Probe";
+import { BreakIt } from "@/components/BreakIt";
+import { Footer } from "@/components/Footer";
+import { Header } from "@/components/Header";
+import { Limits } from "@/components/Limits";
+import { Permissions } from "@/components/Permissions";
+import { Receipts } from "@/components/Receipts";
+import { Rehearsal } from "@/components/Rehearsal";
+import { StatusCard } from "@/components/StatusCard";
+import { WalletActions } from "@/components/WalletActions";
+import { Section } from "@/components/ui";
 
 export default function Home() {
   return (
-    <main>
-      <h1>Seans</h1>
-      <Probe />
-    </main>
+    <>
+      <Header />
+      <main className="flex-1">
+        <StatusCard />
+
+        <div className="mt-16 sm:mt-24">
+          <Section
+            id="kirmayi-dene"
+            index="02"
+            title="Kırmayı dene"
+            lead="Bandı zorlayın: bir yön seçin, büyük bir tutar girin ve takasın geçip geçmediğine bakın. Kanca reddederse nedeni, başlangıç ve bitiş fiyatlarıyla birlikte gösterilir."
+          >
+            <BreakIt />
+          </Section>
+
+          <Section
+            id="cuzdan"
+            index="03"
+            title="Gerçek takas ve likidite çekme"
+            lead="Önizlemenin ötesi: kendi cüzdanınızla zincire yazılan işlemler."
+          >
+            <WalletActions />
+          </Section>
+
+          <Section
+            id="makbuzlar"
+            index="04"
+            title="Makbuzlar"
+            lead="Bu sayfada anlatılan her adımın zincirdeki işlemi. Hiçbiri elle yazılmış bir sonuç değildir; bağlantılar explorer'a gider."
+          >
+            <Receipts />
+          </Section>
+
+          <Section
+            id="izinler"
+            index="05"
+            title="Kanca izinleri"
+            lead="Kancanın neye karışabildiği bir söz değil, adresine yazılı bir gerçektir. Likidite çekme izinleri kapalıysa kanca, LP'nin çıkışında hiç çağrılmaz."
+          >
+            <Permissions />
+          </Section>
+
+          <Section
+            id="prova"
+            index="06"
+            title="Operatör provası"
+            lead="Kural canlıya çıkmadan önce, başka bir havuzda gerçekleşmiş hafta sonu takaslarının üzerinde denendi."
+          >
+            <Rehearsal />
+          </Section>
+
+          <Section
+            id="sinirlar"
+            index="07"
+            title="Dürüst sınırlar"
+            lead="Seans'ın yapmadığı, garanti etmediği ve bilerek basit bıraktığı şeyler."
+          >
+            <Limits />
+          </Section>
+        </div>
+      </main>
+      <Footer />
+    </>
   );
 }
