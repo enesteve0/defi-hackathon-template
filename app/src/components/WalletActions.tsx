@@ -41,9 +41,8 @@ const BUSY: Record<string, string> = {
 function messageOf(error: unknown): string {
   if (error instanceof BaseError) {
     if (error.walk((e) => e instanceof UserRejectedRequestError)) return "İşlem cüzdanda reddedildi.";
-    return error.shortMessage;
   }
-  return "Beklenmeyen bir hata oluştu.";
+  return "İşlem tamamlanamadı. Ağ bağlantınızı ve cüzdanınızı kontrol edip yeniden deneyin.";
 }
 
 function Swap() {

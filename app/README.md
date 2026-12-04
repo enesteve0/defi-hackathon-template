@@ -11,12 +11,12 @@ Node 22 and pnpm.
 ```bash
 pnpm install
 pnpm dev                  # http://localhost:3000
-pnpm build && pnpm start  # production build
+pnpm build && pnpm start  # static export in out/, served on http://localhost:3000
 pnpm lint
 pnpm test                 # calendar, price, permission-bit and formatting math
 ```
 
-To deploy, set the project root to `app/`. No environment variables are needed.
+`pnpm build` writes a static site to `out/` (`output: "export"`); any static host can serve it. Set `NEXT_PUBLIC_BASE_PATH` (for example `/repository-name`) at build time when the site is not served from the domain root.
 
 ## Configuration
 

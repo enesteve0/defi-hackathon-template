@@ -12,7 +12,10 @@ export function RefusalNote({ refusal }: { refusal: Refusal }) {
     const upper = usdPerEurFromSqrtX96(refusal.lo);
     const below = end < lower;
     const edge = below ? lower : upper;
-    const startedOutside = start < lower || start > upper;
+    // Outside on the same side as the end: the swap fails to bring the price closer.
+    // Outside on the other side: the swap crosses the whole band and leaves it again.
+    const startedSameSide = below ? start < lower : start > upper;
+    const crossed = below ? start > upper : start < lower;
 
     return (
       <div>
@@ -21,7 +24,12 @@ export function RefusalNote({ refusal }: { refusal: Refusal }) {
           Bu takas havuz fiyatını {fmtRate(start)} USD/EUR&apos;dan {fmtRate(end)} USD/EUR&apos;a
           taşıyacaktı. Bandın {below ? "alt" : "üst"} kenarı {fmtRate(edge)}; bitiş fiyatı kenarın{" "}
           {fmtNumber(Math.abs(ticksBetween(end, edge)), 1)} tick dışında kalıyor
-          {startedOutside ? " ve takas, bandın dışındaki başlangıç fiyatını referansa yaklaştırmıyor" : ""}.
+          {startedSameSide
+            ? "; takas, zaten bandın dışında olan fiyatı referansa yaklaştırmıyor"
+            : crossed
+              ? "; takas bandın öbür yanından başlayıp bandı boydan boya geçiyor ve karşı kenardan dışarı çıkıyor"
+              : ""}
+          .
           Takas geri alınır; havuz fiyatı değişmez.
         </p>
         <dl className="num mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-[0.75rem]">
@@ -38,8 +46,9 @@ export function RefusalNote({ refusal }: { refusal: Refusal }) {
           ))}
         </dl>
         <p className="mt-3 text-[0.75rem] leading-relaxed text-faint">
-          Hata üç katmandan çözüldü: V4Quoter&apos;ın UnexpectedRevertBytes sarmalı, PoolManager&apos;ın
-          WrappedError sarmalı ve kancanın OutsideBand hatası.
+          Rakamlar kancanın OutsideBand hatasından okundu; hata, PoolManager&apos;ın WrappedError
+          sarmalının (önizlemede ayrıca V4Quoter&apos;ın UnexpectedRevertBytes sarmalının) içinden
+          çözüldü.
         </p>
       </div>
     );
