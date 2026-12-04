@@ -47,9 +47,9 @@ Remotes: `origin` = private working repo, `fork` = public fork of the template (
 - [x] M0 Setup: Foundry 1.10.1, Slither, pinned `v4-periphery` submodule, Fuji-only deployer wallet (key in `.env` only)
 - [x] M1 Hook and tests: `forge test` 68 passed (50 unit, 13 fork at Fuji block 62,099,874, 4 feed-replay, 1 deploy-script rehearsal)
 - [x] M2 Review gate: independent review returned no critical or high finding; its fixes are in commits 2ef42ba and ea2dd54; Slither 0.11.6 reports 16 results in five detector classes, triaged in README 8.1
-- [ ] M3 Live on Fuji: hook deployed and verified, pool initialized, liquidity, `freeze`, demo transactions recorded
-- [ ] M4 Demo site live on GitHub Pages with the state card, refusal preview and receipts
-- [ ] M5 README sections 1–16 and `hackathon.json` complete; checker passes except the video link
+- [x] M3 Live on Fuji: hook `0x45c0…60C0` deployed and verified; pool, liquidity, an open-session swap, `freeze` at the close, and four demo transactions inside the closure, all in README 3.2 and `hackathon.json`
+- [x] M4 Demo site live on GitHub Pages: state card from the hook, refusal preview through the quoter (checked live at 01:02), receipts
+- [x] M5 README sections 1–16 and `hackathon.json` complete; online checker fails only on the video link
 - [ ] M6 Video link added; `node scripts/check-submission.mjs` exits 0
 - [ ] M7 Owner pushes the fork and submits on the team page
 
