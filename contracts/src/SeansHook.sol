@@ -97,6 +97,7 @@ contract SeansHook is IHooks, ISeansHook {
             Currency.unwrap(currency0) >= Currency.unwrap(currency1) || tickSpacing < TickMath.MIN_TICK_SPACING
                 || tickSpacing > TickMath.MAX_TICK_SPACING
         ) revert PoolNotAllowed();
+        if (initializer == address(0)) revert InitializerOnly();
         if (feed.decimals() != 8) revert UnexpectedDecimals();
         if (
             IERC20Decimals(Currency.unwrap(currency0)).decimals()
