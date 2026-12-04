@@ -1,0 +1,22 @@
+{
+  "chainId": 43113,
+  "rpcUrl": "https://api.avax-test.network/ext/bc/C/rpc",
+  "explorer": "https://testnet.snowtrace.io",
+  "organizer": {
+    "poolManager": "0x908fEB9E2B24b6ef4DE9FA377740214f770B4472",
+    "swapRouter": "0x58C4Ac39F853dEC20fCfb95CFb6A837801783D84",
+    "positionManager": "0x08Ee70759839fDCf0eC783768572fcF8728229F3",
+    "quoter": "0x2662b148559b8dCb86fC58C4C41583734E227730",
+    "stateView": "0x66b21fa542CcCB3584B15C4191D21d2DB76E34F1",
+    "permit2": "0x000000000022D473030F116dDEE9F6B43aC78BA3"
+  },
+  "tokens": {
+    "usdc": { "address": "0x5425890298aed601595a70AB815c96711a31Bc65", "symbol": "USDC", "decimals": 6 },
+    "eurc": { "address": "0x5E44db7996c682E92a960b65AC713a54AD815c6B", "symbol": "EURC", "decimals": 6 }
+  },
+  "feed": { "address": "0x9F5c46674d14ec1ba3877f3eE3e7D93D138221f0", "description": "EUR / USD", "decimals": 8 },
+  "hook": null,
+  "pool": { "fee": 8388608, "tickSpacing": 1, "poolId": null, "positionTokenId": null },
+  "session": { "closeOffset": 165600, "closureLength": 172800, "bandTicks": 75, "feeOpen": 500, "feeProtected": 3000 },
+  "receipts": []
+}

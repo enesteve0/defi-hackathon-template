@@ -1,6 +1,6 @@
 # DeFi Hackathon: task list
 
-Private notes and the event analysis: `notes/` (local only, kept out of git by `.git/info/exclude`).
+Private knowledge base, sources, and event analysis: `notes/INDEX.md` (local only, kept out of git by `.git/info/exclude`).
 
 Rules:
 - Tick an item only with evidence (test output, tx hash, URL).
@@ -15,8 +15,10 @@ Remotes: `origin` = private working repo, `fork` = public fork of the template (
 - [x] Private working repo from the template, template history kept
 - [x] Empty public fork `enesteve0/defi-hackathon-template`, linked as remote `fork`
 - [x] Participant notice removed from the README
-- [ ] Pick the idea and the product name
-- [ ] Spike: the price feed and Fuji DEX contracts the idea depends on answer on Fuji
+- [x] Local hackathon knowledge base organized under `notes/INDEX.md`
+- [x] Private 4Vision team page link received (stored locally in git-excluded `notes/`, never committed)
+- [x] Choose Seans as the working product for Trading & Liquidity
+- [x] Check the Chainlink EUR/USD feed and verify Seans swap and liquidity paths on the organizers' Fuji DEX in a local fork
 - [ ] Fresh Fuji-only deployer key in `.env`; test AVAX from the Builder Console faucet; sandbox tokens from the DEX ClaimFaucet
 
 ## D1, Thu Dec 3: contracts
@@ -26,20 +28,30 @@ Remotes: `origin` = private working repo, `fork` = public fork of the template (
 - [ ] Slither run; README 8.1 risk table started
 
 ## D2, Fri Dec 4: product
-- [ ] Morning: pre-hackathon form (repo link = the fork)
+- [ ] Before 13:00: save the pre-hackathon form on the 4Vision team page
 - [ ] Frontend (Next.js, wagmi/viem) on Vercel, talking to the Fuji contracts
 - [ ] Demo flow on chain; tx hashes in README 3.2 and `hackathon.json`
 - [ ] README sections 1–16 filled; `hackathon.json` complete; mocks declared in README 13, `hackathon.json` and the UI
-- [ ] Evening: feature freeze; demo video (2.5 minutes at most, public link)
-- [ ] `git fetch --multiple upstream fork`; `git merge-base --is-ancestor fork/main main` (if the template moved, merge it; never force-push)
+- [ ] Evening: feature freeze; demo video (2.5 minutes at most, public link; optionally use organizers' `.pptx`/`.pdf` deck template for opening slides before the live demo)
+- [ ] `git fetch --multiple upstream fork`; `git merge-base --is-ancestor fork/master master` (if `upstream/main` moved, merge it; never force-push)
 
 ## D3, Sat Dec 5: Arkhaus İstanbul
 - [ ] At the venue by 11:00
 - [ ] Bug fixes and UI polish only
 - [ ] Short answers to the jury's nine questions in README section 15
 - [ ] 16:00: `node scripts/check-submission.mjs` passes
-- [ ] Rename the fork to the product name; `git push fork main`; enable Actions on the fork; `links.repository` = fork URL
+- [ ] Rename the fork to the product name; `git push fork master`; enable Actions on the fork; `links.repository` = fork URL
 - [ ] Before 16:30: the owner submits on the dashboard (description, fork link, video, live demo, contract addresses)
+
+## Build milestones (Fri Dec 4 evening → Sat Dec 5 16:30)
+- [x] M0 Setup: Foundry 1.10.1, Slither, pinned `v4-periphery` submodule, Fuji-only deployer wallet (key in `.env` only)
+- [x] M1 Hook and tests: `forge test` 55 passed (43 unit, 11 fork at Fuji block 62,099,874, 1 deploy-script rehearsal)
+- [ ] M2 Review gate: independent review closed, Slither results triaged in README 8.1
+- [ ] M3 Live on Fuji: hook deployed and verified, pool initialized, liquidity, `freeze`, demo transactions recorded
+- [ ] M4 Demo site live on GitHub Pages with the state card, refusal preview and receipts
+- [ ] M5 README sections 1–16 and `hackathon.json` complete; checker passes except the video link
+- [ ] M6 Video link added; `node scripts/check-submission.mjs` exits 0
+- [ ] M7 Owner pushes the fork and submits on the team page
 
 ## Review
 To fill in after the event.
