@@ -34,7 +34,8 @@ export const RECEIPT_KINDS = [
 
 export type ReceiptKind = (typeof RECEIPT_KINDS)[number];
 
-export type Receipt = { what: string; txHash: Hex; kind: ReceiptKind };
+/** `other` is any kind this build does not know yet; it still gets its explorer link. */
+export type Receipt = { what: string; txHash: Hex; kind: ReceiptKind | "other" };
 
 export type HookDeployment = {
   address: Address;
@@ -129,14 +130,13 @@ function tokenId(value: string | number | null, path: string): bigint | null {
 }
 
 function receipt(value: RawConfig["receipts"][number], index: number): Receipt {
-  const path = `receipts[${index}]`;
-  if (!RECEIPT_KINDS.includes(value.kind as ReceiptKind)) {
-    fail(`${path}.kind`, `"${value.kind}" is not one of ${RECEIPT_KINDS.join(", ")}`);
-  }
+  const known = RECEIPT_KINDS.find((kind) => kind === value.kind);
   return {
     what: String(value.what),
-    txHash: hash(value.txHash, `${path}.txHash`),
-    kind: value.kind as ReceiptKind,
+    // A wrong hash would publish a dead link, so it fails the build; an
+    // unknown kind only loses its label.
+    txHash: hash(value.txHash, `receipts[${index}].txHash`),
+    kind: known ?? "other",
   };
 }
 
