@@ -25,14 +25,14 @@ Seans is Turkish for a trading session. Terms used on this page:
 | **Challenge / track** | Trading & Liquidity |
 | **Short description** | Tokenized stocks and FX stablecoins trade in AMM pools around the clock while the markets that price them close, and a standard pool has no rule for those hours. Seans is a Uniswap v4 hook for one USDC/EURC pool on Avalanche Fuji: while the FX market is closed, a swap must end inside a band of 75 ticks either side of the last Chainlink EUR/USD price published before the close, or bring the pool closer to that band. The hook holds no tokens, has no owner, and has no callback on adding or removing liquidity, so it cannot stop an LP from leaving. |
 | **Repository** | https://github.com/enesteve0/defi-hackathon-template |
-| **Live demo** | https://enesteve0.github.io/seans-demo/ (shows live values once the hook is deployed; pending: Fuji deployment) |
+| **Live demo** | https://enesteve0.github.io/seans-demo/ (reads the live hook, pool and feed on Fuji) |
 | **Demo video** | pending: recording (2.5 minutes at most, public link) |
 | **Pitch deck** | pending: owner (optional row) |
 | **Network** | Avalanche Fuji (43113) |
 | **L1 bonus claimed** | No |
 | **Tech stack** | Solidity 0.8.26, Foundry, Uniswap v4 (hook), Chainlink data feed, Next.js, wagmi, viem, Tailwind CSS |
 | **Team** | Enes Özkan (solo), see [Team](#14-team) |
-| **Status** | Partially working. The hook is complete and its test suite passes, including tests against the live Fuji contracts (section 11). Pending: Fuji deployment, demo transactions, demo video. Nothing is mocked. |
+| **Status** | Working on Fuji. The hook is deployed with verified source, the reference of the current closure is frozen on chain, and the demo transactions in section 3.2 succeeded inside the real weekend closure. The test suite passes, including tests against the live Fuji contracts (section 11). Nothing is mocked. |
 
 ## 2. Event partner technologies
 
@@ -224,7 +224,11 @@ No price is set yet. There is no customer, partner or pilot.
 
 ## 7. Demo
 
-Screenshots: pending: screenshots, after the Fuji deployment.
+Screenshots of the live page, taken on 5 December 2026 at 01:03 Istanbul time, three minutes into the closure:
+
+![The session board: protected, the frozen Chainlink round 965, the pool price inside the band](docs/assets/seans-state-card.jpg)
+
+![The refusal preview: a 2 USDC sale is refused with OutsideBand; the largest passing size is about 1.15 USDC](docs/assets/seans-refusal-preview.jpg)
 
 **How to try it:** under two minutes, no wallet needed. The page is in Turkish; the labels below are quoted as they appear, with a translation.
 
@@ -237,14 +241,16 @@ Screenshots: pending: screenshots, after the Fuji deployment.
 
 Further down, "Operatör provası" ("operator rehearsal") shows the dataset of section 15, and "Dürüst sınırlar" ("honest limits") lists the limits of section 13 with every contract address.
 
-State of the page while this README is a draft:
+State of the page:
 
 | Part of the page | State |
 |---|---|
-| Session state from the calendar and the live Chainlink feed, countdown, latest round | Built |
-| Receipts list, permission card, rehearsal section, limits | Built. The receipts list is empty and the permission card shows the expected bits until there is a deployed hook: pending: Fuji deployment. |
-| Frozen round, pool price and distance from the band (step 2) | Not connected yet: pending: frontend build and Fuji deployment. Until then the page shows "Kanca henüz deploy edilmedi" ("the hook is not deployed yet") instead of a number. |
-| Refusal preview (step 3) and wallet swap (step 6) | Not connected yet: pending: frontend build and Fuji deployment. |
+| Session state read from the hook (`status()`), countdown, latest Chainlink round | Working |
+| Receipts list, permission card (decoded from the deployed hook's address, with the verified-source badge), rehearsal section, limits | Working |
+| Frozen round, pool price and distance from the band (step 2) | Working: read from `frozen()`, the feed's `getRoundData` and the organizers' StateView |
+| Refusal preview (step 3) | Working: checked on 5 December at 01:02 Istanbul time. A 2 USDC sale is refused with `OutsideBand`, the start and end prices and the band edges are shown, and the largest passing size found was about 1.15 USDC. |
+| Wallet swap (step 6) | Built: connect, balances, approval, swap and the LP fee read from the receipt's `Swap` event. A swap signed through the page has not been made yet; the same router call is proven by the demo transactions in section 3.2. |
+| Liquidity withdrawal button | Not built. The page links the recorded withdrawal of section 3.2. |
 
 ## 8. Architecture
 
@@ -456,14 +462,14 @@ The frontend has its own unit tests: `cd app && pnpm test` runs 16 tests of the 
 
 | Feature | Status | Notes |
 |---|---|---|
-| Weekly calendar and session state | 🟡 Partial | Complete and tested: unit tests, fuzz tests and a replay of a real feed weekend. Live on Fuji: pending: Fuji deployment. |
-| Reference freeze with a proof on chain | 🟡 Partial | Complete and tested against the live Chainlink Fuji feed. The `freeze` transaction: pending: Fuji deployment. |
-| Band rule on swaps, with the 0.30% closed-hours fee | 🟡 Partial | Complete and tested through the organizers' router and PoolManager on a Fuji fork. Demo swaps: pending: Fuji deployment. |
-| Adding and removing liquidity without a hook callback | 🟡 Partial | Tested through the organizers' PositionManager on a Fuji fork, also when no reference can be proven. Demo withdrawal: pending: Fuji deployment. |
-| Open-session path: fee 0.05%, no band | 🟡 Partial | Proven by tests only (`test_openSessionSwap_feeIs500_noBand`, `testFork_openSessionSwap_feeIs500_noBand`). No open-session transaction exists on chain: the hook is deployed inside a weekend closure and the market reopens after judging. |
-| Deployment script, four stages | 🟡 Partial | Three stages are rehearsed on a Fuji fork (`testFork_scriptStages_openPoolAboveBand_thenDemo`): approvals, pool opening and demo transactions. The hook deployment stage runs only when broadcasting. The live run: pending: Fuji deployment. |
-| Verified source on the explorer | ❌ Not started | pending: Fuji deployment. |
-| Demo page | 🟡 Partial | Built: the session state from the calendar and the live Chainlink feed, the receipts list, the permission card, the rehearsal section and the limits. Not connected yet: the values read from the hook and the pool, the refusal preview and the wallet swap: pending: frontend build and Fuji deployment (section 7). |
+| Weekly calendar and session state | 🟡 Partial | Complete and tested: unit tests, fuzz tests and a replay of a real feed weekend. Live on Fuji since 4 December 21:20 UTC; it switched to protected at the 22:00 UTC close. |
+| Reference freeze with a proof on chain | ✅ Working | Round 965 frozen 30 seconds after the close (section 3.2). |
+| Band rule on swaps, with the 0.30% closed-hours fee | ✅ Working | Two corrective swaps and one in-band swap inside the closure, each with fee 3000 in its `Swap` event (section 3.2). The refusal is shown live by the quoter preview. |
+| Adding and removing liquidity without a hook callback | ✅ Working | Liquidity added through the organizers' PositionManager, and a tenth of it removed while the band applied (section 3.2). Also tested on a fork when no reference can be proven. |
+| Open-session path: fee 0.05%, no band | ✅ Working | One swap before the close, with fee 500 in its `Swap` event (section 3.2), and tests (`test_openSessionSwap_feeIs500_noBand`, `testFork_openSessionSwap_feeIs500_noBand`). The reopening falls after judging and is shown by the feed replay tests. |
+| Deployment script, four stages | ✅ Working | Three stages are rehearsed on a Fuji fork (`testFork_scriptStages_openPoolAboveBand_thenDemo`): approvals, pool opening and demo transactions. The hook deployment stage runs only when broadcasting. All four stages ran on Fuji; their broadcast records are in `contracts/broadcast/Seans.s.sol/43113/`. |
+| Verified source on the explorer | ✅ Working | Verified through Routescan; the explorer returns the source of `SeansHook`. |
+| Demo page | ✅ Working | Live on GitHub Pages. Reads the hook, the pool and the feed; the refusal preview runs through the organizers' quoter. No liquidity-withdrawal button (section 7). |
 | Weekend rehearsal dataset | ✅ Working | `scripts/rehearsal/build.mjs` regenerates it from public mainnet data (section 15). |
 | Demo video | ❌ Not started | pending: recording. |
 | Calendar with holidays and daylight-saving shifts | ❌ Not started | Next step. |
@@ -500,7 +506,7 @@ Nothing is mocked: `hackathon.json` → `mocked` is an empty array. The unit tes
 
 **Answers to the questions judges usually ask**
 
-1. **Which parts of the demo run on real contracts and which on mock data?** Everything the demo shows on chain is real: the hook, the organizers' Uniswap v4 contracts, Circle's Fuji USDC and EURC, and the Chainlink Fuji EUR/USD feed. Nothing is mocked. Two things are not shown on chain: the open-session path, which is proven by tests only, and the mainnet rehearsal, which is a labelled dataset and not a transaction. The hook itself is not deployed yet: pending: Fuji deployment.
+1. **Which parts of the demo run on real contracts and which on mock data?** Everything the demo shows on chain is real: the hook, the organizers' Uniswap v4 contracts, Circle's Fuji USDC and EURC, and the Chainlink Fuji EUR/USD feed. Nothing is mocked. Two things are not live transactions: the reopening, which falls after judging and is shown by the feed replay tests, and the mainnet rehearsal, which is a labelled dataset. The hook is deployed at `0x45c0c096526f048271Ff571623e98f1188cf60C0` with verified source.
 2. **What is the biggest security risk, and how did you handle it?** A wrong or stale reference price. The session comes from the calendar and not from the feed's liveness, the reference must be proven on chain to be the last round published before the close, and if no round can be proven the pool fails closed: swaps stop and liquidity exits stay open. The hook has no owner and holds no tokens.
 3. **Who uses this first, and how do they solve the problem today?** The party that sets up a pool for an asset whose reference market closes: an issuer of tokenized stocks, or a venue that lists an FX stablecoin pair. Today the answer is a rule of the venue, not of the pool: Dinari documents that its weekend session is blockchain only, limit orders only, with limited tickers and lower liquidity. There is no customer, partner or pilot yet.
 4. **Why Avalanche? What would you lose on another EVM chain?** Seans runs on the organizers' Uniswap v4 deployment on Fuji, with Circle's USDC and EURC and the Chainlink EUR/USD feed there, and Avalanche is the announced ledger for the clearing firm of an NYSE-affiliated tokenized-securities platform (planned, not live). The Solidity is portable to any chain with Uniswap v4. The deployment, the fork tests and the market case are specific to Avalanche.
