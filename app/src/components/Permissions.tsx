@@ -65,6 +65,23 @@ export function Permissions() {
               </dd>
             </div>
             <div>
+              <dt className="eyebrow">KAYNAK KODU</dt>
+              <dd className="mt-1.5 text-[0.8125rem] leading-snug">
+                {hook.verified ? (
+                  <a
+                    href={`${addressUrl(hook.address)}#code`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="num inline-flex items-center gap-2 rounded-full border border-lamp px-2.5 py-1 text-[0.6875rem] text-lamp hover:bg-lamp hover:text-ink"
+                  >
+                    <span aria-hidden="true">✓</span> Explorer&apos;da doğrulandı
+                  </a>
+                ) : (
+                  <span className="text-dim">Explorer&apos;da henüz doğrulanmadı.</span>
+                )}
+              </dd>
+            </div>
+            <div>
               <dt className="eyebrow">ADRESİN SON 14 BİTİ</dt>
               <dd className="num mt-1.5 text-[0.9375rem] text-paper">
                 {maskToBinary(mask)}

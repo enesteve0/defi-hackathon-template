@@ -33,7 +33,10 @@ export function Receipts() {
           className="grid grid-cols-[minmax(0,1fr)] gap-x-5 gap-y-1.5 px-4 py-4 sm:grid-cols-[9.5rem_minmax(0,1fr)_auto] sm:items-baseline sm:px-5"
         >
           <span className="eyebrow !text-lamp">{KIND_LABEL[receipt.kind]}</span>
-          <span className="text-[0.9375rem] leading-snug [overflow-wrap:anywhere] text-paper">{receipt.what}</span>
+          {/* The description is recorded with the transaction, as written (English). */}
+          <span lang="en" className="text-[0.9375rem] leading-snug [overflow-wrap:anywhere] text-paper">
+            {receipt.what}
+          </span>
           <TxLink hash={receipt.txHash} />
         </li>
       ))}
