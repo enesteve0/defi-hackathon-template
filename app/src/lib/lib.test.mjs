@@ -158,3 +158,52 @@ test("format: durations and hashes", () => {
   assert.equal(fmtAgo(2 * 86_400 + 4 * 3_600), "2 gün 4 sa önce");
   assert.equal(shortHex("0x9F5c46674d14ec1ba3877f3eE3e7D93D138221f0"), "0x9F5c…21f0");
 });
+
+import { encodeErrorResult, parseAbi } from "viem";
+import { estimateEndSqrtX96 } from "./price.ts";
+import { unwrapRevert } from "./revert.ts";
+
+const errors = parseAbi([
+  "error UnexpectedRevertBytes(bytes revertData)",
+  "error NotEnoughLiquidity(bytes32 poolId)",
+  "error WrappedError(address target, bytes4 selector, bytes reason, bytes details)",
+  "error OutsideBand(uint160 startPrice, uint160 endPrice, uint160 lo, uint160 hi)",
+  "error ReferenceUnavailable()",
+  "error SessionOpen()",
+]);
+const enc = (errorName, args) => encodeErrorResult({ abi: errors, errorName, args });
+const wrap = (reason) =>
+  enc("WrappedError", ["0x45c0c096526f048271Ff571623e98f1188cf60C0", "0xb47b2fb1", reason, "0x"]);
+
+test("revert: quoter -> PoolManager -> hook OutsideBand is peeled to its four prices", () => {
+  const hook = enc("OutsideBand", [100n, 90n, 95n, 110n]);
+  const expected = { kind: "outside-band", startPrice: 100n, endPrice: 90n, lo: 95n, hi: 110n };
+  assert.deepEqual(unwrapRevert(errors, enc("UnexpectedRevertBytes", [wrap(hook)])), expected);
+  // A router swap has no quoter layer.
+  assert.deepEqual(unwrapRevert(errors, wrap(hook)), expected);
+});
+
+test("revert: the other outcomes", () => {
+  assert.deepEqual(unwrapRevert(errors, enc("UnexpectedRevertBytes", [wrap(enc("ReferenceUnavailable"))])), {
+    kind: "reference-unavailable",
+  });
+  // What the live quoter returned for an oversized trade.
+  assert.deepEqual(
+    unwrapRevert(
+      errors,
+      "0x6190b2b0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000247a5ed73486a7547f891b00e52d9845591b36e5165254c6f1ec2b9b59fb4fc662c529eb7d00000000000000000000000000000000000000000000000000000000",
+    ),
+    { kind: "not-enough-liquidity" },
+  );
+  assert.deepEqual(unwrapRevert(errors, wrap(enc("SessionOpen"))), { kind: "other", name: "SessionOpen" });
+  assert.deepEqual(unwrapRevert(errors, "0xdeadbeef"), { kind: "other", name: null });
+});
+
+test("price: the end-price estimate matches a live quote within a tick", () => {
+  // Live pool on 2026-12-04: 2 USDC in returned 1.846862 EURC at fee 500.
+  const start = 76518871930860118212281149605n;
+  const end = estimateEndSqrtX96(start, 200793010n, true, 2_000_000n, 500);
+  // amount1 out = L * (sqrtStart - sqrtEnd) / 2^96
+  const out = (200793010n * (start - end)) / 2n ** 96n;
+  assert.ok(out >= 1_846_860n && out <= 1_846_864n, String(out));
+});

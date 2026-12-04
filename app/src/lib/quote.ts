@@ -1,60 +1,19 @@
-import {
-  BaseError,
-  ContractFunctionRevertedError,
-  decodeErrorResult,
-  type Address,
-  type Hex,
-  type PublicClient,
-} from "viem";
+import { BaseError, ContractFunctionRevertedError, type Address, type PublicClient } from "viem";
 import { fuji, pool, quoterAbi, revertAbi } from "@/config/contracts";
+import { unwrapRevert, type Refusal } from "./revert";
 
-/** Why a quote or swap did not go through, after peeling every wrapper. */
-export type Refusal =
-  | { kind: "outside-band"; startPrice: bigint; endPrice: bigint; lo: bigint; hi: bigint }
-  | { kind: "reference-unavailable" }
-  | { kind: "not-enough-liquidity" }
-  | { kind: "other"; name: string | null };
+export type { Refusal } from "./revert";
 
 export type Quote =
   | { ok: true; amountIn: bigint; amountOut: bigint }
   | { ok: false; amountIn: bigint; refusal: Refusal };
-
-/**
- * Peels `UnexpectedRevertBytes(inner)` (quoter) and
- * `WrappedError(target, selector, reason, details)` (PoolManager) until the
- * hook's own error is reached.
- */
-export function unwrapRevert(data: Hex, depth = 0): Refusal {
-  if (depth > 4) return { kind: "other", name: null };
-  try {
-    const decoded = decodeErrorResult({ abi: revertAbi, data });
-    switch (decoded.errorName) {
-      case "UnexpectedRevertBytes":
-        return unwrapRevert(decoded.args[0], depth + 1);
-      case "WrappedError":
-        return unwrapRevert(decoded.args[2], depth + 1);
-      case "OutsideBand": {
-        const [startPrice, endPrice, lo, hi] = decoded.args;
-        return { kind: "outside-band", startPrice, endPrice, lo, hi };
-      }
-      case "ReferenceUnavailable":
-        return { kind: "reference-unavailable" };
-      case "NotEnoughLiquidity":
-        return { kind: "not-enough-liquidity" };
-      default:
-        return { kind: "other", name: decoded.errorName };
-    }
-  } catch {
-    return { kind: "other", name: null };
-  }
-}
 
 /** The refusal behind any viem error thrown by a simulated or estimated call. */
 export function refusalOf(error: unknown): Refusal {
   if (error instanceof BaseError) {
     const reverted = error.walk((e) => e instanceof ContractFunctionRevertedError);
     if (reverted instanceof ContractFunctionRevertedError && reverted.raw) {
-      return unwrapRevert(reverted.raw);
+      return unwrapRevert(revertAbi, reverted.raw);
     }
   }
   return { kind: "other", name: null };
