@@ -29,3 +29,6 @@ artifacts/
 !.vscode/extensions.json
 !.vscode/mcp.json
 *.log
+
+# Local clone of the GitHub Pages repository used by scripts/publish-demo.sh
+/.site/
