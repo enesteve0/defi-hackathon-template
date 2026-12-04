@@ -163,8 +163,36 @@ export function Rehearsal() {
         </div>
       </dl>
 
-      <div className="panel mt-5 overflow-x-auto">
-        <table className="w-full min-w-[30rem] border-collapse text-left">
+      {/* Phones: one block per band width, so no column hides off-screen. */}
+      <ul className="panel mt-5 divide-y divide-rule sm:hidden">
+        {data.widths.map((row) => {
+          const isDemo = row.ticks === demoWidth;
+          return (
+            <li key={row.ticks} className="px-4 py-3.5">
+              <p className={`num text-[0.9375rem] font-medium ${isDemo ? "text-lamp" : "text-paper"}`}>
+                ±{fmtNumber(row.ticks)} tick
+                {isDemo ? <span className="ml-2 text-[0.6875rem] font-normal">demo ayarı</span> : null}
+              </p>
+              <dl className="mt-2 space-y-1 text-[0.8125rem]">
+                {[
+                  { label: "Bant içinde bitti", value: row.inBand },
+                  { label: "Dışarıda, referansa yaklaştı", value: row.correctiveOutside },
+                  { label: "Reddedilirdi", value: row.refused },
+                ].map(({ label, value }) => (
+                  <div key={label} className="flex items-baseline justify-between gap-4">
+                    <dt className="text-dim">{label}</dt>
+                    <dd className="num text-paper">{fmtNumber(value)}</dd>
+                  </div>
+                ))}
+              </dl>
+            </li>
+          );
+        })}
+      </ul>
+
+      {/* Wider screens: the same rows as a table. */}
+      <div className="panel mt-5 hidden sm:block">
+        <table className="w-full border-collapse text-left">
           <caption className="sr-only">Bant genişliğine göre takasların sınıflandırılması</caption>
           <thead>
             <tr className="border-b border-rule">
