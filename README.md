@@ -422,7 +422,7 @@ SEANS_HOOK=0x... SEANS_TOKEN_ID=n forge script script/Seans.s.sol --rpc-url fuji
 | `contracts/test/SeansFeedReplay.t.sol` | 4 | The real Fuji feed over the weekend of 27 to 29 November 2026, at five pinned blocks. The PoolManager is a stand-in, because those blocks are older than the organizers' deployment. |
 | `contracts/test/SeansScript.t.sol` | 1 | A rehearsal of three of the deployment script's four stages on a Fuji fork: approvals, pool opening and demo transactions, ending with the pool inside the band. The hook itself is deployed by the test, because the script's CREATE2 route only applies when broadcasting. |
 
-The frontend has its own unit tests: `cd app && pnpm test` runs 16 tests of the calendar, price, permission-bit and formatting math in `app/src/lib/`.
+The frontend has its own unit tests: `cd app && pnpm test` runs 19 tests: the calendar, price, permission-bit and formatting math, the layered decoding of a hook refusal and the end-price estimate.
 
 ## 12. Project structure
 
