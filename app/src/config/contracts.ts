@@ -286,7 +286,10 @@ export const hookAbi = parseAbi([
   "error SessionOpen()",
   "error RoundNotEligible(uint80 roundId)",
   "error PoolNotAllowed()",
+  "error InitializerOnly()",
   "error NotPoolManager()",
+  "error HookNotImplemented()",
+  "error UnexpectedDecimals()",
 ]);
 
 /** Chainlink AggregatorV3Interface (EUR / USD, 8 decimals, USD per EUR). */
@@ -320,6 +323,7 @@ export const quoterAbi = parseAbi([
 /** The only PoolManager item the page needs: the wrapper around hook reverts. */
 export const poolManagerAbi = parseAbi([
   "error WrappedError(address target, bytes4 selector, bytes reason, bytes details)",
+  "event Swap(bytes32 indexed id, address indexed sender, int128 amount0, int128 amount1, uint160 sqrtPriceX96, uint128 liquidity, int24 tick, uint24 fee)",
 ]);
 
 /** Organizer swap router. The caller pays through a plain ERC-20 approve (no Permit2). */
@@ -336,3 +340,10 @@ export const erc20Abi = parseAbi([
   "function decimals() view returns (uint8)",
   "function symbol() view returns (string)",
 ]);
+
+/** Every custom error a quote or swap can surface, for layered decoding. */
+export const revertAbi = [
+  ...quoterAbi.filter((item) => item.type === "error"),
+  ...poolManagerAbi.filter((item) => item.type === "error"),
+  ...hookAbi.filter((item) => item.type === "error"),
+] as const;

@@ -13,6 +13,10 @@ export type BandGaugeLive = {
   upperUsdPerEur: number;
   lowerTicks: number;
   upperTicks: number;
+  /** `false` while the session is open: the band is drawn for orientation only. */
+  enforced: boolean;
+  /** Caption of the centre line, in capitals. */
+  centerLabel: string;
   /** `null` while the pool price is not available. */
   pool: { usdPerEur: number; ticks: number } | null;
 };
@@ -46,7 +50,7 @@ export function BandGauge({ bandTicks, live }: { bandTicks: number; live: BandGa
       <div className="gauge" role="img" aria-label={summary}>
         <div
           className="gauge-band"
-          data-live={live ? "true" : "false"}
+          data-live={live?.enforced ? "true" : "false"}
           style={{ left: `${pct(lower)}%`, width: `${pct(upper) - pct(lower)}%` }}
         />
         <div className="gauge-axis" />
@@ -77,7 +81,7 @@ export function BandGauge({ bandTicks, live }: { bandTicks: number; live: BandGa
           </dd>
         </div>
         <div className="text-center">
-          <dt className="eyebrow">REFERANS</dt>
+          <dt className="eyebrow">{live ? live.centerLabel : "REFERANS"}</dt>
           <dd className="num mt-1 text-[0.8125rem] text-paper">
             {live ? fmtRate(live.referenceUsdPerEur) : "—"}
           </dd>
@@ -91,12 +95,14 @@ export function BandGauge({ bandTicks, live }: { bandTicks: number; live: BandGa
       </dl>
 
       <p className="mt-4 text-[0.8125rem] leading-relaxed text-dim">
-        Cetvel USD/EUR yönünde, tick cinsinden çizilir: ortadaki çizgi referans, iki dikey kenar
+        Cetvel USD/EUR yönünde, tick cinsinden çizilir: ortadaki çizgi {live && !live.enforced ? "son Chainlink turu" : "referans"}, iki dikey kenar
         bandın sınırı ({bandTicks} tick, yaklaşık ±{fmtPercent(ratioAtTicks(bandTicks) - 1, 2)}).
         {pool
           ? offScale
-            ? ` Havuz fiyatı cetvelin dışında: referanstan ${fmtNumber(Math.abs(pool.ticks), 1)} tick uzakta.`
-            : " Nokta havuzun şu anki fiyatıdır."
+            ? ` Havuz fiyatı cetvelin dışında: orta çizgiden ${fmtNumber(Math.abs(pool.ticks), 1)} tick uzakta.`
+            : live && !live.enforced
+              ? " Nokta havuzun şu anki fiyatıdır. Seans açıkken bant uygulanmaz; kenarlar yalnızca yön göstermek içindir."
+              : " Nokta havuzun şu anki fiyatıdır."
           : " Havuz fiyatı bu cetvelin üzerinde bir nokta olarak gösterilir."}
       </p>
     </div>

@@ -50,3 +50,26 @@ export function aggregatorRound(roundId: bigint): bigint {
 export function roundPhase(roundId: bigint): bigint {
   return roundId >> 64n;
 }
+
+/**
+ * Where a swap would leave the pool price, assuming the whole trade stays in
+ * one liquidity range (no tick crossing). An estimate, never a quote.
+ * `zeroForOne` sells USDC (token0): 1/sqrtP grows by dx/L. Otherwise sqrtP grows by dy/L.
+ */
+export function estimateEndSqrtX96(
+  sqrtPriceX96: bigint,
+  liquidity: bigint,
+  zeroForOne: boolean,
+  amountIn: bigint,
+  feePips: number,
+): bigint | null {
+  if (liquidity <= 0n || sqrtPriceX96 <= 0n) return null;
+  const Q96 = 1n << 96n;
+  const net = (amountIn * BigInt(1_000_000 - feePips)) / 1_000_000n;
+  if (zeroForOne) {
+    // sqrtP' = L * sqrtP / (L + dx * sqrtP)
+    const denominator = liquidity * Q96 + net * sqrtPriceX96;
+    return denominator === 0n ? null : (liquidity * sqrtPriceX96 * Q96) / denominator;
+  }
+  return sqrtPriceX96 + (net * Q96) / liquidity;
+}

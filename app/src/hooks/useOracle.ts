@@ -18,7 +18,7 @@ export function useOracleLatest() {
     abi: feedAbi,
     functionName: "latestRoundData",
     chainId: chain.id,
-    query: { refetchInterval: 30_000 },
+    query: { refetchInterval: 10_000 },
   });
 
   const round: OracleRound | undefined = query.data

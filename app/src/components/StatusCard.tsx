@@ -8,13 +8,14 @@ import {
   fmtFee,
   fmtLocalShort,
   fmtRate,
+  fmtSigned,
   fmtUtcFull,
   fmtUtcShort,
   splitDuration,
 } from "@/lib/format";
-import { aggregatorRound, roundPhase, usdPerEurFromAnswer } from "@/lib/price";
+import { aggregatorRound, ratioAtTicks, roundPhase, ticksBetween, usdPerEurFromAnswer } from "@/lib/price";
 import { publishedBeforeClose } from "@/lib/session";
-import { BandGauge } from "./BandGauge";
+import { BandGauge, type BandGaugeLive } from "./BandGauge";
 import { HookPending } from "./ui";
 
 const FEE_OPEN = fmtFee(fuji.session.feeOpen);
@@ -131,12 +132,166 @@ function Cell({ label, children }: { label: string; children: ReactNode }) {
   );
 }
 
-/** The hook is in `fuji.json`, but this value is not read from chain yet. */
-function NotWired() {
+const Muted = ({ children }: { children: ReactNode }) => (
+  <p className="text-[0.8125rem] leading-relaxed text-dim">{children}</p>
+);
+
+const Figure = ({ value, unit }: { value: string; unit: string }) => (
+  <p className="num text-[1.625rem] leading-none font-medium text-paper">
+    {value}
+    <span className="ml-2 text-[0.6875rem] font-normal text-dim">{unit}</span>
+  </p>
+);
+
+type Live = NonNullable<Board["chain"]>;
+
+/** What the pool price is measured against: the reference when protected, else the latest round. */
+function anchorOf(board: Board, live: Live): { usdPerEur: number; lower: number; upper: number; enforced: boolean } | null {
+  const ref = live.reference;
+  if (ref.state === "frozen" || ref.state === "candidate") {
+    return { usdPerEur: ref.usdPerEur, lower: ref.lowerUsdPerEur, upper: ref.upperUsdPerEur, enforced: true };
+  }
+  if (ref.state === "none" && board.oracle.round && board.oracle.round.answer > 0n) {
+    const usdPerEur = usdPerEurFromAnswer(board.oracle.round.answer, fuji.feed.decimals);
+    const band = ratioAtTicks(fuji.session.bandTicks);
+    return { usdPerEur, lower: usdPerEur / band, upper: usdPerEur * band, enforced: false };
+  }
+  return null;
+}
+
+function gaugeOf(board: Board, live: Live): BandGaugeLive | null {
+  const anchor = anchorOf(board, live);
+  if (!anchor) return null;
+  return {
+    referenceUsdPerEur: anchor.usdPerEur,
+    lowerUsdPerEur: anchor.lower,
+    upperUsdPerEur: anchor.upper,
+    lowerTicks: ticksBetween(anchor.lower, anchor.usdPerEur),
+    upperTicks: ticksBetween(anchor.upper, anchor.usdPerEur),
+    enforced: anchor.enforced,
+    centerLabel: anchor.enforced
+      ? live.reference.state === "candidate"
+        ? "REFERANS ADAYI"
+        : "REFERANS"
+      : "SON CHAINLINK TURU",
+    pool: live.pool
+      ? { usdPerEur: live.pool.usdPerEur, ticks: ticksBetween(live.pool.usdPerEur, anchor.usdPerEur) }
+      : null,
+  };
+}
+
+function ReferenceCell({ live }: { live: Live }) {
+  const ref = live.reference;
+  if (ref.state === "loading") return <Muted>Okunuyor…</Muted>;
+  if (ref.state === "none") {
+    return (
+      <Muted>
+        <span className="num text-paper">Seans açık: referans yok.</span> Kapanışta, Cuma 22:00
+        UTC&apos;den önce yayımlanan son Chainlink turu referans olur.
+      </Muted>
+    );
+  }
+  if (ref.state === "unavailable") {
+    return (
+      <Muted>
+        <span className="num text-lamp">Uygun referans bulunamadı.</span> Bu durumda takaslar durur;
+        likidite çekme açık kalır.
+      </Muted>
+    );
+  }
   return (
-    <p className="text-[0.8125rem] leading-relaxed text-dim">
-      Kanca deploy edildi; bu değerin zincirden okunması henüz bağlanmadı.
-    </p>
+    <>
+      <Figure value={fmtRate(ref.usdPerEur)} unit="USD / EUR" />
+      <dl className="num mt-3 space-y-1 text-[0.75rem] leading-snug text-dim">
+        <div className="flex gap-2">
+          <dt className="text-faint">tur</dt>
+          <dd className="text-paper">
+            #{aggregatorRound(ref.roundId).toString()}
+            <span className="text-faint"> · faz {roundPhase(ref.roundId).toString()}</span>
+          </dd>
+        </div>
+        <div className="flex gap-2">
+          <dt className="text-faint">yayım</dt>
+          <dd className="text-paper">{fmtUtcFull(ref.updatedAt)} UTC</dd>
+        </div>
+      </dl>
+      <p className="mt-3 text-[0.8125rem] leading-relaxed text-dim">
+        {ref.state === "frozen" ? (
+          <>
+            <span className="text-lamp">Zincirde donduruldu.</span> Bant kenarları kancanın sakladığı
+            değerlerdir.
+          </>
+        ) : (
+          <>
+            <span className="num text-lamp">Referans henüz dondurulmadı.</span> Kancanın findRound()
+            çağrısı bu turu seçiyor; ilk korumalı takas ya da freeze() onu dondurur.
+          </>
+        )}
+      </p>
+    </>
+  );
+}
+
+function PoolCell({ live }: { live: Live }) {
+  if (!live.pool) return <Muted>{live.isError ? "Havuz okunamadı. Okuma yeniden deneniyor." : "Okunuyor…"}</Muted>;
+  return (
+    <>
+      <Figure value={fmtRate(live.pool.usdPerEur)} unit="USD / EUR" />
+      <dl className="num mt-3 space-y-1 text-[0.75rem] leading-snug text-dim">
+        <div className="flex gap-2">
+          <dt className="text-faint">havuz tick&apos;i</dt>
+          <dd className="text-paper">{fmtSigned(live.pool.tick, 0)}</dd>
+        </div>
+        {live.feePips !== null ? (
+          <div className="flex gap-2">
+            <dt className="text-faint">LP ücreti şu an</dt>
+            <dd className="text-paper">{fmtFee(live.feePips)}</dd>
+          </div>
+        ) : null}
+      </dl>
+      <p className="mt-3 text-[0.8125rem] leading-relaxed text-dim">
+        Zincirden, StateView.getSlot0 ile okundu.
+      </p>
+    </>
+  );
+}
+
+function DeviationCell({ board, live }: { board: Board; live: Live }) {
+  const anchor = anchorOf(board, live);
+  if (!live.pool || !anchor) {
+    return (
+      <Muted>
+        {live.reference.state === "unavailable" ? "Referans olmadığı için sapma hesaplanamıyor." : "Okunuyor…"}
+      </Muted>
+    );
+  }
+  const ticks = ticksBetween(live.pool.usdPerEur, anchor.usdPerEur);
+  const inside = live.pool.usdPerEur >= anchor.lower && live.pool.usdPerEur <= anchor.upper;
+  return (
+    <>
+      <Figure value={fmtSigned(ticks, 1)} unit="tick" />
+      <p className="num mt-3 text-[0.75rem] leading-snug text-paper">
+        {fmtSigned((live.pool.usdPerEur / anchor.usdPerEur - 1) * 100, 3)} %
+        <span className="text-faint"> · USD/EUR yönünde</span>
+      </p>
+      <p className="mt-3 text-[0.8125rem] leading-relaxed text-dim">
+        {anchor.enforced ? (
+          inside ? (
+            <>Havuz fiyatı bandın içinde.</>
+          ) : (
+            <>
+              <span className="text-lamp">Havuz fiyatı bandın dışında.</span> Yalnızca referansa
+              yaklaştıran takaslar geçer.
+            </>
+          )
+        ) : (
+          <>
+            Seans açıkken referans yoktur; bu uzaklık son Chainlink turuna göredir ve hiçbir takası
+            engellemez.
+          </>
+        )}
+      </p>
+    </>
   );
 }
 
@@ -192,6 +347,7 @@ export function StatusCard() {
   const phase = PHASE[board.phase];
   const countdown = countdownOf(board);
   const closure = windowOf(board);
+  const live = board.chain;
 
   return (
     <section id="durum" aria-labelledby="durum-title" className="mx-auto max-w-[1180px] px-5 sm:px-8">
@@ -201,7 +357,11 @@ export function StatusCard() {
           <h2 id="durum-title" className="eyebrow">
             <span className="text-lamp">01</span> · SEANS DURUMU
           </h2>
-          <p className="eyebrow">KAYNAK: TAKVİM + CHAINLINK · TARAYICIDA HESAPLANDI</p>
+          <p className="eyebrow">
+            {board.source === "chain"
+              ? "KAYNAK: ZİNCİR · KANCANIN status() ÇAĞRISI"
+              : "KAYNAK: TAKVİM + CHAINLINK · TARAYICIDA HESAPLANDI"}
+          </p>
         </div>
 
         {/* state + clock */}
@@ -213,7 +373,7 @@ export function StatusCard() {
             <div className="flex items-center gap-3">
               <span className="lamp" data-on={phase.lit ? "true" : "false"} aria-hidden="true" />
               <p className="eyebrow">
-                {phase.lit ? "KORUMA DEVREDE" : board.phase === "open" ? "KORUMA DEVREDE DEĞİL" : "DURUM"}
+                {phase.lit ? "KORUMA DEVREDE" : board.phase === "open" ? "SEANS AÇIK · KORUMA DEVREDE DEĞİL" : "DURUM"}
               </p>
             </div>
             <p
@@ -272,8 +432,8 @@ export function StatusCard() {
         {/* figures */}
         <div className="cells border-t border-rule sm:grid-cols-2 lg:grid-cols-4">
           <Cell label="REFERANS TUR">
-            {pool ? (
-              <NotWired />
+            {live ? (
+              <ReferenceCell live={live} />
             ) : (
               <HookPending>
                 Referans, kapanıştan önce yayımlanan son Chainlink turudur. Kanca onu zincirde
@@ -285,15 +445,15 @@ export function StatusCard() {
             <LatestRound board={board} />
           </Cell>
           <Cell label="HAVUZ FİYATI">
-            {pool ? (
-              <NotWired />
+            {live ? (
+              <PoolCell live={live} />
             ) : (
               <HookPending>Havuzun USD/EUR fiyatı zincirden, StateView sözleşmesinden okunur.</HookPending>
             )}
           </Cell>
           <Cell label="REFERANSTAN SAPMA">
-            {pool ? (
-              <NotWired />
+            {live ? (
+              <DeviationCell board={board} live={live} />
             ) : (
               <HookPending>Havuz fiyatının referansa uzaklığı, tick ve yüzde olarak.</HookPending>
             )}
@@ -305,11 +465,19 @@ export function StatusCard() {
           <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
             <h3 className="eyebrow">BANT GÖSTERGESİ</h3>
             <p className="num text-[0.75rem] text-paper">
-              {pool ? "Zincirden okuma henüz bağlanmadı" : "Kanca henüz deploy edilmedi"}
+              {!live
+                ? "Kanca henüz deploy edilmedi"
+                : live.reference.state === "none"
+                  ? "Seans açık: bant uygulanmıyor"
+                  : live.reference.state === "candidate"
+                    ? "Referans henüz dondurulmadı: aday tura göre"
+                    : live.reference.state === "unavailable"
+                      ? "Uygun referans yok"
+                      : ""}
             </p>
           </div>
           <div className="mt-4">
-            <BandGauge bandTicks={fuji.session.bandTicks} live={null} />
+            <BandGauge bandTicks={fuji.session.bandTicks} live={live ? gaugeOf(board, live) : null} />
           </div>
         </div>
 
