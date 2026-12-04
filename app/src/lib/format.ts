@@ -115,3 +115,9 @@ export function fmtLocalShort(ts: number): string {
   });
   return localShort.format(new Date(ts * 1000));
 }
+
+/** A 6-decimal token amount: two decimals, or six when it is below one unit. */
+export function fmtToken(amount: bigint, decimals = 6): string {
+  const value = Number(amount) / 10 ** decimals;
+  return fmtNumber(value, value !== 0 && Math.abs(value) < 1 ? 6 : 2);
+}
