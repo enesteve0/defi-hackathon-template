@@ -8,8 +8,11 @@ import {Hooks} from "@uniswap/v4-core/src/libraries/Hooks.sol";
 import {LPFeeLibrary} from "@uniswap/v4-core/src/libraries/LPFeeLibrary.sol";
 import {TickMath} from "@uniswap/v4-core/src/libraries/TickMath.sol";
 import {CustomRevert} from "@uniswap/v4-core/src/libraries/CustomRevert.sol";
+import {StateLibrary} from "@uniswap/v4-core/src/libraries/StateLibrary.sol";
 import {PoolKey} from "@uniswap/v4-core/src/types/PoolKey.sol";
 import {Currency} from "@uniswap/v4-core/src/types/Currency.sol";
+import {SwapParams} from "@uniswap/v4-core/src/types/PoolOperation.sol";
+import {PoolSwapTest} from "@uniswap/v4-core/src/test/PoolSwapTest.sol";
 import {FixedPointMathLib} from "solmate/src/utils/FixedPointMathLib.sol";
 import {IPositionManager} from "v4-periphery/src/interfaces/IPositionManager.sol";
 import {IV4Quoter} from "v4-periphery/src/interfaces/IV4Quoter.sol";
@@ -46,6 +49,8 @@ interface IOrganizerRouter {
 /// router, PositionManager and quoter, Circle's USDC and EURC, and the Chainlink EUR/USD feed.
 /// @dev Pinned to a block on Friday 2026-12-04 18:04 UTC: the session is open and round 965 is the feed's latest.
 contract SeansForkTest is Test {
+    using StateLibrary for IPoolManager;
+
     uint256 internal constant FORK_BLOCK = 62_099_874;
     uint256 internal constant CLOSE = 1_796_421_600; // Friday 2026-12-04 22:00:00 UTC
     uint256 internal constant PREVIOUS_CLOSE = CLOSE - 604_800; // Friday 2026-11-27 22:00:00 UTC
@@ -275,6 +280,36 @@ contract SeansForkTest is Test {
         _swap(false, 2e6);
         assertEq(IERC20Like(USDC).balanceOf(address(hook)), 0);
         assertEq(IERC20Like(EURC).balanceOf(address(hook)), 0);
+    }
+
+    function testFork_swapFilledExactlyToTheBandEdgePasses_oneUnitBeyondReverts() public {
+        // The organizer router has no price limit, so this uses Uniswap's own test router to stop a swap at
+        // an exact price on the real PoolManager.
+        PoolSwapTest swapper = new PoolSwapTest(MANAGER);
+        IERC20Like(USDC).approve(address(swapper), type(uint256).max);
+        IERC20Like(EURC).approve(address(swapper), type(uint256).max);
+        PoolSwapTest.TestSettings memory settings = PoolSwapTest.TestSettings({takeClaims: false, settleUsingBurn: false});
+        _enterClosure();
+        (,, uint160 lo, uint160 hi) = hook.frozen();
+
+        swapper.swap(key, SwapParams({zeroForOne: false, amountSpecified: -100e6, sqrtPriceLimitX96: hi}), settings, "");
+        (uint160 price,,,) = MANAGER.getSlot0(hook.POOL_ID());
+        assertEq(price, hi, "filled up to the upper edge");
+
+        swapper.swap(key, SwapParams({zeroForOne: true, amountSpecified: -100e6, sqrtPriceLimitX96: lo}), settings, "");
+        (price,,,) = MANAGER.getSlot0(hook.POOL_ID());
+        assertEq(price, lo, "filled down to the lower edge");
+
+        try swapper.swap(
+            key, SwapParams({zeroForOne: true, amountSpecified: -100e6, sqrtPriceLimitX96: lo - 1}), settings, ""
+        ) {
+            revert("one unit beyond the edge should have been refused");
+        } catch (bytes memory err) {
+            bytes memory reason = _unwrapHookError(err, IHooks.afterSwap.selector);
+            assertEq(bytes4(reason), ISeansHook.OutsideBand.selector);
+        }
+
+        assertGt(_swap(false, 1e6), 0); // the pool keeps working after the refusal
     }
 
     // ------------------------------------------------------------------ the organizer quoter
