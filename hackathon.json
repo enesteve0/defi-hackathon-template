@@ -4,7 +4,9 @@
   "project": {
     "name": "Seans",
     "oneLiner": "A Uniswap v4 hook on Avalanche that keeps a pool's price inside a band around the last oracle price while the reference market is closed, and cannot block liquidity removal.",
-    "tracks": ["trading"]
+    "tracks": [
+      "trading"
+    ]
   },
   "team": [
     {
@@ -22,8 +24,33 @@
   "network": "fuji",
   "l1Bonus": false,
   "l1": null,
-  "deployments": [],
-  "demoTransactions": [],
+  "deployments": [
+    {
+      "name": "SeansHook",
+      "role": "Uniswap v4 hook of the USDC/EURC pool: weekly calendar, frozen pre-close Chainlink reference, price band",
+      "chainId": 43113,
+      "address": "0x45c0c096526f048271Ff571623e98f1188cf60C0",
+      "deployTx": "0x37452038e865d4372455f58d1871db5c8188382e71ad97f055fc7cf814a496f3",
+      "verified": true
+    }
+  ],
+  "demoTransactions": [
+    {
+      "what": "Pool initialized about 110 ticks above the reference, outside the band, by the initializer named in the hook",
+      "chainId": 43113,
+      "txHash": "0x436854723868e227e3823e0b5d017507ab8d5e809a73463f94e11f90b2555fad"
+    },
+    {
+      "what": "Liquidity added through the organizers' PositionManager (position 12)",
+      "chainId": 43113,
+      "txHash": "0xc384fdf1c9231787b653349683aa4060b5563f58d46ce3ac01590013931e35bb"
+    },
+    {
+      "what": "Swap while the session was open: LP fee 0.05%, no band",
+      "chainId": 43113,
+      "txHash": "0x1eccf2f3cb3e20da943ed5139eb8ebc94fe7073a3c3a85b1232add4479a7583f"
+    }
+  ],
   "mocked": [],
   "aiTools": "Claude Code planned the work and wrote the contracts, tests, scripts and README; OpenAI Codex wrote the dataset script and reviewed the hook; Gemini took part in the design discussion; the owner chose the project, set the scope and approved each stage; no AI runs in the product."
 }

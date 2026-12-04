@@ -65,9 +65,9 @@ Seans deploys one contract, `SeansHook`. Every other contract it calls already e
 
 | Network | Contract / purpose | Address | Explorer link | Verified source |
 |---|---|---|---|---|
-| Avalanche Fuji (43113) | `SeansHook`: the hook of the one USDC/EURC pool. It holds the calendar, the reference and the band rule. | pending: Fuji deployment | pending: Fuji deployment | pending: Fuji deployment |
+| Avalanche Fuji (43113) | `SeansHook`: the hook of the one USDC/EURC pool. It holds the calendar, the reference and the band rule. | `0x45c0c096526f048271Ff571623e98f1188cf60C0` | [Snowtrace](https://testnet.snowtrace.io/address/0x45c0c096526f048271Ff571623e98f1188cf60C0) | Yes, through Routescan |
 
-Deploy transaction: pending: Fuji deployment.
+Deploy transaction: [`0x37452038e865d4372455f58d1871db5c8188382e71ad97f055fc7cf814a496f3`](https://testnet.snowtrace.io/tx/0x37452038e865d4372455f58d1871db5c8188382e71ad97f055fc7cf814a496f3) (block 62,108,150, Friday 4 December 2026 at 21:20 UTC, after kickoff). Pool id: `0x86a7547f891b00e52d9845591b36e5165254c6f1ec2b9b59fb4fc662c529eb7d`.
 
 How the hook is deployed:
 
@@ -94,8 +94,9 @@ How the hook is deployed:
 
 | What happens | Network | Explorer link |
 |---|---|---|
-| The pool is initialized about 110 ticks above the reference, outside the band, on purpose | Avalanche Fuji | pending: Fuji deployment |
-| Liquidity is added through the organizers' PositionManager | Avalanche Fuji | pending: Fuji deployment |
+| The pool is initialized about 110 ticks above the reference, outside the band, on purpose | Avalanche Fuji | [`0x43685472…5fad`](https://testnet.snowtrace.io/tx/0x436854723868e227e3823e0b5d017507ab8d5e809a73463f94e11f90b2555fad) |
+| Liquidity is added through the organizers' PositionManager (position 12) | Avalanche Fuji | [`0xc384fdf1…35bb`](https://testnet.snowtrace.io/tx/0xc384fdf1c9231787b653349683aa4060b5563f58d46ce3ac01590013931e35bb) |
+| Swap while the session was still open: the `Swap` event records an LP fee of 500 (0.05%) and no band applies | Avalanche Fuji | [`0x1eccf2f3…583f`](https://testnet.snowtrace.io/tx/0x1eccf2f3cb3e20da943ed5139eb8ebc94fe7073a3c3a85b1232add4479a7583f) |
 | `freeze` stores the last Chainlink round before the close as the reference of this closure | Avalanche Fuji | pending: Fuji deployment |
 | Corrective swap (USDC in): the pool ends closer to the band, still outside it | Avalanche Fuji | pending: Fuji deployment |
 | Corrective swap (USDC in): the pool ends inside the band | Avalanche Fuji | pending: Fuji deployment |
@@ -104,8 +105,8 @@ How the hook is deployed:
 
 Two things a reader should know about these transactions:
 
-- **The pool starts outside the band on purpose.** It is initialized about 110 ticks above the reference, and the band ends 75 ticks above it. The hook is deployed in the middle of a closure, and no swap can push the pool out of the band, so this is the only way to show the corrective path with real transactions. "Above" is in pool terms, EURC per USDC; in USD per EUR, the way the feed quotes, the same pool is below the band.
-- **No open-session transaction exists on chain.** The hook is deployed in the middle of a weekend closure, and the market reopens after judging. The open path (fee 0.05%, no band) is proven by tests only.
+- **The pool starts outside the band on purpose.** It is initialized about 110 ticks above the reference, and the band ends 75 ticks above it. Once the market is closed no swap can push the pool out of the band, so starting outside it is the only way to show the corrective path with real transactions. "Above" is in pool terms, EURC per USDC; in USD per EUR, the way the feed quotes, the same pool is below the band.
+- **One open-session transaction exists on chain.** The hook was deployed on Friday at 21:20 UTC, 40 minutes before the FX close, and one small swap went through while the session was open (fee 0.05%, no band). Everything after it happens inside the closure. The market reopens on Sunday at 22:00 UTC, after judging, so the reopening is shown by the feed replay tests (section 8.1), not live.
 
 ### 3.3 Own Avalanche L1
 
