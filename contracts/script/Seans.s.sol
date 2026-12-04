@@ -96,12 +96,15 @@ contract SeansScript is Script {
 
     /// @notice Stage 2: mines a salt for the permission bits and deploys the hook through the CREATE2 deployer.
     function deployHook() external onFuji returns (address) {
-        bytes memory args = abi.encode(MANAGER, FEED, Currency.wrap(USDC), Currency.wrap(EURC), TICK_SPACING);
+        // The deployer is also the only account that may initialize the pool.
+        address me = vm.addr(vm.envUint("PRIVATE_KEY"));
+        bytes memory args = abi.encode(MANAGER, FEED, Currency.wrap(USDC), Currency.wrap(EURC), TICK_SPACING, me);
         (address expected, bytes32 salt) =
             HookMiner.find(CREATE2_DEPLOYER, HOOK_FLAGS, type(SeansHook).creationCode, args);
 
         vm.startBroadcast(vm.envUint("PRIVATE_KEY"));
-        SeansHook hook = new SeansHook{salt: salt}(MANAGER, FEED, Currency.wrap(USDC), Currency.wrap(EURC), TICK_SPACING);
+        SeansHook hook =
+            new SeansHook{salt: salt}(MANAGER, FEED, Currency.wrap(USDC), Currency.wrap(EURC), TICK_SPACING, me);
         vm.stopBroadcast();
 
         require(address(hook) == expected, "hook address differs from the mined one");
@@ -130,12 +133,15 @@ contract SeansScript is Script {
         int24 refTick = TickMath.getTickAtSqrtPrice(sqrtRef);
         uint160 sqrtInit = TickMath.getSqrtPriceAtTick(refTick + offsetTicks);
 
+        // Three quarters of each balance goes into the position; the rest pays for the demo swaps.
+        uint256 budget0 = IERC20Like(USDC).balanceOf(me) * 3 / 4;
+        uint256 budget1 = IERC20Like(EURC).balanceOf(me) * 3 / 4;
         uint128 liquidity = LiquidityAmounts.getLiquidityForAmounts(
             sqrtInit,
             TickMath.getSqrtPriceAtTick(refTick - RANGE_TICKS),
             TickMath.getSqrtPriceAtTick(refTick + RANGE_TICKS),
-            IERC20Like(USDC).balanceOf(me) * 3 / 4,
-            IERC20Like(EURC).balanceOf(me) * 3 / 4
+            budget0,
+            budget1
         );
         require(liquidity > 0, "no tokens to provide");
 
@@ -146,8 +152,10 @@ contract SeansScript is Script {
             refTick - RANGE_TICKS,
             refTick + RANGE_TICKS,
             uint256(liquidity),
-            type(uint128).max,
-            type(uint128).max,
+            // The mint reverts if it would take more than the budget, which is what happens when the pool
+            // price is not the one this script just set.
+            uint128(budget0 + budget0 / 1000 + 2),
+            uint128(budget1 + budget1 / 1000 + 2),
             me,
             bytes("")
         );

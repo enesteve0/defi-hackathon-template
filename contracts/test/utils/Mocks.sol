@@ -15,9 +15,18 @@ contract MockFeed is IAggregatorV3 {
         uint256 updatedAt;
     }
 
+    /// @dev How `latestRoundData` misbehaves, for the tests of a broken feed.
+    enum Mode {
+        Normal,
+        Reverts,
+        ReturnsNothing,
+        BurnsGas
+    }
+
     uint8 public decimals = 8;
     uint80 public latestId;
     bool public reverts;
+    Mode public mode;
     mapping(uint80 => Round) public rounds;
 
     function setDecimals(uint8 d) external {
@@ -26,6 +35,10 @@ contract MockFeed is IAggregatorV3 {
 
     function setReverts(bool r) external {
         reverts = r;
+    }
+
+    function setMode(Mode m) external {
+        mode = m;
     }
 
     /// @dev Sets a round and makes it the latest when its id is the highest so far.
@@ -39,7 +52,18 @@ contract MockFeed is IAggregatorV3 {
     }
 
     function latestRoundData() external view returns (uint80, int256, uint256, uint256, uint80) {
-        require(!reverts, "feed down");
+        require(!reverts && mode != Mode.Reverts, "feed down");
+        if (mode == Mode.ReturnsNothing) {
+            assembly {
+                return(0, 0)
+            }
+        }
+        if (mode == Mode.BurnsGas) {
+            uint256 waste;
+            while (true) {
+                waste = uint256(keccak256(abi.encode(waste)));
+            }
+        }
         Round memory r = rounds[latestId];
         return (latestId, r.answer, r.updatedAt, r.updatedAt, latestId);
     }

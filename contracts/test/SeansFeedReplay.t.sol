@@ -34,8 +34,9 @@ contract SeansFeedReplayTest is Test {
         vm.createSelectFork("fuji", blockNumber);
         FakeManager manager = new FakeManager();
         address target = address(uint160(0xBEEF << 100) | 0x20C0);
-        bytes memory args =
-            abi.encode(IPoolManager(address(manager)), FEED, Currency.wrap(USDC), Currency.wrap(EURC), int24(1));
+        bytes memory args = abi.encode(
+            IPoolManager(address(manager)), FEED, Currency.wrap(USDC), Currency.wrap(EURC), int24(1), address(this)
+        );
         deployCodeTo("SeansHook.sol:SeansHook", args, target);
         hook = SeansHook(target);
     }

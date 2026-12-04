@@ -72,11 +72,7 @@ contract SeansForkTest is Test {
     function setUp() public {
         vm.createSelectFork("fuji", FORK_BLOCK);
 
-        bytes memory args = abi.encode(MANAGER, FEED, Currency.wrap(USDC), Currency.wrap(EURC), int24(1));
-        (address expected, bytes32 salt) =
-            HookMiner.find(address(this), HOOK_FLAGS, type(SeansHook).creationCode, args);
-        hook = new SeansHook{salt: salt}(MANAGER, FEED, Currency.wrap(USDC), Currency.wrap(EURC), 1);
-        assertEq(address(hook), expected);
+        hook = _deployHook(address(this));
 
         key = PoolKey({
             currency0: Currency.wrap(USDC),
@@ -105,6 +101,15 @@ contract SeansForkTest is Test {
     }
 
     // ------------------------------------------------------------------ helpers
+
+    function _deployHook(address initializer) internal returns (SeansHook deployed) {
+        bytes memory args =
+            abi.encode(MANAGER, FEED, Currency.wrap(USDC), Currency.wrap(EURC), int24(1), initializer);
+        (address expected, bytes32 salt) =
+            HookMiner.find(address(this), HOOK_FLAGS, type(SeansHook).creationCode, args);
+        deployed = new SeansHook{salt: salt}(MANAGER, FEED, Currency.wrap(USDC), Currency.wrap(EURC), 1, initializer);
+        assertEq(address(deployed), expected);
+    }
 
     function _mint(uint256 liquidity) internal returns (uint256 id) {
         bytes memory actions = abi.encodePacked(uint8(Actions.MINT_POSITION), uint8(Actions.SETTLE_PAIR));
@@ -200,6 +205,29 @@ contract SeansForkTest is Test {
     function _enterClosure() internal {
         vm.warp(CLOSE + 1 hours);
         hook.freeze(hook.findRound());
+    }
+
+    // ------------------------------------------------------------------ pool launch
+
+    function testFork_RevertWhen_someoneElseInitializesThePool() public {
+        // A hook whose initializer is another account: this contract cannot open its pool first.
+        SeansHook other = _deployHook(address(0xA11CE));
+        PoolKey memory otherKey = key;
+        otherKey.hooks = IHooks(address(other));
+
+        try MANAGER.initialize(otherKey, TickMath.getSqrtPriceAtTick(0)) {
+            revert("initialization should have been refused");
+        } catch (bytes memory err) {
+            assertEq(bytes4(err), CustomRevert.WrappedError.selector);
+            (address target, bytes4 selector, bytes memory reason,) =
+                abi.decode(_stripSelector(err), (address, bytes4, bytes, bytes));
+            assertEq(target, address(other));
+            assertEq(selector, IHooks.beforeInitialize.selector);
+            assertEq(bytes4(reason), ISeansHook.InitializerOnly.selector);
+        }
+
+        vm.prank(address(0xA11CE));
+        MANAGER.initialize(otherKey, TickMath.getSqrtPriceAtTick(0));
     }
 
     // ------------------------------------------------------------------ swaps through the organizer router

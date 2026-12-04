@@ -63,11 +63,20 @@ contract SeansHookTest is Test {
     // ------------------------------------------------------------------ helpers
 
     function _deployHook(address target, address t0, address t1) internal returns (SeansHook) {
-        bytes memory args = abi.encode(
-            IPoolManager(address(manager)), IAggregatorV3(address(feed)), Currency.wrap(t0), Currency.wrap(t1), int24(1)
-        );
-        deployCodeTo("SeansHook.sol:SeansHook", args, target);
+        deployCodeTo("SeansHook.sol:SeansHook", _args(t0, t1, 1), target);
         return SeansHook(target);
+    }
+
+    /// @dev Constructor arguments with this test contract as the pool's initializer.
+    function _args(address t0, address t1, int24 spacing) internal view returns (bytes memory) {
+        return abi.encode(
+            IPoolManager(address(manager)),
+            IAggregatorV3(address(feed)),
+            Currency.wrap(t0),
+            Currency.wrap(t1),
+            spacing,
+            address(this)
+        );
     }
 
     /// @dev One swap as the PoolManager would run it: both callbacks inside a single call.
@@ -138,6 +147,21 @@ contract SeansHookTest is Test {
         assertEq(hook.beforeInitialize(address(this), key, 0), IHooks.beforeInitialize.selector);
     }
 
+    function test_RevertWhen_initializeByAnyoneButTheInitializer() public {
+        assertEq(hook.INITIALIZER(), address(this));
+        vm.prank(address(manager));
+        vm.expectRevert(ISeansHook.InitializerOnly.selector);
+        hook.beforeInitialize(address(0xBAD), key, 0); // someone else trying to open the pool first
+    }
+
+    function test_RevertWhen_constructedWithAKeyThePoolManagerWouldRefuse() public {
+        address target = address(uint160(0xF00D << 100) | HOOK_FLAGS);
+        vm.expectRevert();
+        this.deployTo("SeansHook.sol:SeansHook", _args(token1, token0, 1), target); // currencies out of order
+        vm.expectRevert();
+        this.deployTo("SeansHook.sol:SeansHook", _args(token0, token1, 0), target); // tick spacing zero
+    }
+
     function test_RevertWhen_callbackWithoutPermissionIsCalled() public {
         ModifyLiquidityParams memory params;
         vm.expectRevert(ISeansHook.HookNotImplemented.selector);
@@ -152,28 +176,17 @@ contract SeansHookTest is Test {
 
     function test_RevertWhen_feedDecimalsUnexpected() public {
         feed.setDecimals(18);
-        bytes memory args = abi.encode(
-            IPoolManager(address(manager)),
-            IAggregatorV3(address(feed)),
-            Currency.wrap(token0),
-            Currency.wrap(token1),
-            int24(1)
-        );
         vm.expectRevert();
-        this.deployTo("SeansHook.sol:SeansHook", args, address(uint160(0xF00D << 100) | HOOK_FLAGS));
+        this.deployTo(
+            "SeansHook.sol:SeansHook", _args(token0, token1, 1), address(uint160(0xF00D << 100) | HOOK_FLAGS)
+        );
     }
 
     function test_RevertWhen_tokenDecimalsDiffer() public {
         address eighteen = address(new TokenWithDecimals(18));
-        bytes memory args = abi.encode(
-            IPoolManager(address(manager)),
-            IAggregatorV3(address(feed)),
-            Currency.wrap(token0),
-            Currency.wrap(eighteen),
-            int24(1)
-        );
+        (address t0, address t1) = token0 < eighteen ? (token0, eighteen) : (eighteen, token0);
         vm.expectRevert();
-        this.deployTo("SeansHook.sol:SeansHook", args, address(uint160(0xF00D << 100) | HOOK_FLAGS));
+        this.deployTo("SeansHook.sol:SeansHook", _args(t0, t1, 1), address(uint160(0xF00D << 100) | HOOK_FLAGS));
     }
 
     /// @dev External wrapper so `vm.expectRevert` sees the failed deployment as one call.
@@ -315,6 +328,20 @@ contract SeansHookTest is Test {
         hook.freeze(PHASE + 10);
     }
 
+    function test_RevertWhen_freezeAnswerLeavesNoUsableBand() public {
+        feed.setRound(PHASE + 10, type(int256).max, CLOSE - 8 hours);
+        vm.warp(CLOSE + 1 hours);
+        vm.expectRevert(abi.encodeWithSelector(ISeansHook.RoundNotEligible.selector, PHASE + 10));
+        hook.freeze(PHASE + 10);
+    }
+
+    function test_RevertWhen_feedDecimalsChangedBeforeTheFreeze() public {
+        feed.setDecimals(18); // for example after a proxy upgrade
+        vm.warp(CLOSE + 1 hours);
+        vm.expectRevert(abi.encodeWithSelector(ISeansHook.RoundNotEligible.selector, PHASE + 10));
+        hook.freeze(PHASE + 10);
+    }
+
     function test_RevertWhen_nextRoundIsEmpty() public {
         // Round 11 is missing: an empty next round is no proof that round 10 was the last before the close.
         feed.setRound(PHASE + 12, ANSWER, CLOSE + 2 hours);
@@ -352,6 +379,14 @@ contract SeansHookTest is Test {
 
     function test_RevertWhen_findRoundMeetsAGap() public {
         feed.setRound(PHASE + 12, ANSWER, CLOSE + 2 hours);
+        vm.warp(CLOSE + 3 hours);
+        vm.expectRevert(ISeansHook.ReferenceUnavailable.selector);
+        hook.findRound();
+    }
+
+    function test_RevertWhen_findRoundReachesAPhaseBoundary() public {
+        // The feed moved to a new phase during the closure: its first round has no predecessor to prove.
+        feed.setRound((uint80(2) << 64) + 1, ANSWER, CLOSE + 2 hours);
         vm.warp(CLOSE + 3 hours);
         vm.expectRevert(ISeansHook.ReferenceUnavailable.selector);
         hook.findRound();
@@ -428,6 +463,26 @@ contract SeansHookTest is Test {
         (bool isProtected,,) = hook.status();
         assertTrue(isProtected);
 
+        assertEq(_swap(mid, mid + 1), hook.FEE_PROTECTED() | LPFeeLibrary.OVERRIDE_FEE_FLAG);
+        _expectOutsideBand(mid, hi + 1);
+    }
+
+    function test_feedReturningNothingStaysProtectedAndKeepsTheBand() public {
+        (, uint160 hi, uint160 mid) = _protectedBand();
+        feed.setMode(MockFeed.Mode.ReturnsNothing);
+        vm.warp(OPEN + 1 hours);
+        (bool isProtected,,) = hook.status();
+        assertTrue(isProtected);
+        assertEq(_swap(mid, mid + 1), hook.FEE_PROTECTED() | LPFeeLibrary.OVERRIDE_FEE_FLAG);
+        _expectOutsideBand(mid, hi + 1);
+    }
+
+    function test_feedBurningItsGasStaysProtectedAndKeepsTheBand() public {
+        (, uint160 hi, uint160 mid) = _protectedBand();
+        feed.setMode(MockFeed.Mode.BurnsGas);
+        vm.warp(OPEN + 1 hours);
+        (bool isProtected,,) = hook.status();
+        assertTrue(isProtected);
         assertEq(_swap(mid, mid + 1), hook.FEE_PROTECTED() | LPFeeLibrary.OVERRIDE_FEE_FLAG);
         _expectOutsideBand(mid, hi + 1);
     }

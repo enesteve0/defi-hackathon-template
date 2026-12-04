@@ -37,9 +37,9 @@ contract SeansScriptForkTest is Test {
         deal(USDC, me, 20e6);
         deal(EURC, me, 20e6);
 
-        bytes memory args = abi.encode(MANAGER, FEED, Currency.wrap(USDC), Currency.wrap(EURC), int24(1));
+        bytes memory args = abi.encode(MANAGER, FEED, Currency.wrap(USDC), Currency.wrap(EURC), int24(1), me);
         (, bytes32 salt) = HookMiner.find(address(this), 0x20C0, type(SeansHook).creationCode, args);
-        SeansHook hook = new SeansHook{salt: salt}(MANAGER, FEED, Currency.wrap(USDC), Currency.wrap(EURC), 1);
+        SeansHook hook = new SeansHook{salt: salt}(MANAGER, FEED, Currency.wrap(USDC), Currency.wrap(EURC), 1, me);
         vm.setEnv("SEANS_HOOK", vm.toString(address(hook)));
 
         SeansScript script = new SeansScript();

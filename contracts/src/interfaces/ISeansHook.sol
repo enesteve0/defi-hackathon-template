@@ -30,6 +30,8 @@ interface ISeansHook {
     error RoundNotEligible(uint80 roundId);
     /// @notice Only the one pool fixed at construction may use this hook.
     error PoolNotAllowed();
+    /// @notice The pool may be initialized only by the account named at construction.
+    error InitializerOnly();
     /// @notice A callback was called by something other than the PoolManager.
     error NotPoolManager();
     /// @notice A callback this hook holds no permission for.

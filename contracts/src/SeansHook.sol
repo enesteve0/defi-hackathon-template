@@ -44,6 +44,8 @@ contract SeansHook is IHooks, ISeansHook {
     uint256 public constant CLOSURE_LENGTH = 172_800;
     /// @notice How many rounds `findRound` walks back from the latest one.
     uint256 public constant MAX_WALK = 8;
+    /// @notice Gas given to the feed when a swap asks whether a fresh round exists.
+    uint256 public constant FEED_CALL_GAS = 200_000;
 
     uint256 private constant WEEK = 604_800;
     uint256 private constant Q96 = 1 << 96;
@@ -58,6 +60,8 @@ contract SeansHook is IHooks, ISeansHook {
     IAggregatorV3 public immutable FEED;
     /// @notice The only pool that may be initialized with this hook.
     PoolId public immutable POOL_ID;
+    /// @notice The only account that may initialize that pool. It has no other power.
+    address public immutable INITIALIZER;
 
     /// @dev sqrt(1.0001^-75) and sqrt(1.0001^75) as Q96 multipliers, rounded toward the inside of the band.
     uint160 private immutable K_LO;
@@ -76,9 +80,23 @@ contract SeansHook is IHooks, ISeansHook {
     /// @param currency0 Lower-address token of the pool (USDC).
     /// @param currency1 Higher-address token of the pool (EURC); must have the same decimals as `currency0`.
     /// @param tickSpacing Tick spacing of the pool.
-    constructor(IPoolManager manager, IAggregatorV3 feed, Currency currency0, Currency currency1, int24 tickSpacing) {
+    /// @param initializer The account allowed to initialize the pool, so that nobody else can open it first
+    /// at a price of their choosing.
+    constructor(
+        IPoolManager manager,
+        IAggregatorV3 feed,
+        Currency currency0,
+        Currency currency1,
+        int24 tickSpacing,
+        address initializer
+    ) {
         Hooks.validateHookPermissions(IHooks(address(this)), getHookPermissions());
 
+        // A key the PoolManager would refuse can never become a pool.
+        if (
+            Currency.unwrap(currency0) >= Currency.unwrap(currency1) || tickSpacing < TickMath.MIN_TICK_SPACING
+                || tickSpacing > TickMath.MAX_TICK_SPACING
+        ) revert PoolNotAllowed();
         if (feed.decimals() != 8) revert UnexpectedDecimals();
         if (
             IERC20Decimals(Currency.unwrap(currency0)).decimals()
@@ -87,6 +105,7 @@ contract SeansHook is IHooks, ISeansHook {
 
         MANAGER = manager;
         FEED = feed;
+        INITIALIZER = initializer;
         POOL_ID = PoolKey({
             currency0: currency0,
             currency1: currency1,
@@ -164,10 +183,26 @@ contract SeansHook is IHooks, ISeansHook {
         closeTs = _closeTs(block.timestamp);
         openTs = closeTs + CLOSURE_LENGTH;
         if (block.timestamp < openTs) return (true, closeTs, openTs);
-        try FEED.latestRoundData() returns (uint80, int256 answer, uint256, uint256 updatedAt, uint80) {
-            isProtected = !(answer > 0 && updatedAt >= openTs);
-        } catch {
-            isProtected = true;
+        (bool ok, int256 answer, uint256 updatedAt) = _latestRound();
+        isProtected = !(ok && answer > 0 && updatedAt >= openTs);
+    }
+
+    /// @dev Reads the feed's latest round without trusting the feed to behave. A revert, short return data or
+    /// a call that uses up its gas all count as "no fresh round", so a broken feed leaves the band in place
+    /// instead of stopping swaps. Only the first 160 bytes of the answer are copied.
+    function _latestRound() private view returns (bool ok, int256 answer, uint256 updatedAt) {
+        address feed = address(FEED);
+        uint256 gasLimit = FEED_CALL_GAS;
+        bytes4 selector = IAggregatorV3.latestRoundData.selector;
+        assembly ("memory-safe") {
+            let ptr := mload(0x40)
+            mstore(ptr, selector)
+            let success := staticcall(gasLimit, feed, ptr, 4, ptr, 160)
+            if and(success, iszero(lt(returndatasize(), 160))) {
+                ok := 1
+                answer := mload(add(ptr, 32))
+                updatedAt := mload(add(ptr, 96))
+            }
         }
     }
 
@@ -185,7 +220,13 @@ contract SeansHook is IHooks, ISeansHook {
             if (nextUpdatedAt < closeTs) revert RoundNotEligible(roundId);
         }
 
+        // The price conversion assumes eight decimals; a feed that changed them cannot be the reference.
+        if (FEED.decimals() != 8) revert RoundNotEligible(roundId);
         (uint160 lo, uint160 hi) = _band(uint256(answer));
+        // An answer so extreme that the band is empty or leaves the usable price range is rejected.
+        if (lo >= hi || lo < TickMath.MIN_SQRT_PRICE || hi > TickMath.MAX_SQRT_PRICE) {
+            revert RoundNotEligible(roundId);
+        }
         frozen = Frozen({closeTs: uint48(closeTs), roundId: roundId, lo: lo, hi: hi});
         emit ReferenceFrozen(uint48(closeTs), roundId, answer, updatedAt, lo, hi);
     }
@@ -207,9 +248,16 @@ contract SeansHook is IHooks, ISeansHook {
     // Hook callbacks in use
     // ----------------------------------------------------------------------------------------------------
 
-    /// @notice Only the pool fixed at construction may be initialized with this hook.
-    function beforeInitialize(address, PoolKey calldata key, uint160) external view onlyPoolManager returns (bytes4) {
+    /// @notice Only the pool fixed at construction may be initialized with this hook, and only by the
+    /// initializer named at construction.
+    function beforeInitialize(address sender, PoolKey calldata key, uint160)
+        external
+        view
+        onlyPoolManager
+        returns (bytes4)
+    {
         if (PoolId.unwrap(key.toId()) != PoolId.unwrap(POOL_ID)) revert PoolNotAllowed();
+        if (sender != INITIALIZER) revert InitializerOnly();
         return IHooks.beforeInitialize.selector;
     }
 
@@ -221,12 +269,13 @@ contract SeansHook is IHooks, ISeansHook {
         returns (bytes4, BeforeSwapDelta, uint24)
     {
         (bool isProtected, uint256 closeTs,) = _session();
-        uint160 startPrice;
         if (isProtected) {
             if (frozen.closeTs != closeTs) _freeze(findRound(), closeTs);
-            (startPrice,,,) = MANAGER.getSlot0(POOL_ID);
+            (uint160 startPrice,,,) = MANAGER.getSlot0(POOL_ID);
+            _storeStartPrice(startPrice);
+        } else {
+            _storeStartPrice(0);
         }
-        _storeStartPrice(startPrice);
 
         uint24 fee = isProtected ? FEE_PROTECTED : FEE_OPEN;
         return (IHooks.beforeSwap.selector, BeforeSwapDeltaLibrary.ZERO_DELTA, fee | LPFeeLibrary.OVERRIDE_FEE_FLAG);
