@@ -1,0 +1,52 @@
+/**
+ * Price conversions. Pure and dependency-free so `node --test` can import it.
+ *
+ * Two price spaces are in play:
+ * - POOL space: EURC per USDC (currency1 per currency0), what `sqrtPriceX96`
+ *   and ticks describe. Both tokens have 6 decimals, so no decimal shift.
+ * - DISPLAY space: USD per EUR, what the Chainlink feed reports and what users
+ *   read. `display = 1 / pool`.
+ *
+ * The inversion flips order: the hook's `lo` sqrt price is the UPPER EUR/USD
+ * edge of the band and `hi` is the LOWER one. A deviation of +t ticks in pool
+ * space is exactly -t ticks in display space.
+ */
+
+const TWO_POW_96 = 2 ** 96;
+const LN_TICK = Math.log(1.0001);
+
+/** Pool price (EURC per USDC) from a Q64.96 sqrt price. */
+export function poolPriceFromSqrtX96(sqrtPriceX96: bigint): number {
+  const sqrt = Number(sqrtPriceX96) / TWO_POW_96;
+  return sqrt * sqrt;
+}
+
+/** USD per EUR from a Q64.96 sqrt price of the USDC/EURC pool. */
+export function usdPerEurFromSqrtX96(sqrtPriceX96: bigint): number {
+  return 1 / poolPriceFromSqrtX96(sqrtPriceX96);
+}
+
+/** A Chainlink answer (USD per EUR, `decimals` decimals) as a number. */
+export function usdPerEurFromAnswer(answer: bigint, decimals: number): number {
+  return Number(answer) / 10 ** decimals;
+}
+
+/** `ln(price / reference) / ln(1.0001)`: how many ticks `price` sits from `reference`. */
+export function ticksBetween(price: number, reference: number): number {
+  return Math.log(price / reference) / LN_TICK;
+}
+
+/** `1.0001 ** ticks`: the price ratio that `ticks` ticks correspond to. */
+export function ratioAtTicks(ticks: number): number {
+  return Math.exp(ticks * LN_TICK);
+}
+
+/** The aggregator's own round number: the low 64 bits of a proxy round id. */
+export function aggregatorRound(roundId: bigint): bigint {
+  return roundId & ((1n << 64n) - 1n);
+}
+
+/** The proxy phase: the bits above the low 64 of a proxy round id. */
+export function roundPhase(roundId: bigint): bigint {
+  return roundId >> 64n;
+}

@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test": "node --test \"src/**/*.test.mjs\""
   },
   "dependencies": {
     "@tanstack/react-query": "^5.108.4",
@@ -28,6 +29,6 @@
   },
   "packageManager": "pnpm@10.30.2",
   "engines": {
-    "node": ">=22"
+    "node": "22.x"
   }
 }
