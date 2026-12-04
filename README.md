@@ -1,297 +1,547 @@
-<!--
-╔══════════════════════════════════════════════════════════════════════════╗
-  DEFI HACKATHON TEMPLATE · 4Vision × Team1 Türkiye · Avalanche
+# Seans
 
-  How to use it:
-  1. Fork https://github.com/Zireaelst/defi-hackathon-template (fork, do not
-     "Use this template": the jury links your project to the event through
-     the fork). Rename the fork to your project's name if you like.
-  2. Build your project in the fork from kickoff, 2 Dec 2026 19:00 Istanbul.
-     No code from before kickoff and no existing projects; the oldest
-     project commit and every deployment must be after kickoff.
-  3. Fill in every section of this README and hackathon.json. Replace each
-     "TODO" with real content. A section that does not apply gets "N/A" plus
-     one line saying why.
-  4. Before you submit: no "TODO" may be left in this file, and every
-     contract and transaction you list must be found on chain. Check with:
-       node scripts/check-submission.mjs
-  5. Delete this comment block and the participant notice below.
+**A Uniswap v4 hook on Avalanche that keeps a pool's price inside a band around the last oracle price while the reference market is closed, and cannot block liquidity removal.**
 
-  The jury reads this README first and often only this README. If something
-  is not written here, assume the jury will not know it.
-  A filled-in example lives in docs/EXAMPLE_README.md.
-╚══════════════════════════════════════════════════════════════════════════╝
--->
+Seans is Turkish for a trading session. Terms used on this page:
 
-# TODO: Project name
-
-**TODO: One sentence that says what the project does and for whom.**
-
-<!-- Optional: a logo or a hero screenshot. Put images in docs/assets/. -->
-<!-- ![Screenshot](docs/assets/hero.png) -->
+| Term | Meaning here |
+|---|---|
+| Pool | A pair of tokens in Uniswap v4 that anyone can trade against. The pool sets its price by formula from its own state. This kind of market is an automated market maker (AMM). |
+| Hook | A contract that a Uniswap v4 pool calls before and after pool actions such as swaps. |
+| Reference market | The off-chain market that prices the pool's assets. For this pool it is the foreign-exchange (FX) market for EUR/USD. |
+| Oracle | A contract that publishes the reference market's price on chain. Here it is a Chainlink data feed. Each price it publishes is a round, with an id and a time. |
+| Tick | A price step of 0.01 percent. A price that is 75 ticks higher is about 0.75 percent higher. |
+| Band | The price range from 75 ticks below to 75 ticks above the reference price. |
+| Closure | The weekly window in which the reference market is closed. In this contract: Friday 22:00 UTC to Sunday 22:00 UTC. |
+| LP | Liquidity provider: a party that deposits tokens into the pool and earns the swap fee. |
 
 ---
 
 ## 1. At a glance
 
-<!-- The jury reads this table first. Every row is required unless it says optional. Use full URLs. -->
-
 | | |
 |---|---|
 | **Event** | DeFi Hackathon · 4Vision × Team1 Türkiye · 2–5 Dec 2026 · Arkhaus İstanbul |
-| **Challenge / track** | TODO: Trading & Liquidity / Lending & Yield / Payments & Stablecoins / DeFi Infrastructure & Risk / Real-World Assets / Tokenization |
-| **Short description** | TODO: 2 to 3 sentences. The problem, what you built, why it matters. |
-| **Repository** | TODO: URL of this fork |
-| **Live demo** | TODO: URL of the deployed frontend that talks to your contracts (required; Vercel or similar, not localhost, not a tunnel) |
-| **Demo video** | TODO: 2.5 minutes at most (YouTube, Loom, Drive with public access) |
-| **Pitch deck** | TODO: link with public access, or "N/A" (optional) |
-| **Network** | TODO: Avalanche Fuji (43113) / Avalanche C-Chain (43114) / own Avalanche L1 (name, chain ID) |
-| **L1 bonus claimed** | TODO: Yes / No. If yes, fill in section 3.3 |
-| **Tech stack** | TODO: one line, e.g. Solidity, Foundry, Next.js, viem, Chainlink |
-| **Team** | TODO: names, linked to the [Team](#14-team) section |
-| **Status** | TODO: Working end to end / Partially working / Prototype with mocked parts |
+| **Challenge / track** | Trading & Liquidity |
+| **Short description** | Tokenized stocks and FX stablecoins trade in AMM pools around the clock while the markets that price them close, and a standard pool has no rule for those hours. Seans is a Uniswap v4 hook for one USDC/EURC pool on Avalanche Fuji: while the FX market is closed, a swap must end inside a band of 75 ticks either side of the last Chainlink EUR/USD price published before the close, or bring the pool closer to that band. The hook holds no tokens, has no owner, and has no callback on adding or removing liquidity, so it cannot stop an LP from leaving. |
+| **Repository** | https://github.com/enesteve0/defi-hackathon-template |
+| **Live demo** | https://enesteve0.github.io/seans-demo/ (shows live values once the hook is deployed; pending: Fuji deployment) |
+| **Demo video** | pending: recording (2.5 minutes at most, public link) |
+| **Pitch deck** | pending: owner (optional row) |
+| **Network** | Avalanche Fuji (43113) |
+| **L1 bonus claimed** | No |
+| **Tech stack** | Solidity 0.8.26, Foundry, Uniswap v4 (hook), Chainlink data feed, Next.js, wagmi, viem, Tailwind CSS |
+| **Team** | Enes Özkan (solo), see [Team](#14-team) |
+| **Status** | Partially working. The hook is complete and its test suite passes, including tests against the live Fuji contracts (section 11). Pending: Fuji deployment, demo transactions, demo video. Nothing is mocked. |
 
 ## 2. Event partner technologies
 
-<!--
-Avalanche is the partner of this event, and Avalanche Integration is 20% of
-the score. Describe the feature that relies on it, not just "we deployed on
-Avalanche". A project that would work the same on any EVM chain scores in the
-middle; that is fine if it is true. DT Cloud and Boundless support the event;
-list them if you used them.
--->
-
 **Partner(s) of this event:** Avalanche (main). DT Cloud and Boundless (supporters).
 
-**Did you use the partner's products?** TODO: Yes / No. If no, one line on why.
+**Did you use the partner's products?** Yes: Avalanche C-Chain, on the Fuji testnet. DT Cloud and Boundless were not used: the product has no backend and no AI component.
 
-**What Avalanche does in this product:** TODO: the feature that relies on it.
+**What Avalanche does in this product:** The hook and its pool run on Avalanche Fuji. Every swap goes through the hackathon organizers' own Uniswap v4 deployment on Fuji: their PoolManager (the Uniswap v4 contract that holds all pools) calls the hook before and after each swap. The pool holds Circle's Fuji USDC and EURC. The reference price is the Chainlink EUR/USD data feed on Fuji. The fork tests (tests that run on a local copy of the chain's state at a pinned block) use these live contracts (section 11).
 
-**What you would lose on another EVM chain:** TODO: one or two concrete points, or "Nothing specific; we chose it because …".
+The target market is on Avalanche too. Ava Labs announced on 9 November 2026 that Avalanche will provide the core ledger technology to the clearing firm of an NYSE-affiliated upcoming digital trading platform for tokenized securities, designed for 24/7 trading, clearing and settlement, subject to regulatory approvals ([announcement](https://www.prnewswire.com/news-releases/avalanche-to-serve-as-core-ledger-technology-for-clearing-and-settlement-of-nyse-affiliated-upcoming-tokenized-securities-platform-302932803.html)). That platform is planned, not live, and it is a clearing ledger, not a DEX. Seans has no relation to it. It matters here for one reason: a platform designed for 24/7 trading means trading through the hours when the reference market is closed. Circle's EURC and USDC are deployed natively on Avalanche.
+
+**What you would lose on another EVM chain:** The code itself, nothing: the hook's Solidity is portable to any chain with Uniswap v4. What is specific to Avalanche is what the hook is built and tested against: the organizers' PoolManager, swap router, PositionManager and quoter on Fuji, Circle's Fuji EURC and USDC, the Chainlink Fuji EUR/USD feed, and the target market above. On another chain the deployment, the fork tests and the market case would have to be redone.
 
 | Partner | Product | What it does in your project | How central is it? |
 |---|---|---|---|
-| Avalanche | TODO: e.g. C-Chain, own L1, ICM, ICTT, Builder Console, Avalanche MCP | TODO: the feature that relies on it | TODO: Core (the project does not work without it) / Supporting / Minor |
-| TODO | TODO | TODO | TODO |
+| Avalanche | C-Chain, Fuji testnet (chain id 43113) | Hosts `SeansHook` and its USDC/EURC pool. All demo transactions settle here. | Core |
+| Avalanche (hackathon organizers) | Uniswap v4 deployment on Fuji: PoolManager, V4SwapRouter, PositionManager, V4Quoter | The pool lives in the PoolManager, which calls the hook. Swaps, liquidity and quotes go through the other three. | Core |
+| Avalanche (Chainlink on Fuji) | Chainlink EUR/USD data feed | Source of the reference price, and of the signal that the market has reopened. | Core |
+| Avalanche (Circle on Fuji) | USDC and EURC | The pool's two tokens. | Core |
+| DT Cloud | None | Not used. | Not used |
+| Boundless | None | Not used. | Not used |
 
-**Bonus tasks attempted:** TODO: "L1 bonus" (details in section 3.3), or "None".
+**Bonus tasks attempted:** None.
 
 ## 3. Onchain deployments
 
-<!--
-Every contract the product uses and every transaction the demo shows, also
-listed in hackathon.json. scripts/check-submission.mjs checks each address for
-code, each deploy transaction for its date, each demo transaction for success,
-and the explorer for verified source. If your project deploys nothing, write
-"N/A" and one line on why (expect a low Avalanche Integration score).
--->
+Seans deploys one contract, `SeansHook`. Every other contract it calls already exists on Fuji and is listed in a separate table below. Only `SeansHook` belongs in `hackathon.json` → `deployments`.
 
 ### 3.1 Contracts
 
 | Network | Contract / purpose | Address | Explorer link | Verified source |
 |---|---|---|---|---|
-| TODO: e.g. Avalanche Fuji | TODO | `0x…` | TODO | TODO: Yes / No |
+| Avalanche Fuji (43113) | `SeansHook`: the hook of the one USDC/EURC pool. It holds the calendar, the reference and the band rule. | pending: Fuji deployment | pending: Fuji deployment | pending: Fuji deployment |
+
+Deploy transaction: pending: Fuji deployment.
+
+How the hook is deployed:
+
+- Uniswap v4 reads a hook's permissions from the low 14 bits of its address. Seans needs an address whose bits are `0x20C0`. The deployment script searches for a salt (a free number that enters the address calculation) that gives such an address, and deploys through the deterministic CREATE2 deployer, a contract that creates other contracts at an address fixed by the salt and the code.
+- The deploy transaction is therefore a call to that deployer, not a direct contract creation. Its receipt has no `contractAddress` field. The hook's address can be recomputed from the deployer, the salt and the code.
+- The account that deploys the hook is also the only account that may initialize the pool (`INITIALIZER`). It has no other power.
+
+**External contracts on Fuji that the product calls.** They are not ours, they were not deployed by us, and they are not listed in `hackathon.json`. Explorer: https://testnet.snowtrace.io
+
+| Contract | Whose | Address | What Seans uses it for |
+|---|---|---|---|
+| Uniswap v4 PoolManager | Hackathon organizers | [`0x908fEB9E2B24b6ef4DE9FA377740214f770B4472`](https://testnet.snowtrace.io/address/0x908fEB9E2B24b6ef4DE9FA377740214f770B4472) | Holds the pool. Calls the hook on initialization and on every swap. |
+| V4SwapRouter | Hackathon organizers | [`0x58C4Ac39F853dEC20fCfb95CFb6A837801783D84`](https://testnet.snowtrace.io/address/0x58C4Ac39F853dEC20fCfb95CFb6A837801783D84) | Entry point for swaps (`exactInputSingle`). |
+| PositionManager | Hackathon organizers | [`0x08Ee70759839fDCf0eC783768572fcF8728229F3`](https://testnet.snowtrace.io/address/0x08Ee70759839fDCf0eC783768572fcF8728229F3) | Adds and removes liquidity (`modifyLiquidities`). |
+| V4Quoter | Hackathon organizers | [`0x2662b148559b8dCb86fC58C4C41583734E227730`](https://testnet.snowtrace.io/address/0x2662b148559b8dCb86fC58C4C41583734E227730) | Previews a swap, including a refusal by the hook, without a wallet. |
+| StateView | Hackathon organizers | [`0x66b21fa542CcCB3584B15C4191D21d2DB76E34F1`](https://testnet.snowtrace.io/address/0x66b21fa542CcCB3584B15C4191D21d2DB76E34F1) | Read-only pool state for the demo page. |
+| Permit2 | Uniswap, at its standard address | [`0x000000000022D473030F116dDEE9F6B43aC78BA3`](https://testnet.snowtrace.io/address/0x000000000022D473030F116dDEE9F6B43aC78BA3) | Token allowance for the PositionManager. |
+| USDC | Circle | [`0x5425890298aed601595a70AB815c96711a31Bc65`](https://testnet.snowtrace.io/address/0x5425890298aed601595a70AB815c96711a31Bc65) | currency0 of the pool. |
+| EURC | Circle | [`0x5E44db7996c682E92a960b65AC713a54AD815c6B`](https://testnet.snowtrace.io/address/0x5E44db7996c682E92a960b65AC713a54AD815c6B) | currency1 of the pool. |
+| EUR/USD data feed | Chainlink | [`0x9F5c46674d14ec1ba3877f3eE3e7D93D138221f0`](https://testnet.snowtrace.io/address/0x9F5c46674d14ec1ba3877f3eE3e7D93D138221f0) | The reference price. |
+| CREATE2 deployer | Public utility contract | [`0x4e59b44847b379578588920cA78FbF26c0B4956C`](https://testnet.snowtrace.io/address/0x4e59b44847b379578588920cA78FbF26c0B4956C) | Deploys the hook at an address that carries the permission bits. |
 
 ### 3.2 Transactions the demo shows
 
 | What happens | Network | Explorer link |
 |---|---|---|
-| TODO: e.g. user deposits 100 USDC into the vault | TODO | TODO |
+| The pool is initialized about 110 ticks above the reference, outside the band, on purpose | Avalanche Fuji | pending: Fuji deployment |
+| Liquidity is added through the organizers' PositionManager | Avalanche Fuji | pending: Fuji deployment |
+| `freeze` stores the last Chainlink round before the close as the reference of this closure | Avalanche Fuji | pending: Fuji deployment |
+| Corrective swap (USDC in): the pool ends closer to the band, still outside it | Avalanche Fuji | pending: Fuji deployment |
+| Corrective swap (USDC in): the pool ends inside the band | Avalanche Fuji | pending: Fuji deployment |
+| In-band swap (EURC in): the pool stays inside the band | Avalanche Fuji | pending: Fuji deployment |
+| Partial liquidity withdrawal (a tenth of the position) while the band applies | Avalanche Fuji | pending: Fuji deployment |
+
+Two things a reader should know about these transactions:
+
+- **The pool starts outside the band on purpose.** It is initialized about 110 ticks above the reference, and the band ends 75 ticks above it. The hook is deployed in the middle of a closure, and no swap can push the pool out of the band, so this is the only way to show the corrective path with real transactions. "Above" is in pool terms, EURC per USDC; in USD per EUR, the way the feed quotes, the same pool is below the band.
+- **No open-session transaction exists on chain.** The hook is deployed in the middle of a weekend closure, and the market reopens after judging. The open path (fee 0.05%, no band) is proven by tests only.
 
 ### 3.3 Own Avalanche L1
 
-<!-- Only if you claim the L1 bonus. Otherwise write "N/A: we run on C-Chain." -->
-
-| | |
-|---|---|
-| **Name / chain ID** | TODO |
-| **RPC URL** | TODO: must stay reachable through judging |
-| **Explorer** | TODO |
-| **Gas token, validators, allowlists** | TODO |
-| **Why not C-Chain** | TODO: the technical reason (own gas token, permissioned access, compliance, fee model, custom VM) |
+N/A: we run on C-Chain. The deployment is on Fuji, the C-Chain testnet. No L1 bonus is claimed.
 
 ## 4. Built at the event
 
-<!--
-The project starts at kickoff (2 Dec 2026, 19:00 Istanbul). Code written
-before kickoff and existing projects are not accepted; the oldest project
-commit and every deployment must be after kickoff, and the judge tool checks.
-An idea you had earlier is fine. Open-source libraries, frameworks and
-starter kits are fine; list them. AI use is unlimited; say how you used it.
--->
+- **First commit of the project:** 2 Dec 2026, 21:32 TRT (UTC+3), which is 18:32 UTC. Commit `59dcc05`. Kickoff was 2 Dec 2026, 19:00 TRT (16:00 UTC). The history also holds three commits from 30 Nov 2026 by the template's author: they are the organizers' template and contain no project code. Nothing of this project existed before kickoff.
+- **Open-source libraries / starter kits:** the table below.
+- **How you used AI:** Claude Code planned the work and wrote the contracts, the tests, the scripts and this README. A second agent (OpenAI Codex) wrote the dataset script and reviewed the hook. A third (Gemini) took part in the design discussion. The owner chose the project, set the scope and approved each stage. No AI runs in the product.
 
-- **First commit of the project:** TODO: date and time, with timezone (after kickoff)
-- **Open-source libraries / starter kits:** TODO: name and link, e.g. OpenZeppelin, `forge init`, `create-next-app`. Or "None".
-- **How you used AI:** TODO: which tools (e.g. Claude Code with the Avalanche MCP server, Cursor, Codex) and what for (contracts, tests, frontend, docs, debugging).
+| Library / starter kit | Version | Used for |
+|---|---|---|
+| DeFi Hackathon template | As forked from the organizers | README structure, `hackathon.json`, the submission check |
+| Uniswap [`v4-periphery`](https://github.com/Uniswap/v4-periphery), a git submodule | Commit `c6e4754dab11bd38c6f08ac51c3c868569e93d64` | Hook interfaces and libraries, PositionManager and quoter interfaces, the salt search for the hook address. It brings `v4-core` at `59d3ecf`, forge-std, solmate and permit2. |
+| Foundry | 1.10.1 | Build, unit tests, fork tests, deployment script |
+| Solidity | 0.8.26, EVM version cancun | Contract language. Cancun provides transient storage (storage that is erased at the end of the transaction). |
+| Next.js and React (`create-next-app` scaffold) | 16.5.0 and 19.3.1 | Frontend |
+| wagmi and viem | ^2.19.5 and ^2.58.10 | Chain reads and wallet connection |
+| TanStack Query | ^5.108.4 | Request caching for wagmi |
+| Tailwind CSS | 4.3.3 | Styling |
+| Slither | 0.11.6 | Static analysis |
+
+Milestone commits, oldest first. Dates and the full list are in `git log`.
+
+| Commit | What it added |
+|---|---|
+| `59dcc05` | Start from the hackathon template |
+| `ac2c29d` | Foundry project pinned to Uniswap `v4-periphery` `c6e4754` |
+| `2f0ce8a` | The hook: weekly calendar, proven reference freeze, price band |
+| `a4a3c2f` | Unit tests for the calendar, the freeze rules and the band rule |
+| `3248230` | Fork tests against the organizers' Fuji PoolManager, router, PositionManager and quoter |
+| `552bfe2` | Weekend rehearsal dataset, regenerated from public mainnet swaps |
+| `9584c9a` | Next.js app scaffold with wagmi, Fuji config and ABIs |
+| `15f311d` | Staged Fuji deployment script with a fork rehearsal |
+| `d109985` | Replay of a real feed weekend |
+| `2ef42ba`, `ea2dd54` | Fixes from the independent review |
+| `0890025` | Fork test of a swap filled exactly to the band edge |
+| `6eee2c8`, `7a4f274`, `20511db` | Demo page: calendar, price and permission-bit math with tests, config validation, the page with its seven sections |
 
 ---
 
 ## 5. Problem
 
-TODO: Who has this problem, how they deal with it today, and why that is not good enough. Concrete beats general: one real scenario is better than three abstract claims.
+Tokenized stocks and FX stablecoins trade on AMM pools around the clock. The markets that price them close.
+
+**The reference markets close, and regulated venues limit prices for those hours.**
+
+- NYSE Arca starts trading 23 hours a day, 5 days a week on Sunday 6 December 2026. It still closes from Friday 20:00 ET to Sunday 21:00 ET (49 hours), pauses for one hour on weekdays and closes on holidays. Source: [NYSE Arca Regulatory Memo RM-26-08, 10 Nov 2026](https://www.nyse.com/publicdocs/nyse/markets/nyse-arca/rule-interpretations/2026/Extended_Hours_Trading_%28Arca_Equities%29_%2811.10.2026%29.pdf).
+- For those overnight hours, US rules now require trades to stay inside a band of 20 percent around reference prices fixed beforehand: the official close and the 19:30 ET consolidated last sale. Trading centers must prevent trades outside the band. There is no automatic pause. Source: [SEC Release 34-106989, 25 Nov 2026](https://www.sec.gov/files/rules/sro/nysearca/2026/34-106989.pdf).
+- FX is the same at weekends: the market is closed from Friday 22:00 UTC to Sunday 22:00 UTC.
+
+**A standard AMM pool has no such rule.** While the reference market is shut there is nothing to arbitrage against, and one trade in a thin pool can move the price far from the last official price. Whoever trades into that price, or reads it, carries the result: a trader, a lending protocol, a portfolio valuation, the token's issuer.
+
+**How this is handled today.**
+
+| Example | What its own public information says |
+|---|---|
+| Dinari | Its Friday 20:00 to Sunday 20:00 ET session is blockchain only, limit orders only, with limited tickers and lower liquidity ([Dinari trading hours](https://docs.dinari.com/docs/trading-hours.md)). |
+| The largest EURC/USDC pool on Avalanche (on Blackhole) | About 121,000 USD of liquidity and about 19,000 USD of daily volume on 4 December 2026 (market-data API reading). |
+
+**Why that is not good enough.** The first is a rule of one venue: it limits which orders are accepted, and it does not exist inside an AMM pool, where any swap executes against the pool at once. The second shows how small these pools are today. What is missing is a rule inside the pool itself: one that ties the pool's price to the last official price while the reference market is closed, and that does not lock up the LPs' funds to do so.
 
 ## 6. Solution
 
-TODO: What you built and how it solves the problem. Describe the user's path through the product step by step.
+Seans is one contract, `SeansHook`, attached to one Uniswap v4 pool on Avalanche Fuji: USDC as currency0, EURC as currency1, a dynamic fee (the hook sets the fee for each swap) and tick spacing 1 (a liquidity range can start at any tick). It uses the same structure as the overnight rule above: a reference fixed before the close, a band around it, and prevention inside the venue instead of a pause. It is not a compliance product and does not implement that rule.
 
-1. TODO: The user does …
-2. TODO: The contract / system does …
-3. TODO: The result is …
+Prices and ticks on this page are in pool terms: EURC per USDC. The Chainlink feed quotes the inverse, USD per EUR, and the contract converts it.
 
-**What makes it different:** TODO: one or two points that set this apart from existing protocols.
+**What the contract does**
 
-**Business model:** TODO: who pays, for what, how much.
+| Topic | Rule in `contracts/src/SeansHook.sol` |
+|---|---|
+| Calendar | A fixed weekly closure in UTC: Friday 22:00 to Sunday 22:00. It is computed from the block time. |
+| Reference | The last Chainlink EUR/USD round published before the close. It is frozen once per closure, by a call anyone can make (`freeze`) or by the first swap of the closure. It is never revised in that closure and cannot be reused in a later one. |
+| Proof of the round | The round must have a positive answer and a time strictly before the close. It must also be the feed's latest round, or be followed, in the same phase of the feed, by a round published at or after the close. A phase is one generation of the feed's round ids. |
+| Band | 75 ticks either side of the reference, about 0.75 percent. It is computed in sqrt-price space (Uniswap stores the square root of the price), and both edges are rounded toward the inside. |
+| Swap rule | While the band applies, a swap must end inside the band, edges included. If the pool starts outside the band, a swap may also end outside it, but only strictly closer and on the same side: it cannot jump through the band. Any other swap reverts as a whole with `OutsideBand`. |
+| Reopening | The band stays after the scheduled open until the feed publishes a positive round at or after that time. A feed that reverts, returns too little data or uses up its gas counts as "no new round". |
+| No reference | If no round can be proven, swaps revert. Adding and removing liquidity still work. |
+| Fee | The LP fee is 0.05% while the session is open and 0.30% while the band applies. The hook sets it per swap through Uniswap v4's dynamic fee override. All of it goes to in-range LPs, the LPs whose price range contains the current price. The hook takes nothing. |
+| Liquidity | The hook's address carries three permission bits only: beforeInitialize, beforeSwap, afterSwap (low 14 bits `0x20C0`). The PoolManager therefore never calls the hook when liquidity is added or removed. |
+| Control | No owner, no setters, no upgrade, no pause. The hook holds no tokens. One account, fixed at deployment, may initialize the pool and has no other power. |
+
+**The path through the product**
+
+1. An LP adds USDC and EURC to the pool through the organizers' PositionManager. The hook is not called.
+2. On Friday 22:00 UTC the session closes by the calendar. Anyone calls `freeze(roundId)` with the last Chainlink round published before the close. If nobody does, the first swap of the closure does it. The contract proves the round and stores the band.
+3. A trader swaps through the organizers' swap router. Before the swap, the hook sets the LP fee to 0.30% and records the pool price. After the swap, it compares the end price with the band.
+4. The swap settles if it ends inside the band, or if the pool started outside and the swap brought it strictly closer on the same side. Otherwise the whole swap reverts and no tokens move. A trader can preview this without a wallet through the organizers' quoter.
+5. An LP can remove liquidity at any moment, also when no reference can be proven and swaps are stopped.
+6. On Sunday 22:00 UTC the scheduled open passes. The band stays until the feed publishes a positive round at or after that time. From then on the LP fee is 0.05% and no band applies.
+
+**Who it is for, and what it costs them**
+
+| Party | What Seans gives | What it costs |
+|---|---|---|
+| Trader | While the band applies, no swap can move the pool's price out of the band, or further from it. | A large order waits or is split. |
+| Issuer of the token, or a protocol that reads the pool price | The pool cannot print a price outside the band through a swap while the reference market is shut. | Price discovery beyond the band waits for the reopening. |
+| LP | The closed-hours fee of 0.30%. Inventory drift capped at the band. An exit that the hook never touches. | Refused volume earns no fee. The price gap at the reopening stays with the LP. |
+
+**What makes it different:**
+
+1. The limit is inside the pool and is checked on every swap, against a reference that the contract proves on chain. No keeper (an off-chain bot with a special role), operator or admin sets or updates it.
+2. The hook cannot stop an LP from leaving. It has no callback on adding or removing liquidity, and that is fixed in its address. If the oracle fails, swaps stop and exits stay open.
+
+**Business model:** The hook takes no cut of swaps. The organizers' router rejects hooks that do, and the whole dynamic fee goes to in-range LPs. Revenue is planned around the hook, not inside it.
+
+| Who pays | For what | How much |
+|---|---|---|
+| An issuer or a venue that runs a pool | A per-pool configuration licence: the reference feed, a calendar with holidays, the band | pending: owner |
+| LPs, later | A managed LP vault | pending: owner |
+
+No price is set yet. There is no customer, partner or pilot.
 
 ## 7. Demo
 
-<!-- Screenshots or GIFs of the real product. Put the files in docs/assets/. -->
+Screenshots: pending: screenshots, after the Fuji deployment.
 
-TODO: Screenshots of the key screens.
+**How to try it:** under two minutes, no wallet needed. The page is in Turkish; the labels below are quoted as they appear, with a translation.
 
-<!-- ![Main screen](docs/assets/screenshot-1.png) -->
+1. Open the live demo: https://enesteve0.github.io/seans-demo/
+2. Read the state card at the top. See: the session is closed, which Chainlink round is frozen, the pool price and its distance from the band.
+3. Go to "Kırmayı dene" ("try to break it"). Choose a direction, enter a large amount and press "Önizle" ("preview"). See: a preview of a trade that the hook refuses, with the reason, and the largest size that passes. The preview sends no transaction.
+4. Open "Makbuzlar" ("receipts") and follow two explorer links: a corrective swap and the liquidity withdrawal. See: both succeeded on Fuji while the session was closed.
+5. Look at "Kanca izinleri" ("hook permissions"). See: which callbacks the hook's address allows, and that none of them is on liquidity.
+6. Optional: with a Fuji wallet that holds test USDC or EURC, make a swap in "Gerçek takas" ("real swap"). Test AVAX for gas: https://build.avax.network/console/primary-network/faucet
 
-**How to try it:** TODO: "do X - see Y" steps a judge can finish in under two minutes, plus any test wallet, faucet link or sample input they need. Never put real secrets or private keys here.
+Further down, "Operatör provası" ("operator rehearsal") shows the dataset of section 15, and "Dürüst sınırlar" ("honest limits") lists the limits of section 13 with every contract address.
+
+State of the page while this README is a draft:
+
+| Part of the page | State |
+|---|---|
+| Session state from the calendar and the live Chainlink feed, countdown, latest round | Built |
+| Receipts list, permission card, rehearsal section, limits | Built. The receipts list is empty and the permission card shows the expected bits until there is a deployed hook: pending: Fuji deployment. |
+| Frozen round, pool price and distance from the band (step 2) | Not connected yet: pending: frontend build and Fuji deployment. Until then the page shows "Kanca henüz deploy edilmedi" ("the hook is not deployed yet") instead of a number. |
+| Refusal preview (step 3) and wallet swap (step 6) | Not connected yet: pending: frontend build and Fuji deployment. |
 
 ## 8. Architecture
 
-<!--
-Edit the diagram below (GitHub renders Mermaid). Show the real components
-and the real data flow: frontend, wallet, contracts, oracles, backend or
-indexer, AI model calls, other protocols.
--->
-
 ```mermaid
 flowchart LR
-    User([User]) --> Frontend[TODO: Frontend]
-    Frontend --> Wallet[TODO: Wallet]
-    Wallet --> Contracts[(TODO: Contracts on Fuji / L1)]
-    Contracts --> Oracle[TODO: Oracle / price feed]
-    Frontend --> Backend[TODO: Backend / indexer, if any]
+    Visitor(["Visitor or judge"])
+    LP(["Liquidity provider"])
+    Anyone(["Anyone"])
+    Page["Demo page: static Next.js site on GitHub Pages"]
+    Wallet["Injected wallet: Core or MetaMask, optional"]
+    Data["rehearsal.json: built by scripts/rehearsal/build.mjs from public Avalanche mainnet data"]
+
+    subgraph FUJI["Avalanche Fuji, chain id 43113"]
+        Router["Organizers' V4SwapRouter"]
+        Posm["Organizers' PositionManager"]
+        Quoter["Organizers' V4Quoter and StateView"]
+        Manager[("Organizers' Uniswap v4 PoolManager: holds the USDC/EURC pool")]
+        Hook[("SeansHook")]
+        Feed["Chainlink EUR/USD data feed"]
+    end
+
+    Visitor --> Page
+    Data --> Page
+    Page -->|"read-only calls over the public Fuji RPC"| Quoter
+    Page -->|"status, frozen, findRound"| Hook
+    Page -->|"latest round"| Feed
+    Page -->|"optional swap"| Wallet
+    Wallet -->|"exactInputSingle"| Router
+    LP -->|"modifyLiquidities"| Posm
+    Anyone -->|"freeze"| Hook
+    Router -->|"swap"| Manager
+    Quoter -->|"simulated swap, pool state"| Manager
+    Posm -->|"add or remove liquidity: the hook is not called"| Manager
+    Manager -->|"beforeInitialize, beforeSwap, afterSwap"| Hook
+    Hook -->|"latestRoundData, getRoundData"| Feed
+    Hook -->|"pool price, read only"| Manager
 ```
+
+There is no backend, no indexer and no database.
 
 **Components**
 
 | Component | Responsibility | Tech |
 |---|---|---|
-| TODO | TODO | TODO |
+| `SeansHook` (`contracts/src/SeansHook.sol`) | The calendar, the reference freeze and its proof, the band rule, the LP fee per swap | Solidity 0.8.26, Uniswap v4 hook |
+| Organizers' PoolManager (external) | Holds the pool, runs swaps and liquidity changes, calls the hook | Uniswap v4 |
+| Organizers' V4SwapRouter, PositionManager, V4Quoter, StateView (external) | Swap entry, liquidity positions, swap preview, pool state reads | Uniswap v4 periphery |
+| Chainlink EUR/USD feed (external) | The reference rounds, and the signal that the market has reopened | Chainlink data feed |
+| Demo page (`app/`) | One page with seven sections: the session board, the refusal preview through the quoter, the wallet actions, the receipts, the hook permissions, the operator rehearsal and the limits. Section 7 says which of them are connected. | Next.js, wagmi, viem, Tailwind CSS. A static site on GitHub Pages that reads the chain over the public Fuji RPC. |
+| Deployment script (`contracts/script/Seans.s.sol`) | Four stages: approvals, hook deployment through CREATE2, pool opening, demo transactions | Foundry script |
+| Deployment record (`deployments/fuji.json`, `scripts/sync-deployments.mjs`) | The single record of addresses and demo receipts, copied into the page's config | JSON, Node.js |
+| Rehearsal dataset (`scripts/rehearsal/build.mjs`) | Labels the weekend swaps of one mainnet pool with the same rule (section 15) | Node.js 22, no dependencies |
 
-**Key flows:** TODO: walk through the most important transaction end to end, e.g. "When the user deposits, the vault reads the price from X, mints shares and …"
+**Key flows:** a swap while the band applies, end to end.
 
-**Design decisions:** TODO: the two or three choices that shaped the system and why you made them.
+1. The trader calls `exactInputSingle` on the organizers' V4SwapRouter with the pool key (the two tokens, the dynamic-fee flag, tick spacing 1, the hook address).
+2. The router calls the PoolManager, and the PoolManager calls `SeansHook.beforeSwap`.
+3. The hook works out the session from the block time. If this closure has no reference yet, it walks back from the feed's latest round to the last round before the close (`findRound`), proves it and stores the band (`_freeze`). If it cannot, the swap reverts with `ReferenceUnavailable` or `RoundNotEligible`.
+4. The hook records the pool's current price in transient storage and returns the LP fee for this swap: 0.30%, with the override flag.
+5. The PoolManager runs the swap and calls `SeansHook.afterSwap`.
+6. The hook reads the end price. If the swap ends outside the band and not strictly closer on the same side, it reverts with `OutsideBand(startPrice, endPrice, lo, hi)`, and the PoolManager unwinds the whole swap.
+7. Otherwise the router settles the tokens between the trader and the PoolManager. The hook never holds or moves a token.
+
+When an LP adds or removes liquidity, the call goes from the PositionManager to the PoolManager and back. The hook is not called, because its address has no permission bit for liquidity.
+
+**Design decisions:**
+
+1. **The session comes from the calendar, not from the feed's liveness.** The feed keeps publishing at weekends, so a recent round does not mean an open market. On the weekend of 27 to 29 November 2026 the Fuji feed published two rounds inside the closure, and its first round after the scheduled open came 3 hours 21 minutes later (`contracts/test/SeansFeedReplay.t.sol`). So the close is a fixed time, and the reopening needs both the scheduled time and a new positive round.
+2. **The reference is proven, not trusted.** Anyone may call `freeze`, and only one round can pass the proof. There is no keeper role and no admin who picks a price.
+3. **The exit is guaranteed by the address, not by a promise.** The hook has no permission bit for liquidity callbacks, and Uniswap v4 reads permissions from the address, which cannot change.
+4. **The rule looks at where a swap ends, relative to where it started.** That lets a pool that is outside the band be repaired by trades that bring it closer, and refuses every trade that moves it away or through the band.
+5. **No admin.** The band width, the fees, the calendar and the feed are constants or immutables (values fixed at deployment). The cost: changing any of them means a new hook and a new pool.
 
 ### 8.1 Security and risks
 
-<!--
-Technical Execution & Security is 25% of the score. For each risk: does it
-apply, how is it handled, which test covers it. "N/A" plus a reason is a
-valid answer; an empty row is not.
--->
-
 | Risk | Applies? | How it is handled | Test |
 |---|---|---|---|
-| Reentrancy | TODO | TODO | TODO |
-| Oracle manipulation / stale prices | TODO | TODO | TODO |
-| Liquidation / insolvency / bad debt | TODO | TODO | TODO |
-| Access control (admin, upgrade, pause) | TODO | TODO | TODO |
-| Decimals and rounding | TODO | TODO | TODO |
-| Front-running / MEV | TODO | TODO | TODO |
-| First-depositor / share inflation (vaults) | TODO | TODO | TODO |
+| Reentrancy | Low | The hook makes no state-changing external call. It only reads the feed and the PoolManager's storage, through static calls (calls that cannot change state). It holds no tokens and transfers none. Its three callbacks accept calls only from the PoolManager. The start price of a swap is kept in transient storage and cleared in `afterSwap`. | `test_RevertWhen_CallerIsNotPoolManager`, `testFork_hookHoldsNoTokensAfterSwaps`. There is no dedicated reentrancy test: the hook has no outbound call to re-enter through. |
+| Oracle manipulation / stale prices | Yes. This is the main risk. | The pool's own price is never used as the reference. The session comes from the calendar, so a weekend round cannot open it and a dead feed cannot either. The reference must pass the proof in section 6: published strictly before the close, positive, and the last such round. It is frozen once per closure, never revised, and not reusable in a later closure. `freeze` also rejects a feed whose decimals changed and an answer whose band would be empty or outside Uniswap's price range. If no round can be proven, swaps revert and liquidity exits stay open. After the scheduled open the band stays until a positive round at or after it; a feed that reverts, returns too little data or burns its gas keeps the band. | `test_RevertWhen_freezeRoundInsideClosure`, `test_RevertWhen_freezeRoundAtExactCloseSecond`, `test_RevertWhen_freezeRoundHasPreCloseSuccessor`, `test_RevertWhen_freezeAnswerNotPositive`, `test_RevertWhen_freezeAnswerLeavesNoUsableBand`, `test_RevertWhen_feedDecimalsChangedBeforeTheFreeze`, `test_RevertWhen_nextRoundIsEmpty`, `test_RevertWhen_roundIsFromAnotherPhase`, `test_freezeTwice_keepsTheFirstReference`, `test_referenceFromPreviousWeekNotReused`, `test_RevertWhen_noReference_swapsFailClosed`, `test_protectionHeldAfterOpenUntilFreshRound`, `test_roundPublishedBeforeTheOpenDoesNotRelease`, `test_deadFeedStaysProtectedAndKeepsTheBand`, `test_feedReturningNothingStaysProtectedAndKeepsTheBand`, `test_feedBurningItsGasStaysProtectedAndKeepsTheBand`, `testFork_freeze_lastWeeksClosure_acceptsOnly953`, `testFork_liquidityRemovalWorksWhenReferenceUnavailable`, and the four tests in `SeansFeedReplay.t.sol` |
+| Liquidation / insolvency / bad debt | N/A | The product has no debt, no leverage and no collateral. The hook holds no tokens. | N/A |
+| Access control (admin, upgrade, pause) | Yes | There is no owner, no setter, no upgrade path and no pause. One account fixed at construction (`INITIALIZER`, the deployer in the deployment script) may initialize the pool, so that nobody else can open it first at a price of their choosing. It has no other power. Only the one pool fixed at construction can use the hook. `freeze` is open to anyone, but it can only store the one round that passes the proof, once per closure. The hook's address has no permission bit for liquidity callbacks. | `test_permissionsMatchAddressBits`, `test_RevertWhen_CallerIsNotPoolManager`, `test_RevertWhen_initializeWithWrongKey`, `test_RevertWhen_initializeByAnyoneButTheInitializer`, `test_RevertWhen_callbackWithoutPermissionIsCalled`, `test_freeze_canBeCalledByAnyone`, `testFork_RevertWhen_someoneElseInitializesThePool`, `testFork_liquidityRemovalWorksWhileProtected`, `testFork_liquidityCanBeAddedWhileProtected` |
+| Decimals and rounding | Yes | The constructor requires a feed with 8 decimals and two tokens with equal decimals. The band is computed in sqrt-price space and both edges are rounded toward the inside, so rounding can only narrow the band. A swap that ends exactly on an edge passes; one unit beyond it reverts. | `test_RevertWhen_feedDecimalsUnexpected`, `test_RevertWhen_tokenDecimalsDiffer`, `test_bandEdgesAre75TicksFromReference`, `testFuzz_referenceConversion`, `testFork_swapFilledExactlyToTheBandEdgePasses_oneUnitBeyondReverts` |
+| Front-running / MEV | Yes, partly | Every swap is checked on its own start and end price. Pushing the pool out of the band and pulling it back in one transaction fails at the first leg. A swap cannot jump through the band to the other side. Outside the band only a strictly improving swap passes. Only the named initializer can open the pool, so its opening price cannot be front-run. `freeze` cannot be front-run to a different result, because one round passes the proof. Not handled: ordinary sandwiching inside the band (a trade placed just before and just after someone else's swap), where the trader's own minimum-output setting on the router still applies; and a competing swap that first uses up the room left inside the band, after which the later swap reverts and costs gas only. | `test_pushOutThenPullBack_firstLegReverts`, `test_RevertWhen_swapOvershootsThroughBand`, `test_RevertWhen_outsideAndNotStrictlyCloser`, `test_correctiveSwapOutsideBandPasses`, `testFuzz_protectedSwapNeverWorsensOutsideDeviation`, `testFork_correctiveSwapOutsideBandPasses`, `testFork_RevertWhen_someoneElseInitializesThePool` |
+| First-depositor / share inflation (vaults) | N/A | There is no vault and there are no shares. LP positions are standard Uniswap v4 positions held through the organizers' PositionManager. | N/A |
 
-**Static analysis:** TODO: e.g. `slither .` results, or "Not run".
+**Paths that move funds.** The hook moves no funds. Funds move inside the organizers' contracts when someone swaps or changes liquidity on the hooked pool. The fork tests run each of those paths on the live Fuji contracts, with the failure path where one exists.
+
+| Path | Passing case | Refused case |
+|---|---|---|
+| Swap while the band applies | `testFork_inBandSwapPasses_feeIs3000`, `testFork_correctiveSwapOutsideBandPasses` | `testFork_RevertWhen_swapEndsOutsideBand`, `testFork_swapFilledExactlyToTheBandEdgePasses_oneUnitBeyondReverts` |
+| Swap while the session is open | `testFork_openSessionSwap_feeIs500_noBand` | None: no band applies |
+| Swap when no reference can be proven | None: swaps stop | `testFork_liquidityRemovalWorksWhenReferenceUnavailable` |
+| Removing liquidity | `testFork_liquidityRemovalWorksWhileProtected`, `testFork_liquidityRemovalWorksWhenReferenceUnavailable` | None: the hook is not called |
+| Adding liquidity | `testFork_liquidityCanBeAddedWhileProtected` | None: the hook is not called |
+| Initializing the pool | The set-up of `SeansFork.t.sol` | `testFork_RevertWhen_someoneElseInitializesThePool` |
+| Previewing a swap through the quoter | `testFork_quoterPreviewsARefusal` | The same test: the refusal is returned to the caller |
+
+**Static analysis:** Slither 0.11.6 on `contracts/src`, with `lib/` filtered out (`slither . --filter-paths "lib/"` in `contracts/`). Besides nine informational style notes (`assembly`, `naming-convention`) it reports 16 results in five detector classes. Slither's default labels rate `weak-prng` as high impact and `incorrect-equality` and `unused-return` as medium impact. After triage none of the 16 is an exploitable finding:
+
+| Detector | Results | Slither's impact label | Why it is accepted |
+|---|---|---|---|
+| `weak-prng` | 1 | High | False positive. The weekly calendar uses a modulo on the timestamp. It is not a source of randomness. |
+| `incorrect-equality` | 1 | Medium | The identity of the closure is compared for equality on purpose. |
+| `unused-return` | 7 | Medium | Only some fields of the feed's and the pool's return tuples are needed. |
+| `calls-loop` | 2 | Low | The walk back over feed rounds is bounded to eight steps. |
+| `timestamp` | 5 | Low | The calendar is the design: the contract is meant to compare times. |
+
+**Independent review:** A second AI agent (OpenAI Codex) reviewed the hook before deployment. It returned no critical or high finding. Its findings were acted on in commits `2ef42ba` and `ea2dd54`: only a named account can initialize the pool, the reopening check reads the feed defensively, and `freeze` has extra sanity checks. The review report is not part of the repository. No external audit has been done.
 
 ## 9. Tech stack
 
 | Layer | Technology | Why this choice |
 |---|---|---|
-| Contracts | TODO: e.g. Solidity, Foundry, OpenZeppelin | TODO |
-| Frontend | TODO | TODO |
-| Backend / indexing | TODO | TODO |
-| Oracles / data | TODO | TODO |
-| AI / ML | TODO: model, provider, framework, or "N/A" | TODO |
-| Blockchain | TODO: network, language, tooling | TODO |
+| Contracts | Solidity 0.8.26 (EVM version cancun), Foundry 1.10.1, Uniswap `v4-core` and `v4-periphery` | The organizers' DEX on Fuji is Uniswap v4, and a hook is its extension point. Cancun gives transient storage for the start price of a swap. Foundry runs fork tests against the live contracts. |
+| Frontend | Next.js 16.5.0, React 19.3.1, wagmi 2, viem 2, TanStack Query 5, Tailwind CSS 4.3.3 | A static page that reads the chain in the browser. No server to keep running through judging. |
+| Backend / indexing | None | The page reads over the public Fuji RPC. The dataset is built by a Node.js 22 script with no dependencies. |
+| Oracles / data | Chainlink EUR/USD data feed on Fuji. For the dataset: the public Avalanche C-Chain RPC and Routescan's keyless logs API. | Chainlink keeps past rounds readable on chain, which the proof of the last round before the close needs. |
+| AI / ML | N/A | There is no AI component in the product at runtime. |
+| Blockchain | Avalanche Fuji (C-Chain testnet, chain id 43113), Solidity, Foundry | The organizers' Uniswap v4 deployment, Circle's USDC and EURC and the Chainlink feed are all on Fuji. |
 
 ## 10. AI and agents
 
-<!-- If your project has no AI component, write "N/A". -->
-
-- **Model(s) and provider:** TODO
-- **What the AI decides on its own:** TODO: which decisions the agent takes without a human, and which still need one.
-- **Tools / onchain actions available to the agent:** TODO, with their limits (spending caps, allowlists, session keys).
-- **Agent loop:** TODO: how it observes, decides and acts, and how often.
-- **Guardrails:** TODO: limits, validations, human approval steps, what happens when the model is wrong.
+N/A: there is no AI component in the product at runtime.
 
 ## 11. Getting started
 
-<!--
-Never put real API keys, private keys, seed phrases or passwords anywhere in
-this repo. Name the services someone needs an account for; they bring their own.
--->
-
-**Prerequisites:** TODO: runtimes and versions (e.g. Node.js 22+, Foundry), and a wallet with Fuji test AVAX from https://build.avax.network/console/primary-network/faucet.
+**Prerequisites:** git, Node.js 22, pnpm 10, Foundry 1.10.1. No wallet is needed to build, test or run the page. To deploy or to swap you need a wallet with Fuji test AVAX. Faucet: https://build.avax.network/console/primary-network/faucet
 
 ```bash
-git clone TODO: your repo URL
-cd TODO: repo folder
-cp .env.example .env   # then add your own keys
-TODO: install command
-TODO: run command
+git clone --recurse-submodules https://github.com/enesteve0/defi-hackathon-template
+cd defi-hackathon-template
+
+# Contracts: build and test. The fork tests read the public Fuji RPC.
+cd contracts && forge build && forge test && cd ..
+
+# Optional: regenerate the rehearsal dataset from public mainnet data.
+node scripts/rehearsal/build.mjs
+
+# Frontend: unit tests, then the page on http://localhost:3000
+cd app && pnpm install && pnpm test && pnpm dev
 ```
 
-**Environment variables:** variable names and what they are for. Values stay in your own `.env`, which is never committed.
+Deployment runs in four stages. The commands are in the header of `contracts/script/Seans.s.sol`:
+
+```bash
+cd contracts
+# PRIVATE_KEY must be set in the environment: a Fuji-only test key. Never commit it.
+forge script script/Seans.s.sol --rpc-url fuji --broadcast --slow --sig "approvals()"
+forge script script/Seans.s.sol --rpc-url fuji --broadcast --slow --sig "deployHook()"
+SEANS_HOOK=0x... forge script script/Seans.s.sol --rpc-url fuji --broadcast --slow --sig "openPool(int24)" 110
+SEANS_HOOK=0x... SEANS_TOKEN_ID=n forge script script/Seans.s.sol --rpc-url fuji --broadcast --slow --sig "demo()"
+```
+
+**Environment variables:** variable names and what they are for. Values stay in your own `.env`, which is never committed. Building, testing and running the page need none of them.
 
 | Variable | Required | What it is for |
 |---|---|---|
-| `FUJI_RPC_URL` | Yes | Fuji RPC endpoint |
-| `PRIVATE_KEY` | Only to deploy | Fuji-only deployer key |
-| TODO | Yes / No | TODO |
+| `FUJI_RPC_URL` | No | Fuji RPC endpoint. A public default exists: the code does not read this variable, and the public endpoint is set in `contracts/foundry.toml` (alias `fuji`) and in `deployments/fuji.json`. |
+| `PRIVATE_KEY` | Only to deploy | Fuji-only deployer key, read from the environment by the deployment script. Use a test key that holds nothing of value. Never commit it. |
+| `SEANS_HOOK` | Only for deployment stages 3 and 4 | Address of the deployed hook. Stage 2 prints it. |
+| `SEANS_TOKEN_ID` | Only for deployment stage 4 | Id of the liquidity position. Stage 3 prints it. |
 
-**Tests:** TODO: how to run them and what they cover, e.g. `forge test` → every function that moves funds.
+**Tests:** `cd contracts && forge test` runs 68 tests in four files. The hook moves no funds; every path that moves funds through the hooked pool has a fork test (section 8.1). Fuzz tests (tests with randomized inputs) run 256 cases each.
+
+| File | Tests | What they cover |
+|---|---|---|
+| `contracts/test/SeansHook.t.sol` | 50 | Unit and fuzz tests of the calendar, the proof of the reference, the reopening rule and the band rule. A stand-in reports the pool price, so each test sets the price a swap starts from and ends at. |
+| `contracts/test/SeansFork.t.sol` | 13 | The live Fuji contracts at pinned block 62,099,874: swaps through the organizers' router, a preview through their quoter, liquidity through their PositionManager, and the real Chainlink feed. |
+| `contracts/test/SeansFeedReplay.t.sol` | 4 | The real Fuji feed over the weekend of 27 to 29 November 2026, at five pinned blocks. The PoolManager is a stand-in, because those blocks are older than the organizers' deployment. |
+| `contracts/test/SeansScript.t.sol` | 1 | A rehearsal of three of the deployment script's four stages on a Fuji fork: approvals, pool opening and demo transactions, ending with the pool inside the band. The hook itself is deployed by the test, because the script's CREATE2 route only applies when broadcasting. |
+
+The frontend has its own unit tests: `cd app && pnpm test` runs 16 tests of the calendar, price, permission-bit and formatting math in `app/src/lib/`.
 
 ## 12. Project structure
 
 ```text
-TODO: a short tree of the important folders and files, e.g.
 .
-├── contracts/      Solidity contracts, tests and deploy scripts
-├── app/            frontend
-├── hackathon.json  facts for the jury and the judge tool
-└── docs/           diagrams and screenshots
+├── contracts/
+│   ├── src/SeansHook.sol            the hook, the only contract of the product
+│   ├── src/interfaces/              ISeansHook (errors, events, views), IAggregatorV3
+│   ├── test/SeansHook.t.sol         unit and fuzz tests
+│   ├── test/SeansFork.t.sol         fork tests against the live Fuji contracts
+│   ├── test/SeansFeedReplay.t.sol   replay of one real feed weekend
+│   ├── test/SeansScript.t.sol       rehearsal of the deployment script
+│   ├── test/utils/Mocks.sol         stand-ins used by the unit tests only
+│   ├── script/Seans.s.sol           staged Fuji deployment and demo transactions
+│   ├── lib/v4-periphery/            Uniswap v4, a git submodule
+│   └── foundry.toml
+├── app/                             Next.js frontend
+│   ├── src/app/                     layout, page, providers, global CSS
+│   ├── src/components/              one file per page section
+│   ├── src/hooks/                   the clock, the Chainlink read, the combined board state
+│   ├── src/lib/                     calendar, price and permission-bit math, with its tests
+│   ├── src/config/                  chain config, addresses and ABIs
+│   └── public/data/rehearsal.json   the weekend rehearsal dataset
+├── deployments/fuji.json            single record of addresses and demo receipts
+├── scripts/
+│   ├── rehearsal/build.mjs          regenerates the dataset from public mainnet data
+│   ├── sync-deployments.mjs         copies deployments/fuji.json into the app
+│   ├── publish-demo.sh              builds the static site and publishes it to GitHub Pages
+│   └── check-submission.mjs         the organizers' submission check
+├── hackathon.json                   facts for the jury and the judge tool
+├── hackathon.schema.json
+├── AGENTS.md                        rules for AI coding agents in this repository
+└── docs/                            the template's example and the assets folder
 ```
 
 ## 13. What works, what does not
 
-<!-- We want a real, live product. Mock data only for a feature that cannot run live yet, and always declared here and in hackathon.json → mocked. Claiming mocked parts as real costs more than declaring them. -->
-
 | Feature | Status | Notes |
 |---|---|---|
-| TODO | ✅ Working / 🟡 Partial / 🧪 Mocked / ❌ Not started | TODO |
+| Weekly calendar and session state | 🟡 Partial | Complete and tested: unit tests, fuzz tests and a replay of a real feed weekend. Live on Fuji: pending: Fuji deployment. |
+| Reference freeze with a proof on chain | 🟡 Partial | Complete and tested against the live Chainlink Fuji feed. The `freeze` transaction: pending: Fuji deployment. |
+| Band rule on swaps, with the 0.30% closed-hours fee | 🟡 Partial | Complete and tested through the organizers' router and PoolManager on a Fuji fork. Demo swaps: pending: Fuji deployment. |
+| Adding and removing liquidity without a hook callback | 🟡 Partial | Tested through the organizers' PositionManager on a Fuji fork, also when no reference can be proven. Demo withdrawal: pending: Fuji deployment. |
+| Open-session path: fee 0.05%, no band | 🟡 Partial | Proven by tests only (`test_openSessionSwap_feeIs500_noBand`, `testFork_openSessionSwap_feeIs500_noBand`). No open-session transaction exists on chain: the hook is deployed inside a weekend closure and the market reopens after judging. |
+| Deployment script, four stages | 🟡 Partial | Three stages are rehearsed on a Fuji fork (`testFork_scriptStages_openPoolAboveBand_thenDemo`): approvals, pool opening and demo transactions. The hook deployment stage runs only when broadcasting. The live run: pending: Fuji deployment. |
+| Verified source on the explorer | ❌ Not started | pending: Fuji deployment. |
+| Demo page | 🟡 Partial | Built: the session state from the calendar and the live Chainlink feed, the receipts list, the permission card, the rehearsal section and the limits. Not connected yet: the values read from the hook and the pool, the refusal preview and the wallet swap: pending: frontend build and Fuji deployment (section 7). |
+| Weekend rehearsal dataset | ✅ Working | `scripts/rehearsal/build.mjs` regenerates it from public mainnet data (section 15). |
+| Demo video | ❌ Not started | pending: recording. |
+| Calendar with holidays and daylight-saving shifts | ❌ Not started | Next step. |
+| Equity market with a second feed | ❌ Not started | Next step. |
 
-**Known limitations:** TODO
+Nothing is mocked: `hackathon.json` → `mocked` is an empty array. The unit tests use stand-ins for the feed and for the pool price (`contracts/test/utils/Mocks.sol`) to control time and price. The fork tests and the product use the live contracts.
 
-**Next steps:** TODO: what you would build in the next 3 months, and what you need for it.
+**Known limitations:**
+
+- The 75-tick band is a demo setting, not a calibrated recommendation.
+- The calendar is a fixed weekly window. Daylight-saving shifts and holidays are not handled.
+- The feed publishes on a 24-hour heartbeat (its longest gap between two rounds) or when the price moves by about 0.25 percent. The frozen reference can therefore sit about 0.25 percent from the true close and be up to a day old.
+- The reference treats one USDC as one US dollar and one EURC as one euro: the feed prices the currencies, not the tokens.
+- A missing round or a change of the feed's phase during a closure, before the reference is frozen, leaves no proof of the last round before the close. Swaps then stop until the session reopens with a new round. Liquidity removal stays open.
+- The automatic search for the reference walks back at most eight rounds. If the feed has published more rounds than that since the close, a swap cannot freeze the reference by itself, and someone has to call `freeze` with the round id.
+- Protection is released by the first round published at or after the scheduled open, even if that round is only a heartbeat.
+- The band limits the pool's end price after each swap. It does not guarantee a trader's average fill price.
+- A pool can be outside the band when a closure starts, because no band applies while the session is open. Swaps can then only bring it closer.
+- The band width, the fees, the calendar and the feed cannot be changed. A different setting means a new hook and a new pool.
+- One pool only. No reopening auction, no equity market, no event windows.
+- No external audit.
+
+**Next steps:** a holiday-aware calendar, set through a timelock (a contract that delays a change so that users can react before it applies); an equity market with a second feed; calibration of the band from at least two years of weekend gaps; an external review. What this needs in people, budget and dates: pending: owner.
 
 ## 14. Team
 
 | Name | Role in this project | GitHub | Contact (X / LinkedIn) |
 |---|---|---|---|
-| TODO | TODO | TODO | TODO |
+| Enes Özkan | Product and business. The code was written with AI coding agents under his direction. | [@enesteve0](https://github.com/enesteve0) | pending: owner |
 
-**After the hackathon:** TODO: will you keep building, and how much time can the team give it?
+**After the hackathon:** The planned next steps are in section 13. Hours per week and dates: pending: owner.
 
 ## 15. Anything else
 
-<!--
-Free space. Anything the jury should know that did not fit above: user
-interviews, research, market size, extra demos, lessons learned, answers to
-the questions judges usually ask (HACKATHON.md, Procedure step 6). Use
-whatever format you like, or delete the section.
--->
+**Answers to the questions judges usually ask**
 
-TODO: or delete this section.
+1. **Which parts of the demo run on real contracts and which on mock data?** Everything the demo shows on chain is real: the hook, the organizers' Uniswap v4 contracts, Circle's Fuji USDC and EURC, and the Chainlink Fuji EUR/USD feed. Nothing is mocked. Two things are not shown on chain: the open-session path, which is proven by tests only, and the mainnet rehearsal, which is a labelled dataset and not a transaction. The hook itself is not deployed yet: pending: Fuji deployment.
+2. **What is the biggest security risk, and how did you handle it?** A wrong or stale reference price. The session comes from the calendar and not from the feed's liveness, the reference must be proven on chain to be the last round published before the close, and if no round can be proven the pool fails closed: swaps stop and liquidity exits stay open. The hook has no owner and holds no tokens.
+3. **Who uses this first, and how do they solve the problem today?** The party that sets up a pool for an asset whose reference market closes: an issuer of tokenized stocks, or a venue that lists an FX stablecoin pair. Today the answer is a rule of the venue, not of the pool: Dinari documents that its weekend session is blockchain only, limit orders only, with limited tickers and lower liquidity. There is no customer, partner or pilot yet.
+4. **Why Avalanche? What would you lose on another EVM chain?** Seans runs on the organizers' Uniswap v4 deployment on Fuji, with Circle's USDC and EURC and the Chainlink EUR/USD feed there, and Avalanche is the announced ledger for the clearing firm of an NYSE-affiliated tokenized-securities platform (planned, not live). The Solidity is portable to any chain with Uniswap v4. The deployment, the fork tests and the market case are specific to Avalanche.
+5. **(L1 teams) Why your own L1 instead of C-Chain?** Not an L1 team. Nothing here needs its own L1: the product needs an existing Uniswap v4 deployment, two stablecoins and a price feed, and all of them are on C-Chain.
+6. **How does it make money?** Not from swaps: the hook takes no cut, and the organizers' router rejects hooks that do. The plan is a per-pool configuration licence for issuers and venues (the reference feed, a calendar with holidays, the band), and later a managed LP vault. Prices: pending: owner.
+7. **What existed before kickoff, and what did you build this week?** Nothing existed before kickoff except the organizers' template. This week: the hook, its tests, the deployment script, the rehearsal dataset and the demo page.
+8. **Will you keep building after the hackathon, and how much time can the team give it?** The owner's plan is the list in question 9. Hours per week and dates: pending: owner.
+9. **What do you want to achieve in the next 3 months, and what do you need for it?** A holiday-aware calendar set through a timelock, an equity market with a second feed, calibration of the band from at least two years of weekend gaps, and an external review. What this needs in people, budget and dates: pending: owner.
+
+**Weekend rehearsal dataset**
+
+`scripts/rehearsal/build.mjs` regenerates `app/public/data/rehearsal.json` from public Avalanche mainnet data. It takes every swap of one mainnet Uniswap v4 EURC/USDC pool during nine weekend closures in October and November 2026, and labels each swap with the same rule as the hook, in whole ticks, at four band widths. It is a tool for a pool operator: it shows what a given band width would have refused in that pool. It is not evidence of harm.
+
+| Item | Value |
+|---|---|
+| Pool | Uniswap v4 on Avalanche mainnet (chain id 43114), pool id `0x921cf0c62ffa5d194fd9af7b02804109b267f6f12952cdc9b7299d965cdd3592`, fee 0.30%, tick spacing 60, no Seans hook |
+| Reference | The last Chainlink EUR/USD mainnet round before each window (feed `0x192f2DBA961Bb0277520C082d6bfa87D5961333E`) |
+| Windows | Nine, from 2 October to 29 November 2026. Each runs from Friday 17:00 to Sunday 17:00 New York time. The first five start at 21:00 UTC and the last four at 22:00 UTC, so they are not identical to the hook's fixed 22:00 UTC calendar. The fifth lasts 49 hours, because New York clocks go back during it. |
+| Swaps | 214, with about 9,496 USDC of volume in total |
+| Largest distance from the reference in any window | 226 ticks |
+
+| Band half-width in ticks | Ends in band | Corrective, still outside | Refused |
+|---|---|---|---|
+| 50 | 88 | 76 | 50 |
+| 75 (the demo setting) | 152 | 28 | 34 |
+| 100 | 184 | 13 | 17 |
+| 300 | 214 | 0 | 0 |
+
+At 75 ticks, the 34 refused swaps have a median size of 64.61 USDC, and 22 of them are under 100 USDC. For 15 of them a correcting swap followed within 60 seconds. Three of the nine windows have no refused swap at 75 ticks.
+
+One example from the file: on 11 October 2026 at 18:16:26 UTC two consecutive swaps settled in the same second. The first, 119.19 USDC, moved the pool from 56 ticks on one side of the reference to 131 ticks on the other; the rule labels it refused ([`0x7672…2386`](https://snowtrace.io/tx/0x767246f33fc2922c094dd9656918306f72d07b238971b1aaef91815480a02386)). The second, 17.11 USDC, moved it back toward the reference, to 104 ticks; the rule labels it corrective, still outside ([`0xdec6…41b9`](https://snowtrace.io/tx/0xdec6cc24c6b2c05e0ce66b0d0ea00df2ec87c9d8c22dca7aeac8582fede241b9)).
+
+What the numbers do not say:
+
+- The labels describe swaps that settled on a pool without the hook. With a live hook, prices, fees and trader behaviour would differ.
+- The counts say nothing about LP profit or loss, or about money saved.
+- The sample is one thin pool. The widths describe this sample and give no recommendation.
+- The data do not show that weekends are worse than weekdays. A separate weekday comparison, at an artificially frozen reference, showed no sign of that in this pool. That comparison is not part of the repository.
 
 ## 16. License
 
-TODO: e.g. MIT, see [LICENSE](LICENSE). The template ships with MIT; change it if you need to.
+MIT, see [LICENSE](LICENSE).
 
 ---
 
