@@ -1,0 +1,199 @@
+{
+  "generatedAt": "2026-12-04T20:27:58.299Z",
+  "chainId": 43114,
+  "pool": {
+    "id": "0x921cf0c62ffa5d194fd9af7b02804109b267f6f12952cdc9b7299d965cdd3592",
+    "manager": "0x06380c0e0912312b5150364b9dc4542ba0dbbc85",
+    "feeBps": 30,
+    "tickSpacing": 60
+  },
+  "feed": "0x192f2DBA961Bb0277520C082d6bfa87D5961333E",
+  "method": "Each weekend uses the last pre-close Chainlink EUR/USD round, inverted into pool ticks. The pool tick at Friday close and the ordered Swap events determine the observed pre- and post-swap ticks classified at each width.",
+  "widths": [
+    {
+      "ticks": 50,
+      "inBand": 88,
+      "correctiveOutside": 76,
+      "refused": 50
+    },
+    {
+      "ticks": 75,
+      "inBand": 152,
+      "correctiveOutside": 28,
+      "refused": 34
+    },
+    {
+      "ticks": 100,
+      "inBand": 184,
+      "correctiveOutside": 13,
+      "refused": 17
+    },
+    {
+      "ticks": 300,
+      "inBand": 214,
+      "correctiveOutside": 0,
+      "refused": 0
+    }
+  ],
+  "weekends": [
+    {
+      "start": "2026-10-02T21:00:00.000Z",
+      "end": "2026-10-04T21:00:00.000Z",
+      "referenceRound": "4321",
+      "referencePrice": 1.12549,
+      "swaps": 9,
+      "usdcVolume": 194.761214,
+      "at75": {
+        "inBand": 6,
+        "correctiveOutside": 0,
+        "refused": 3
+      },
+      "maxAbsDeviationTicks": 140
+    },
+    {
+      "start": "2026-10-09T21:00:00.000Z",
+      "end": "2026-10-11T21:00:00.000Z",
+      "referenceRound": "4358",
+      "referencePrice": 1.11991,
+      "swaps": 22,
+      "usdcVolume": 549.893392,
+      "at75": {
+        "inBand": 14,
+        "correctiveOutside": 3,
+        "refused": 5
+      },
+      "maxAbsDeviationTicks": 131
+    },
+    {
+      "start": "2026-10-16T21:00:00.000Z",
+      "end": "2026-10-18T21:00:00.000Z",
+      "referenceRound": "4385",
+      "referencePrice": 1.123775,
+      "swaps": 31,
+      "usdcVolume": 2119.80093,
+      "at75": {
+        "inBand": 23,
+        "correctiveOutside": 2,
+        "refused": 6
+      },
+      "maxAbsDeviationTicks": 182
+    },
+    {
+      "start": "2026-10-23T21:00:00.000Z",
+      "end": "2026-10-25T21:00:00.000Z",
+      "referenceRound": "4411",
+      "referencePrice": 1.1198,
+      "swaps": 20,
+      "usdcVolume": 782.099154,
+      "at75": {
+        "inBand": 15,
+        "correctiveOutside": 3,
+        "refused": 2
+      },
+      "maxAbsDeviationTicks": 226
+    },
+    {
+      "start": "2026-10-30T21:00:00.000Z",
+      "end": "2026-11-01T22:00:00.000Z",
+      "referenceRound": "4442",
+      "referencePrice": 1.115545,
+      "swaps": 33,
+      "usdcVolume": 1279.55572,
+      "at75": {
+        "inBand": 18,
+        "correctiveOutside": 12,
+        "refused": 3
+      },
+      "maxAbsDeviationTicks": 207
+    },
+    {
+      "start": "2026-11-06T22:00:00.000Z",
+      "end": "2026-11-08T22:00:00.000Z",
+      "referenceRound": "4484",
+      "referencePrice": 1.1142,
+      "swaps": 13,
+      "usdcVolume": 380.082655,
+      "at75": {
+        "inBand": 13,
+        "correctiveOutside": 0,
+        "refused": 0
+      },
+      "maxAbsDeviationTicks": 68
+    },
+    {
+      "start": "2026-11-13T22:00:00.000Z",
+      "end": "2026-11-15T22:00:00.000Z",
+      "referenceRound": "4509",
+      "referencePrice": 1.103535,
+      "swaps": 72,
+      "usdcVolume": 3665.753082,
+      "at75": {
+        "inBand": 49,
+        "correctiveOutside": 8,
+        "refused": 15
+      },
+      "maxAbsDeviationTicks": 130
+    },
+    {
+      "start": "2026-11-20T22:00:00.000Z",
+      "end": "2026-11-22T22:00:00.000Z",
+      "referenceRound": "4531",
+      "referencePrice": 1.097405,
+      "swaps": 10,
+      "usdcVolume": 453.040673,
+      "at75": {
+        "inBand": 10,
+        "correctiveOutside": 0,
+        "refused": 0
+      },
+      "maxAbsDeviationTicks": 52
+    },
+    {
+      "start": "2026-11-27T22:00:00.000Z",
+      "end": "2026-11-29T22:00:00.000Z",
+      "referenceRound": "4567",
+      "referencePrice": 1.093675,
+      "swaps": 4,
+      "usdcVolume": 71.200518,
+      "at75": {
+        "inBand": 4,
+        "correctiveOutside": 0,
+        "refused": 0
+      },
+      "maxAbsDeviationTicks": 31
+    }
+  ],
+  "refusedAt75": {
+    "count": 34,
+    "medianUsdc": 64.609158,
+    "under100Usdc": 22,
+    "followedByCorrectingSwapWithin60s": 15
+  },
+  "examplePair": {
+    "note": "two consecutive real swaps on the same pool",
+    "first": {
+      "tx": "0x767246f33fc2922c094dd9656918306f72d07b238971b1aaef91815480a02386",
+      "time": "2026-10-11T18:16:26.000Z",
+      "usdc": 119.18763,
+      "fromTicks": 56,
+      "toTicks": -131,
+      "label": "refused"
+    },
+    "second": {
+      "tx": "0xdec6cc24c6b2c05e0ce66b0d0ea00df2ec87c9d8c22dca7aeac8582fede241b9",
+      "time": "2026-10-11T18:16:26.000Z",
+      "usdc": 17.10931,
+      "fromTicks": -131,
+      "toTicks": -104,
+      "label": "corrective-outside"
+    }
+  },
+  "caveats": [
+    "These are labels on observed pre- and post-swap states of swaps that settled on a pool without the hook.",
+    "With a live hook, prices, fees and trader behaviour would differ.",
+    "The counts say nothing about LP profit or loss or about money saved.",
+    "The sample covers one thin pool.",
+    "The tested widths describe this sample and give no recommendation.",
+    "These data do not show that weekends are worse than weekdays."
+  ]
+}
