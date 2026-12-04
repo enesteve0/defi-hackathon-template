@@ -11,12 +11,60 @@
     "permit2": "0x000000000022D473030F116dDEE9F6B43aC78BA3"
   },
   "tokens": {
-    "usdc": { "address": "0x5425890298aed601595a70AB815c96711a31Bc65", "symbol": "USDC", "decimals": 6 },
-    "eurc": { "address": "0x5E44db7996c682E92a960b65AC713a54AD815c6B", "symbol": "EURC", "decimals": 6 }
+    "usdc": {
+      "address": "0x5425890298aed601595a70AB815c96711a31Bc65",
+      "symbol": "USDC",
+      "decimals": 6
+    },
+    "eurc": {
+      "address": "0x5E44db7996c682E92a960b65AC713a54AD815c6B",
+      "symbol": "EURC",
+      "decimals": 6
+    }
   },
-  "feed": { "address": "0x9F5c46674d14ec1ba3877f3eE3e7D93D138221f0", "description": "EUR / USD", "decimals": 8 },
-  "hook": null,
-  "pool": { "fee": 8388608, "tickSpacing": 1, "poolId": null, "positionTokenId": null },
-  "session": { "closeOffset": 165600, "closureLength": 172800, "bandTicks": 75, "feeOpen": 500, "feeProtected": 3000 },
-  "receipts": []
+  "feed": {
+    "address": "0x9F5c46674d14ec1ba3877f3eE3e7D93D138221f0",
+    "description": "EUR / USD",
+    "decimals": 8
+  },
+  "hook": {
+    "address": "0x45c0c096526f048271Ff571623e98f1188cf60C0",
+    "deployTx": "0x37452038e865d4372455f58d1871db5c8188382e71ad97f055fc7cf814a496f3",
+    "verified": true
+  },
+  "pool": {
+    "fee": 8388608,
+    "tickSpacing": 1,
+    "poolId": "0x86a7547f891b00e52d9845591b36e5165254c6f1ec2b9b59fb4fc662c529eb7d",
+    "positionTokenId": "12"
+  },
+  "session": {
+    "closeOffset": 165600,
+    "closureLength": 172800,
+    "bandTicks": 75,
+    "feeOpen": 500,
+    "feeProtected": 3000
+  },
+  "receipts": [
+    {
+      "what": "Hook deployed through the CREATE2 deployer",
+      "txHash": "0x37452038e865d4372455f58d1871db5c8188382e71ad97f055fc7cf814a496f3",
+      "kind": "deploy"
+    },
+    {
+      "what": "Pool initialized about 110 ticks above the reference",
+      "txHash": "0x436854723868e227e3823e0b5d017507ab8d5e809a73463f94e11f90b2555fad",
+      "kind": "init"
+    },
+    {
+      "what": "Liquidity added through the organizers' PositionManager",
+      "txHash": "0xc384fdf1c9231787b653349683aa4060b5563f58d46ce3ac01590013931e35bb",
+      "kind": "liquidity"
+    },
+    {
+      "what": "Swap while the session was open (LP fee 0.05%)",
+      "txHash": "0x1eccf2f3cb3e20da943ed5139eb8ebc94fe7073a3c3a85b1232add4479a7583f",
+      "kind": "swap"
+    }
+  ]
 }
