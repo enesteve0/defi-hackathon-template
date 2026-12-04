@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { fuji } from "@/config/contracts";
 import { fmtNumber, fmtUtcFull } from "@/lib/format";
 
-const SOURCE = "/data/rehearsal.json";
+const SOURCE = `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/data/rehearsal.json`;
 
 type WidthRow = { ticks: number; inBand: number; correctiveOutside: number; refused: number };
 
