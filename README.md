@@ -2,7 +2,7 @@
 
 **A Uniswap v4 hook on Avalanche. While the reference market is closed, a swap must end inside a band around the last Chainlink price published before the close, or move the pool closer to that band. The hook cannot block liquidity removal.**
 
-**Try it in two minutes, no wallet:** [live demo](https://enesteve0.github.io/seans-demo/) · [verified hook on Fuji](https://testnet.snowtrace.io/address/0x45c0c096526f048271Ff571623e98f1188cf60C0#code) · [8 demo transactions](#32-transactions-the-demo-shows), 5 of them inside this weekend's closure · video: pending: recording
+**Try it in two minutes, no wallet:** [live demo](https://enesteve0.github.io/seans-demo/) · [verified hook on Fuji](https://testnet.snowtrace.io/address/0x45c0c096526f048271Ff571623e98f1188cf60C0#code) · [8 demo transactions](#32-transactions-the-demo-shows), 5 of them inside this weekend's closure
 
 **In one minute**
 
@@ -40,7 +40,7 @@ Seans is Turkish for a trading session. Terms used on this page:
 | **Repository** | https://github.com/enesteve0/defi-hackathon-template |
 | **Live demo** | https://enesteve0.github.io/seans-demo/ (reads the live hook, pool and feed on Fuji) |
 | **Demo video** | pending: recording (2.5 minutes at most, public link) |
-| **Pitch deck** | pending: owner (optional row) |
+| **Pitch deck** | Not published separately (optional row) |
 | **Network** | Avalanche Fuji (43113) |
 | **L1 bonus claimed** | No |
 | **Tech stack** | Solidity 0.8.26, Foundry, Uniswap v4 (hook), Chainlink data feed, Next.js, wagmi, viem, Tailwind CSS |
@@ -243,8 +243,8 @@ Prices and ticks on this page are in pool terms: EURC per USDC. The Chainlink fe
 
 | Who pays | For what | How much |
 |---|---|---|
-| An issuer or a venue that runs a pool | A per-pool configuration licence: the reference feed, a calendar with holidays, the band | pending: owner |
-| LPs, later | A managed LP vault | pending: owner |
+| An issuer or a venue that runs a pool | A per-pool configuration licence: the reference feed, a calendar with holidays, the band | Not priced yet; to be set with a first pilot |
+| LPs, later | A managed LP vault | Not priced; a later step |
 
 No price is set yet. There is no customer, partner or pilot.
 
@@ -521,15 +521,15 @@ Nothing is mocked: `hackathon.json` → `mocked` is an empty array. The unit tes
 - One pool only. No reopening auction, no equity market, no event windows.
 - No external audit.
 
-**Next steps:** a holiday-aware calendar, set through a timelock (a contract that delays a change so that users can react before it applies); an equity market with a second feed; calibration of the band from at least two years of weekend gaps; an external review. What this needs in people, budget and dates: pending: owner.
+**Next steps:** a holiday-aware calendar, set through a timelock (a contract that delays a change so that users can react before it applies); an equity market with a second feed; calibration of the band from at least two years of weekend gaps; an external review. People, budget and dates for these steps are not set yet.
 
 ## 14. Team
 
 | Name | Role in this project | GitHub | Contact (X / LinkedIn) |
 |---|---|---|---|
-| Enes Özkan | Product and business. The code was written with AI coding agents under his direction. | [@enesteve0](https://github.com/enesteve0) | pending: owner |
+| Enes Özkan | Product and business. The code was written with AI coding agents under his direction. | [@enesteve0](https://github.com/enesteve0) | Through GitHub |
 
-**After the hackathon:** The planned next steps are in section 13. Hours per week and dates: pending: owner.
+**After the hackathon:** The planned next steps are in section 13. Hours per week and dates are not committed in writing yet; the owner states them at the event.
 
 ## 15. Anything else
 
@@ -540,10 +540,10 @@ Nothing is mocked: `hackathon.json` → `mocked` is an empty array. The unit tes
 3. **Who uses this first, and how do they solve the problem today?** The party that sets up a pool for an asset whose reference market closes: an issuer of tokenized stocks, or a venue that lists an FX stablecoin pair. Today the answer is a rule of the venue, not of the pool: Dinari documents that its weekend session is blockchain only, limit orders only, with limited tickers and lower liquidity. There is no customer, partner or pilot yet.
 4. **Why Avalanche? What would you lose on another EVM chain?** Seans runs on the organizers' Uniswap v4 deployment on Fuji, with Circle's USDC and EURC and the Chainlink EUR/USD feed there, and Avalanche is the announced ledger for the clearing firm of an NYSE-affiliated tokenized-securities platform (planned, not live). The Solidity is portable to any chain with Uniswap v4. The deployment, the fork tests and the market case are specific to Avalanche.
 5. **(L1 teams) Why your own L1 instead of C-Chain?** Not an L1 team. Nothing here needs its own L1: the product needs an existing Uniswap v4 deployment, two stablecoins and a price feed, and all of them are on C-Chain.
-6. **How does it make money?** Not from swaps: the hook takes no cut. Its address carries no return-delta permission and it never holds tokens. The plan is a per-pool configuration licence for issuers and venues (the reference feed, a calendar with holidays, the band), and later a managed LP vault. Prices: pending: owner.
+6. **How does it make money?** Not from swaps: the hook takes no cut. Its address carries no return-delta permission and it never holds tokens. The plan is a per-pool configuration licence for issuers and venues (the reference feed, a calendar with holidays, the band), and later a managed LP vault. No price is set yet.
 7. **What existed before kickoff, and what did you build this week?** Nothing existed before kickoff except the organizers' template. This week: the hook, its tests, the deployment script, the rehearsal dataset and the demo page.
-8. **Will you keep building after the hackathon, and how much time can the team give it?** The owner's plan is the list in question 9. Hours per week and dates: pending: owner.
-9. **What do you want to achieve in the next 3 months, and what do you need for it?** A holiday-aware calendar set through a timelock, an equity market with a second feed, calibration of the band from at least two years of weekend gaps, and an external review. What this needs in people, budget and dates: pending: owner.
+8. **Will you keep building after the hackathon, and how much time can the team give it?** The owner's plan is the list in question 9. Hours per week and dates are not committed in writing yet; the owner states them at the event.
+9. **What do you want to achieve in the next 3 months, and what do you need for it?** A holiday-aware calendar set through a timelock, an equity market with a second feed, calibration of the band from at least two years of weekend gaps, and an external review. People, budget and dates for these steps are not set yet.
 
 **Weekend rehearsal dataset**
 
