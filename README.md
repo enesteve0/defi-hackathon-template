@@ -138,7 +138,7 @@ N/A: we run on C-Chain. The deployment is on Fuji, the C-Chain testnet. No L1 bo
 
 - **First commit of the project:** 2 Dec 2026, 21:32 TRT (UTC+3), which is 18:32 UTC. Commit `59dcc05`. Kickoff was 2 Dec 2026, 19:00 TRT (16:00 UTC). The history also holds three commits from 30 Nov 2026 by the template's author: they are the organizers' template and contain no project code. Nothing of this project existed before kickoff.
 - **Open-source libraries / starter kits:** the table below.
-- **How you used AI:** Claude Code planned the work and wrote the contracts, tests, scripts and this README. OpenAI Codex built the rehearsal dataset and the LP withdrawal preview and reviewed the hook. Gemini took part in the design discussion and wrote fixes to the demo page. Enes chose the project and approved its scope and stages. No AI runs in the product.
+- **How you used AI:** Claude Code planned the work and wrote the contracts, tests, scripts and this README. OpenAI Codex built the rehearsal dataset and the LP withdrawal preview and reviewed the hook. Gemini took part in the design discussion and wrote fixes to the demo page. A second Claude Code session did the polish pass on the demo page (contrast, states, keyboard and screen-reader fixes) and added the RPC fallback. The design rules it followed were written at the event and are in `app/DESIGN.md`; they adapt principles from the owner's earlier, private design notes, and no code, components, styles or assets from before the event were reused. Enes chose the project and approved its scope and stages. No AI runs in the product.
 
 | Library / starter kit | Version | Used for |
 |---|---|---|
@@ -150,6 +150,7 @@ N/A: we run on C-Chain. The deployment is on Fuji, the C-Chain testnet. No L1 bo
 | wagmi and viem | ^2.19.5 and ^2.58.10 | Chain reads and wallet connection |
 | TanStack Query | ^5.108.4 | Request caching for wagmi |
 | Tailwind CSS | 4.3.3 | Styling |
+| [Lucide](https://lucide.dev) icons: seven icon paths copied into `app/src/components/icons.tsx` | 1.24.0, ISC licence | Icons in the demo page |
 | Slither | 0.11.6 | Static analysis |
 
 Milestone commits, oldest first. Dates and the full list are in `git log`.
@@ -176,6 +177,9 @@ Milestone commits, oldest first. Dates and the full list are in `git log`.
 | `f175627` | Reopening gaps of the Chainlink EUR/USD feed over 245 weekends on Avalanche mainnet |
 | `0aaf910` | The same rule applied to the weekend in progress on the mainnet pool: `--this-weekend` |
 | `5026e3d` | Fork tests on Avalanche mainnet against Uniswap's v4 PoolManager |
+| `062c333`, `de70155` | Demo page: polish pass (contrast, result notes, keyboard and screen-reader fixes) |
+| `5337a2e` | Demo page: fallback to two more public Fuji RPC endpoints |
+| `1bf989e` | Design rules of the demo page, with a check that enforces them |
 
 ---
 
@@ -271,7 +275,7 @@ There is no customer, partner or pilot yet.
 
 ## 7. Demo
 
-Screenshots of the live page, taken on 5 December 2026 at 05:17 Istanbul time, a little over four hours into the closure:
+Screenshots of the live page, taken on 5 December 2026 at 13:03 Istanbul time, twelve hours into the closure:
 
 ![The session board: protected, the frozen Chainlink round 965, the pool price inside the band](docs/assets/seans-state-card.jpg)
 
@@ -296,7 +300,7 @@ State of the page:
 | Session state read from the hook (`status()`), countdown, latest Chainlink round | Working |
 | Receipts list, permission card (decoded from the deployed hook's address, with the verified-source badge), rehearsal section, limits | Working |
 | Frozen round, pool price and distance from the band (step 2) | Working: read from `frozen()`, the feed's `getRoundData` and the organizers' StateView |
-| Refusal preview (step 3) | Working: checked on the live page on 5 December at 05:16 Istanbul time. A 2 USDC sale and a 10,000 USDC sale are refused with `OutsideBand`, the start and end prices and the band edges are shown, and the largest passing size found was about 1.15 USDC. A 0.01 USDC sale passes. |
+| Refusal preview (step 3) | Working: checked on the live page on 5 December at 05:16 Istanbul time, and the 2 USDC case again at 13:04 after the page's polish pass. A 2 USDC sale and a 10,000 USDC sale are refused with `OutsideBand`, the start and end prices and the band edges are shown, and the largest passing size found was about 1.15 USDC. A 0.01 USDC sale passes. |
 | Wallet swap (step 7) | Built: connect, balances, approval, swap, and the LP fee read from the receipt's `Swap` event. The flow was exercised in a browser with a test wallet on a local Fuji fork at block 62,109,902 (0.460971 EURC out for 0.5 USDC, fee 0.30%); that harness is not in the repository. A swap signed through the page on public Fuji has not been made: the public swaps in section 3.2 were sent from the deployer's key through the same router, the three inside the closure by the deployment script's demo stage and the open-session swap by a direct `cast send`. |
 | Liquidity withdrawal preview (step 5) | Working: checked on the live page on 5 December at 08:32 Istanbul time. "%10 çekimi önizle" pins the position's owner, the pool, the position's liquidity and the hook's status to one Fuji block, then simulates the removal of a tenth of the remaining liquidity to the owner. It uses only `eth_call`; no wallet signs anything. The page also links the confirmed withdrawal of section 3.2. A withdrawal button for a connected wallet is not built. |
 
@@ -487,7 +491,7 @@ SEANS_HOOK=0x... SEANS_TOKEN_ID=n forge script script/Seans.s.sol --rpc-url fuji
 | `SEANS_TOKEN_ID` | Only for deployment stage 4 | Id of the liquidity position. Stage 3 prints it. |
 | `NEXT_PUBLIC_BASE_PATH` | Only to build the page for a sub-path host | Base path of the static export, for example `/seans-demo` on GitHub Pages. `scripts/publish-demo.sh` sets it. |
 
-**Tests:** `cd contracts && forge test` runs 77 tests in six files. The hook moves no funds; every path that moves funds through the hooked pool has a fork test (section 8.1). Fuzz tests (tests with randomized inputs) run 256 cases each.
+**Tests:** `cd contracts && forge test` runs 77 tests in six files. The fork tests read public RPC endpoints; if one of them rate-limits a cold run (HTTP 429 in a `setUp`), run that file again with `forge test --match-path test/<File>.t.sol`. The hook moves no funds; every path that moves funds through the hooked pool has a fork test (section 8.1). Fuzz tests (tests with randomized inputs) run 256 cases each.
 
 | File | Tests | What they cover |
 |---|---|---|
@@ -520,6 +524,7 @@ Run the 26 frontend tests with `cd app && pnpm test`. They cover the calendar, p
 │   ├── lib/v4-periphery/            Uniswap v4, a git submodule
 │   └── foundry.toml
 ├── app/                             Next.js frontend
+│   ├── DESIGN.md                    design rules of the page; `pnpm check:design` enforces them
 │   ├── src/app/                     layout, page, providers, global CSS
 │   ├── src/components/              one file per page section
 │   ├── src/hooks/                   the clock, the Chainlink read, the combined board state

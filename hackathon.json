@@ -77,5 +77,5 @@
     }
   ],
   "mocked": [],
-  "aiTools": "Claude Code planned the build and wrote the contracts, tests, scripts and README. OpenAI Codex built the rehearsal dataset and the LP withdrawal preview and reviewed the hook. Gemini contributed to the design and fixed the demo page. Enes chose the project and approved its scope and stages. No AI runs in the product."
+  "aiTools": "Claude Code planned the build and wrote the contracts, tests, scripts and README. OpenAI Codex built the rehearsal dataset and the LP withdrawal preview and reviewed the hook. Gemini contributed to the design and fixed the demo page. A second Claude Code session polished the demo page and added the RPC fallback. Enes chose the project and approved its scope and stages. No AI runs in the product."
 }
