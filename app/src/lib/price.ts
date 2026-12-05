@@ -105,3 +105,18 @@ export function estimateAmountToBandEdge(
   const net = (liquidity * (hi - sqrtPriceX96)) / Q96;
   return (net * FEE_DENOM) / netFactor;
 }
+
+/**
+ * Exact mathematical check from the hook's own `OutsideBand` values:
+ * selling currency0 (`zeroForOne`) can only lower `sqrtPriceX96`, so starting
+ * at or below `lo` means no swap in this direction can end inside `[lo, hi]`
+ * or strictly closer. Symmetric for selling currency1 at or above `hi`.
+ */
+export function isDirectionBlockedByBand(
+  startPrice: bigint,
+  lo: bigint,
+  hi: bigint,
+  zeroForOne: boolean,
+): boolean {
+  return zeroForOne ? startPrice <= lo : startPrice >= hi;
+}

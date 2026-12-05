@@ -6,7 +6,13 @@ import { usePublicClient } from "wagmi";
 import { chain, fuji, pool } from "@/config/contracts";
 import { useBoard, type Board } from "@/hooks/useBoard";
 import { fmtRate, fmtSigned, fmtToken } from "@/lib/format";
-import { estimateAmountToBandEdge, estimateEndSqrtX96, ticksBetween, usdPerEurFromSqrtX96 } from "@/lib/price";
+import {
+  estimateAmountToBandEdge,
+  estimateEndSqrtX96,
+  isDirectionBlockedByBand,
+  ticksBetween,
+  usdPerEurFromSqrtX96,
+} from "@/lib/price";
 import { largestPassing, quoteExactIn, type LargestPassingResult, type Quote } from "@/lib/quote";
 import { RefusalNote } from "./Refusal";
 import { SwapFields, useSwapForm } from "./SwapForm";
@@ -91,12 +97,13 @@ function PreviewResult({
               </p>
             ) : largest.status === "none-in-direction" ? (
               <p className="mt-2 text-[0.875rem] leading-relaxed text-paper">
-                Bu yönde en küçük birim dahi geçmedi: havuz zaten bandın dışında ve bu yön fiyatı
-                referanstan uzaklaştırıyor.
+                Havuz zaten bu kenarda ya da dışında; bu yöndeki hiçbir takas fiyatı banda veya
+                referansa yaklaştıramaz.
               </p>
             ) : largest.status === "not-found-in-budget" ? (
               <p className="mt-2 text-[0.875rem] leading-relaxed text-dim">
-                {largest.calls} çağrı içinde geçen bir tutar bulunamadı (en küçük denenen{" "}
+                Denenen tutarlar için geçerli teklif bulunamadı ({largest.calls} çağrı; en küçük
+                denenen{" "}
                 <span className="num text-paper">
                   {fmtToken(largest.smallestTried, sell.decimals)} {sell.symbol}
                 </span>
@@ -209,9 +216,15 @@ export function BreakIt() {
       if (request.current !== id) return;
       setPreview({ state: "done", quote, zeroForOne });
       if (!quote.ok && quote.refusal.kind === "outside-band") {
+        const directionImpossible = isDirectionBlockedByBand(
+          quote.refusal.startPrice,
+          quote.refusal.lo,
+          quote.refusal.hi,
+          zeroForOne,
+        );
         // Compute a single-range analytical hint using the refusal's own exact band edges when liquidity is known.
         const hint =
-          live?.pool && live.pool.liquidity !== null && live.feePips !== null
+          !directionImpossible && live?.pool && live.pool.liquidity !== null && live.feePips !== null
             ? estimateAmountToBandEdge(
                 quote.refusal.startPrice,
                 live.pool.liquidity,
@@ -221,7 +234,11 @@ export function BreakIt() {
                 live.feePips,
               )
             : null;
-        const largest = await largestPassing(client, zeroForOne, amountIn, SEARCH_CALLS, hint);
+        const largest = await largestPassing(client, zeroForOne, amountIn, {
+          maxCalls: SEARCH_CALLS,
+          hint,
+          directionImpossible,
+        });
         if (request.current !== id) return;
         setPreview({ state: "done", quote, zeroForOne, largest });
       }

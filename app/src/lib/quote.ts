@@ -35,6 +35,7 @@ export async function quoteExactIn(
   zeroForOne: boolean,
   amountIn: bigint,
   account?: Address,
+  blockNumber?: bigint,
 ): Promise<Quote> {
   if (!pool) throw new Error("hook not deployed");
   try {
@@ -44,6 +45,7 @@ export async function quoteExactIn(
       functionName: "quoteExactInputSingle",
       args: [{ poolKey: pool.key, zeroForOne, exactAmount: amountIn, hookData: "0x" }],
       account,
+      blockNumber,
     });
     return { ok: true, amountIn, amountOut: result[0] };
   } catch (error) {
@@ -53,23 +55,31 @@ export async function quoteExactIn(
 }
 
 /**
- * Finds the largest amount in [1, refused - 1] that the quoter accepts.
- * Uses an optional analytical `hint` and geometric-to-arithmetic bisection so
- * very large inputs (e.g. 10,000 USDC) still converge accurately within `maxCalls`.
+ * Finds the largest passing amount in [1, refused - 1] with non-zero output.
+ * Pins all quoter probes to one block when available so the bracket stays
+ * consistent across RPC calls.
  */
 export async function largestPassing(
   client: PublicClient,
   zeroForOne: boolean,
   refused: bigint,
-  maxCalls = 12,
-  hint?: bigint | null,
+  options?: { maxCalls?: number; hint?: bigint | null; directionImpossible?: boolean },
 ): Promise<LargestPassingResult> {
+  if (options?.directionImpossible) {
+    return { status: "none-in-direction", calls: 0 };
+  }
+  let pinnedBlock: bigint | undefined;
+  try {
+    pinnedBlock = await client.getBlockNumber();
+  } catch {
+    pinnedBlock = undefined;
+  }
   return searchLargestPassing(
     async (amountIn) => {
-      const quote = await quoteExactIn(client, zeroForOne, amountIn);
+      const quote = await quoteExactIn(client, zeroForOne, amountIn, undefined, pinnedBlock);
       return quote.ok ? { ok: true, amountOut: quote.amountOut } : { ok: false };
     },
     refused,
-    { maxCalls, hint },
+    options,
   );
 }

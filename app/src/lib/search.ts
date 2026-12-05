@@ -11,50 +11,46 @@ export type LargestPassingResult =
       status: "found";
       amountIn: bigint;
       amountOut: bigint;
-      /** Smallest probed amount known to fail (above `amountIn`). */
+      /** Smallest probed amount known to fail above `amountIn`. */
       upperBound: bigint;
       calls: number;
     }
   | {
-      /** Proved by probing 1 base unit (or `refused <= 1n`): no positive size passes. */
+      /** Proved from pinned startPrice, exact band edges and direction (never from a single dust probe). */
       status: "none-in-direction";
       calls: number;
     }
   | {
-      /** Call budget ran out before any passing size was found, without proving 1 base unit fails. */
+      /** No passing non-zero-output quote was found within the probe budget. */
       status: "not-found-in-budget";
       smallestTried: bigint;
       calls: number;
     };
 
-/** Floor integer square root for non-negative bigints (Newton's method). */
-function bigintSqrt(value: bigint): bigint {
-  if (value < 2n) return value;
-  let x = 1n << BigInt((value.toString(2).length + 1) >> 1);
-  while (true) {
-    const next = (x + value / x) >> 1n;
-    if (next >= x) return x;
-    x = next;
-  }
-}
-
 /**
- * Finds the largest passing `amountIn` in `[1, refused - 1]` within `maxCalls`
- * probes. Uses an optional analytical `hint` to bracket immediately, then
- * falls back to proving `1n` and running geometric-to-arithmetic bisection so
- * even a huge refused input (e.g. 10,000 USDC on a 1.15 USDC cap) converges
- * accurately instead of falsely reporting that nothing passes.
+ * Finds a passing `amountIn` with `amountOut > 0n` in `[1, refused - 1]` within
+ * `maxCalls` probes, narrowing toward the upper passing edge.
+ *
+ * - Only returns `none-in-direction` when `directionImpossible` is already
+ *   mathematically proved from `(startPrice, lo, hi, zeroForOne)`. A failed
+ *   1-unit dust probe NEVER triggers `none-in-direction`, because outside the
+ *   band a tiny corrective swap can quantize to `endPrice == startPrice` and
+ *   revert even when larger corrective swaps pass.
+ * - Rejects quotes with `amountOut === 0n` as unusable proposed alternatives.
  */
 export async function searchLargestPassing(
   probe: (amountIn: bigint) => Promise<ProbeOutcome>,
   refused: bigint,
-  options?: { maxCalls?: number; hint?: bigint | null },
+  options?: { maxCalls?: number; hint?: bigint | null; directionImpossible?: boolean },
 ): Promise<LargestPassingResult> {
   const maxCalls = options?.maxCalls ?? 12;
   const hint = options?.hint ?? null;
 
-  if (refused <= 1n) {
+  if (options?.directionImpossible) {
     return { status: "none-in-direction", calls: 0 };
+  }
+  if (refused <= 1n) {
+    return { status: "not-found-in-budget", smallestTried: refused, calls: 0 };
   }
 
   const state: {
@@ -71,61 +67,72 @@ export async function searchLargestPassing(
     smallestTried: refused,
   };
 
-  async function testAmount(amount: bigint): Promise<boolean | null> {
-    if (state.calls >= maxCalls || amount <= state.low || amount >= state.high) return null;
+  async function tryProbe(amount: bigint): Promise<boolean | null> {
+    if (state.calls >= maxCalls || amount < 1n || amount >= refused) return null;
     state.calls += 1;
     if (amount < state.smallestTried) state.smallestTried = amount;
     const outcome = await probe(amount);
-    if (outcome.ok) {
-      state.low = amount;
-      state.best = { amountIn: amount, amountOut: outcome.amountOut };
+    if (outcome.ok && outcome.amountOut > 0n) {
+      if (amount > state.low) {
+        state.low = amount;
+        state.best = { amountIn: amount, amountOut: outcome.amountOut };
+      }
       return true;
     }
-    state.high = amount;
     return false;
   }
 
-  // Phase 1: if an analytical hint is available, bracket around it first.
-  if (hint !== null) {
-    if (hint === 0n) {
-      const okOne = await testAmount(1n);
-      if (okOne === false) return { status: "none-in-direction", calls: state.calls };
-    } else if (hint > 0n) {
-      const candidateLow = (hint * 95n) / 100n;
-      const safeLow = candidateLow < 1n ? 1n : candidateLow >= refused ? refused - 1n : candidateLow;
-      const lowPassed = await testAmount(safeLow);
-      if (lowPassed === true) {
-        let probeUp = (hint * 105n) / 100n;
-        if (probeUp <= state.low) probeUp = state.low + 1n;
-        while (state.calls < maxCalls && probeUp < state.high) {
-          const upPassed = await testAmount(probeUp);
-          if (upPassed !== true) break;
-          probeUp = state.low * 2n;
+  // Phase 1: if an analytical hint is available, bracket right around it.
+  if (hint !== null && hint > 0n) {
+    const candidateLow = (hint * 95n) / 100n;
+    const safeLow = candidateLow < 1n ? 1n : candidateLow >= refused ? refused - 1n : candidateLow;
+    const lowPassed = await tryProbe(safeLow);
+    if (lowPassed === true) {
+      let probeUp = (hint * 105n) / 100n;
+      if (probeUp <= state.low) probeUp = state.low + 1n;
+      while (state.calls < maxCalls && probeUp < state.high) {
+        const upPassed = await tryProbe(probeUp);
+        if (upPassed === false) {
+          state.high = probeUp;
+          break;
         }
+        if (upPassed === null) break;
+        probeUp = state.low * 2n;
       }
+    } else if (lowPassed === false) {
+      state.high = safeLow;
     }
   }
 
-  // Phase 2: if still no passing amount, probe 1 base unit directly so we never
-  // falsely claim "nothing passes in this direction" when the cap is simply small.
-  if (state.best === null && state.calls < maxCalls && state.high > 1n) {
-    const okOne = await testAmount(1n);
-    if (okOne === false) return { status: "none-in-direction", calls: state.calls };
-  }
-
-  // Phase 3: shrink [low, high]. Use geometric mean when the bracket spans >16x
-  // so 10,000 -> 1.15 converges in a handful of calls, then arithmetic bisection.
-  while (state.calls < maxCalls && state.high - state.low > 1n) {
-    let mid: bigint;
-    if (state.low > 0n && state.high / state.low > 16n) {
-      mid = bigintSqrt(state.low * state.high);
-      if (mid <= state.low) mid = state.low + 1n;
-      if (mid >= state.high) mid = state.high - 1n;
+  // Phase 2: if no passing quote found yet, descend geometrically from `high`
+  // (shrinking by ~8x per step) rather than probing 1n first. This crosses 10
+  // orders of magnitude in ~5 calls while naturally landing inside a valid
+  // corrective window above any stationary-dust floor.
+  let cursor = state.high;
+  let upperBeforeHit = state.high;
+  while (state.best === null && state.calls < maxCalls && cursor > 1n) {
+    const next = cursor >= 8n ? cursor / 8n : cursor / 2n;
+    if (next < 1n || next >= cursor) break;
+    const ok = await tryProbe(next);
+    if (ok === true) {
+      state.high = upperBeforeHit;
+      break;
+    }
+    if (ok === false) {
+      upperBeforeHit = next;
+      cursor = next;
     } else {
-      mid = (state.low + state.high) / 2n;
+      break;
     }
-    const res = await testAmount(mid);
-    if (res === null) break;
+  }
+
+  // Phase 3: narrow [low, high] once a valid passing size has been found.
+  while (state.best !== null && state.calls < maxCalls && state.high - state.low > 1n) {
+    const mid = (state.low + state.high) / 2n;
+    if (mid <= state.low || mid >= state.high) break;
+    const ok = await tryProbe(mid);
+    if (ok === false) state.high = mid;
+    else if (ok === null) break;
   }
 
   if (state.best !== null) {

@@ -160,7 +160,7 @@ test("format: durations and hashes", () => {
 });
 
 import { encodeErrorResult, parseAbi } from "viem";
-import { estimateAmountToBandEdge, estimateEndSqrtX96 } from "./price.ts";
+import { estimateAmountToBandEdge, estimateEndSqrtX96, isDirectionBlockedByBand } from "./price.ts";
 import { unwrapRevert } from "./revert.ts";
 import { searchLargestPassing } from "./search.ts";
 
@@ -242,21 +242,48 @@ test("search: huge refused input (10,000 USDC) still finds the ~1.15 USDC cap", 
   assert.ok(noHint.calls <= 12);
 });
 
-test("search: tiny refused input (0.01) and moving-away direction are handled accurately", async () => {
+test("search: refused stationary dust minimum does not mask a larger valid corrective swap", async () => {
+  // Outside the band in the corrective direction: 1..99 quantize to endPrice == startPrice (reverted),
+  // 100..500_000 pass as valid corrective swaps, >500_000 overshoot past the opposite edge (reverted).
+  const dustFloor = 100n;
+  const maxValid = 500_000n;
+  const correctiveProbe = async (amt) =>
+    amt >= dustFloor && amt <= maxValid ? { ok: true, amountOut: amt } : { ok: false };
+
+  const res = await searchLargestPassing(correctiveProbe, 10_000_000_000n, { maxCalls: 12, hint: null });
+  assert.equal(res.status, "found");
+  assert.ok(res.amountIn >= dustFloor && res.amountIn <= maxValid, String(res.amountIn));
+  assert.ok(maxValid - res.amountIn <= 30_000n, String(res.amountIn));
+  assert.ok(res.upperBound > maxValid);
+});
+
+test("search: zero-output quotes are ignored and directionImpossible is proved from exact bounds", async () => {
+  const zeroOutProbe = async () => ({ ok: true, amountOut: 0n });
+  const zeroOut = await searchLargestPassing(zeroOutProbe, 10_000n, { maxCalls: 12 });
+  assert.equal(zeroOut.status, "not-found-in-budget");
+
+  const noneProbe = async () => ({ ok: false });
+  // Without mathematical proof from (startPrice, lo, hi, direction), failed probes stay honest: not-found-in-budget.
+  const unknown = await searchLargestPassing(noneProbe, 2_000_000n, { maxCalls: 12 });
+  assert.equal(unknown.status, "not-found-in-budget");
+
+  // With exact band proof, returns none-in-direction in 0 RPC calls.
+  const lo = 75825023718180055490445217667n;
+  const hi = 76395820669788566700814405372n;
+  assert.equal(isDirectionBlockedByBand(lo, lo, hi, true), true);
+  assert.equal(isDirectionBlockedByBand(lo + 1n, lo, hi, true), false);
+  assert.equal(isDirectionBlockedByBand(hi, lo, hi, false), true);
+  assert.equal(isDirectionBlockedByBand(hi - 1n, lo, hi, false), false);
+
+  const proved = await searchLargestPassing(noneProbe, 2_000_000n, { maxCalls: 12, directionImpossible: true });
+  assert.deepEqual(proved, { status: "none-in-direction", calls: 0 });
+});
+
+test("search: tiny refused input (0.01) still converges accurately", async () => {
   const tinyCap = 3_456n;
   const tinyProbe = async (amt) => (amt <= tinyCap ? { ok: true, amountOut: amt } : { ok: false });
   const tiny = await searchLargestPassing(tinyProbe, 10_000n, { maxCalls: 12 });
   assert.equal(tiny.status, "found");
   assert.ok(tiny.amountIn <= tinyCap && tinyCap - tiny.amountIn <= 25n, String(tiny.amountIn));
   assert.ok(tiny.upperBound > tinyCap);
-
-  const noneProbe = async () => ({ ok: false });
-  const awayWithHint = await searchLargestPassing(noneProbe, 2_000_000n, { maxCalls: 12, hint: 0n });
-  assert.deepEqual(awayWithHint, { status: "none-in-direction", calls: 1 });
-
-  const awayNoHint = await searchLargestPassing(noneProbe, 10_000_000_000n, { maxCalls: 12 });
-  assert.deepEqual(awayNoHint, { status: "none-in-direction", calls: 1 });
-
-  const unit = await searchLargestPassing(noneProbe, 1n, { maxCalls: 12 });
-  assert.deepEqual(unit, { status: "none-in-direction", calls: 0 });
 });
