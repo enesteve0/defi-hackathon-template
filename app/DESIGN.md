@@ -34,6 +34,18 @@ Measured (WCAG 2.2): `paper` 15.98 to 18.25:1, `dim` 6.74 to 7.69:1 and `faint` 
 - **Capitals are typed in the source.** The page is `lang="tr"`, so CSS `uppercase` would turn the i of "Chainlink" into İ. English names inside Turkish text carry `lang="en"`.
 - Numbers are formatted by hand, Turkish style (1,08362 and %0,30), so the server and the browser render the same text.
 
+## Page
+
+The page reads as a product page with the live proof inside it, in this order: a sticky top bar (mark, the seven section links, network); a hero (the claim, two actions, the facts behind it, and a live card that reads the same chain state as the board); why it is needed (one real weekend example beside the same hours with the band); how it works in three steps; the live board and sections 02 to 07; short answers (FAQ); a closing call; the footer.
+
+- The hero's live card and the board never show a typed number: both read `useBoard()`.
+- The FAQ only restates what the page shows elsewhere. A new claim belongs in a section with its evidence, not in an answer.
+- The soft amber wash (`.hero-wash`) sits only behind the hero and the closing call.
+
+## Components and libraries
+
+Shared components live in `src/components/ui.tsx`: `ButtonLink`, `Badge` and `Card` (variants through class-variance-authority, classes joined by `cn()` from clsx and tailwind-merge), `StatusNote`, `ExternalLink`, `Disclosure`, `Section`. The FAQ uses the Radix accordion (keyboard and screen-reader behaviour come with it). Icons are Lucide: `lucide-react` in the new sections, seven inlined paths in `icons.tsx` for the outcome notes. Add a component here before styling one inline twice.
+
 ## Layout
 
 - One container (1180px), one rhythm: every section after the board is a rail (number, title, lead) beside its content.
@@ -61,7 +73,7 @@ Measured (WCAG 2.2): `paper` 15.98 to 18.25:1, `dim` 6.74 to 7.69:1 and `faint` 
 Motion appears only when it has a job: feedback on a control, or a value that really changed.
 
 - Tokens: `--motion-fast` (120ms) with `--ease-standard` for hover, focus and colour; `--motion-slower` (520ms) with `--ease-emphasized` for the gauge dot moving to a new pool price.
-- Content is on the page at first paint: no fade-up on load, no reveal on scroll.
+- Content is on the page at first paint: no fade-up on load, no reveal on scroll. The FAQ opens and closes in 240ms and 160ms.
 - The lamp pulses three times when it lights, then holds still. Nothing loops forever.
 - Anything the keyboard triggers is instant (the skip link does not slide).
 - `prefers-reduced-motion` stops the pulse, the dot's travel and smooth scrolling.
