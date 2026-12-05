@@ -26,7 +26,7 @@ Measured (WCAG 2.2): `paper` 15.98 to 18.25:1, `dim` 6.74 to 7.69:1 and `faint` 
 
 **Dark surfaces.** `.surface-dark` re-points the same tokens for the board, the hero's live card, the moving strip, the closing band and the footer (ink #0b0f0d, board #101513, panel #141a17, raise #1c2420, paper #ecebe4, dim #a9b1a9, faint #88938c, lamp #f5b942, control #6b7770), so components inside need no dark variants. Measured there: `paper` 13.28 to 16.14:1, `dim` 7.22 to 8.77:1, `faint` 4.99 to 6.06:1, `lamp` 9.00 to 10.93:1, `control` 3.40 to 4.13:1. These pairs are measured by hand; `pnpm check:design` checks the light pairs only.
 
-**Amber means "protected", and it is the one primary action.** It marks the session word, the lamp, the live band and the pool dot on the gauge, a frozen reference, a pool outside the band, and a refusal (the protection doing its job). It also draws the focus ring and the selection; the section's one primary button is near-black (`paper`), so amber stays a state, not a call to action. It never marks an error, a success, a link, a section number, a label or decoration. Nothing on the page is red or green, so price direction and outcomes are never colour alone.
+**Amber means "protected", and it is the one primary action.** It marks the session word, the lamp, the live band and the pool dot on the gauge, a frozen reference, a pool outside the band, and a refusal (the protection doing its job). It also draws the focus ring and the selection; the section's one primary button is near-black (`paper`), so amber stays a state, not a call to action. Inside the demo flow (the board and sections 01 to 07) it never marks an error, a success, a link, a section number, a label or decoration; the introductory blocks around the flow also use it as decoration (the headline marker, the hero gradient, the scroll bar, the tile spotlight, the diagram beams and the closing dither). Nothing on the page is red or green, so price direction and outcomes are never colour alone.
 
 ## Type
 
@@ -74,10 +74,10 @@ Shared components live in `src/components/ui.tsx`: `ButtonLink`, `Badge` and `Ca
 
 ## Motion
 
-Motion appears only when it has a job: feedback on a control, or a value that really changed.
+Inside the demo flow, motion appears only when it has a job: feedback on a control, or a value that really changed. The introductory blocks around the flow are the exception: they fade in once and their numbers count up once.
 
 - Tokens: `--motion-fast` (120ms) with `--ease-standard` for hover, focus and colour; `--motion-slower` (520ms) with `--ease-emphasized` for the gauge dot moving to a new pool price.
-- Content is on the page at first paint: no fade-up on load, no reveal on scroll. The FAQ opens and closes in 240ms and 160ms.
+- The board and sections 01 to 07 are on the page at first paint: no fade-up on load, no reveal on scroll. The FAQ opens and closes in 240ms and 160ms.
 - The lamp pulses three times when it lights, then holds still. Nothing in the board or the demo flow loops.
 - The decorative loops live outside the flow: the moving strip under the hero (it pauses on hover), the light on the live card's edge, the hero's slow gradient, the beams in the "Nasıl çalışır" diagram and the dither in the closing band. Under reduced motion the strip, the edge light and both shaders stop; the diagram's beams do not yet (known gap). The board and sections 01 to 07 have no entrance animation and no loop.
 - Anything the keyboard triggers is instant (the skip link does not slide).
