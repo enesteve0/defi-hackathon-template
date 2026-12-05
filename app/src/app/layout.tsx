@@ -1,11 +1,10 @@
 import type { Metadata, Viewport } from "next";
-import { Archivo, Martian_Mono } from "next/font/google";
+import { Archivo, IBM_Plex_Mono } from "next/font/google";
 import "./globals.css";
 import { Providers } from "./providers";
 
-// latin-ext carries the Turkish letters (İ ı ş ğ). Both families ship a width
-// axis: the board lettering is Archivo at its narrowest, the numbers are
-// Martian Mono slightly condensed.
+// latin-ext carries the Turkish letters (İ ı ş ğ). Archivo for reading (with
+// its width axis), IBM Plex Mono for figures, hashes and addresses.
 const archivo = Archivo({
   subsets: ["latin", "latin-ext"],
   axes: ["wdth"],
@@ -13,10 +12,10 @@ const archivo = Archivo({
   display: "swap",
 });
 
-const martianMono = Martian_Mono({
+const plexMono = IBM_Plex_Mono({
   subsets: ["latin", "latin-ext"],
-  axes: ["wdth"],
-  variable: "--font-martian",
+  weight: ["400", "500", "600"],
+  variable: "--font-plex-mono",
   display: "swap",
 });
 
@@ -33,13 +32,13 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#090c0b",
-  colorScheme: "dark",
+  themeColor: "#f6f6f4",
+  colorScheme: "light",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="tr" className={`${archivo.variable} ${martianMono.variable} h-full antialiased`}>
+    <html lang="tr" className={`${archivo.variable} ${plexMono.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
         <a href="#icerik" className="btn skip-link">
           İçeriğe geç

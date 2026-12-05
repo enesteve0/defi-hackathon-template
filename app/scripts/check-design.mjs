@@ -16,7 +16,7 @@ const CSS = join(SRC, "app", "globals.css");
 
 /** A literal colour that has to stay literal, with the reason. */
 const ALLOWED_RAW_COLOUR = [
-  { file: "src/app/layout.tsx", text: "#090c0b", why: "viewport.themeColor takes a literal, not a CSS variable" },
+  { file: "src/app/layout.tsx", text: "#f6f6f4", why: "viewport.themeColor takes a literal, not a CSS variable" },
 ];
 
 const findings = [];
@@ -104,7 +104,8 @@ const PAIRS = [
   ["dim", SURFACES, 4.5, "secondary text"],
   ["faint", SURFACES, 4.5, "captions and units"],
   ["lamp", ["ink", "board", "panel"], 4.5, "amber text (protected states)"],
-  ["ink", ["lamp"], 4.5, "text on the primary button"],
+  ["ink", ["paper"], 4.5, "text on the primary button"],
+  ["ink", ["lamp"], 4.5, "selected text"],
   ["control", SURFACES, 3, "edges of controls"],
   ["lamp", SURFACES, 3, "focus ring"],
 ];
