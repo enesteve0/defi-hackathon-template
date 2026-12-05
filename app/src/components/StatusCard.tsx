@@ -50,7 +50,7 @@ const PHASE: Record<BoardPhase, { word: string; lit: boolean; text: string }> = 
 };
 
 /** What the clock counts, per phase. `seconds: null` renders empty flaps. */
-function countdownOf({ now, calendar, phase }: Board): { label: string; seconds: number | null } {
+export function countdownOf({ now, calendar, phase }: Board): { label: string; seconds: number | null } {
   if (now === null || calendar === null) return { label: "GERİ SAYIM", seconds: null };
   switch (phase) {
     case "closed":
@@ -157,7 +157,7 @@ const Figure = ({ value, unit }: { value: string; unit: string }) => (
 type Live = NonNullable<Board["chain"]>;
 
 /** What the pool price is measured against: the reference when protected, else the latest round. */
-function anchorOf(board: Board, live: Live): { usdPerEur: number; lower: number; upper: number; enforced: boolean } | null {
+export function anchorOf(board: Board, live: Live): { usdPerEur: number; lower: number; upper: number; enforced: boolean } | null {
   const ref = live.reference;
   if (ref.state === "frozen" || ref.state === "candidate") {
     return { usdPerEur: ref.usdPerEur, lower: ref.lowerUsdPerEur, upper: ref.upperUsdPerEur, enforced: true };
@@ -170,7 +170,7 @@ function anchorOf(board: Board, live: Live): { usdPerEur: number; lower: number;
   return null;
 }
 
-function gaugeOf(board: Board, live: Live): BandGaugeLive | null {
+export function gaugeOf(board: Board, live: Live): BandGaugeLive | null {
   const anchor = anchorOf(board, live);
   if (!anchor) return null;
   return {

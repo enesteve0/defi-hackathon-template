@@ -1,6 +1,7 @@
 import { BreakIt } from "@/components/BreakIt";
-import { Footer } from "@/components/Footer";
-import { Hero, HowItWorks, SiteHeader } from "@/components/Header";
+import { Faq } from "@/components/Faq";
+import { ClosingCta, Footer } from "@/components/Footer";
+import { Hero, HowItWorks, Problem, SiteHeader } from "@/components/Header";
 import { Limits } from "@/components/Limits";
 import { Permissions } from "@/components/Permissions";
 import { Receipts } from "@/components/Receipts";
@@ -15,6 +16,7 @@ export default function Home() {
       <SiteHeader />
       <main id="icerik" tabIndex={-1} className="flex-1 outline-none">
         <Hero />
+        <Problem />
         <HowItWorks />
         <StatusCard />
 
@@ -73,6 +75,8 @@ export default function Home() {
             <Limits />
           </Section>
         </div>
+        <Faq />
+        <ClosingCta />
       </main>
       <Footer />
     </>

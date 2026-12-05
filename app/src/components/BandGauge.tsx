@@ -30,10 +30,13 @@ export function BandGauge({
   bandTicks,
   live,
   hookDeployed,
+  compact = false,
 }: {
   bandTicks: number;
   live: BandGaugeLive | null;
   hookDeployed: boolean;
+  /** Only the ruler, for a small card: no edge values and no caption. */
+  compact?: boolean;
 }) {
   const span = bandTicks / BAND_SHARE;
   const pct = (ticks: number) => 50 + (Math.max(-span, Math.min(span, ticks)) / span) * 50;
@@ -83,6 +86,8 @@ export function BandGauge({
         {pool ? <div className="gauge-dot" style={{ left: `${pct(pool.ticks)}%` }} /> : null}
       </div>
 
+      {compact ? null : (
+        <>
       <dl className="mt-3 grid grid-cols-3 gap-3">
         <div>
           <dt className="eyebrow">ALT KENAR</dt>
@@ -115,6 +120,8 @@ export function BandGauge({
               : " Nokta havuzun şu anki fiyatıdır."
           : " Havuz fiyatı bu cetvelin üzerinde bir nokta olarak gösterilir."}
       </p>
+        </>
+      )}
     </div>
   );
 }
