@@ -2,7 +2,7 @@
 
 A single-page Next.js app (App Router, TypeScript, Tailwind CSS v4, wagmi v2, viem, TanStack Query). All user-facing copy is Turkish.
 
-There is no backend and there are no API routes. The browser reads Avalanche Fuji over the public JSON-RPC endpoint and loads one static file, `public/data/rehearsal.json`. Nothing else leaves the page.
+There is no backend and there are no API routes. The browser reads Avalanche Fuji over public JSON-RPC endpoints, in a fixed order: the Avalanche endpoint in `src/config/fuji.json`, then publicnode and dRPC, each tried only when the one before fails (`src/config/wagmi.ts`). It also loads one static file, `public/data/rehearsal.json`. Nothing else leaves the page.
 
 ## Run
 

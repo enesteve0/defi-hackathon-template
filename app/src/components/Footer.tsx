@@ -8,7 +8,8 @@ export function Footer() {
         </p>
         <p className="max-w-[40rem] text-[0.8125rem] leading-relaxed text-dim sm:text-right">
           Avalanche Fuji test ağında çalışır; buradaki token&apos;ların gerçek değeri yoktur. Bu
-          sayfa bir sunucuya veri göndermez: yalnızca Fuji&apos;nin açık JSON-RPC ucundan okur.
+          sayfanın bir sunucusu yoktur: zinciri yalnızca herkese açık Fuji JSON-RPC uçlarından okur
+          (önce Avalanche&apos;ın kendi ucu; yanıt vermezse publicnode, sonra dRPC).
         </p>
       </div>
     </footer>
