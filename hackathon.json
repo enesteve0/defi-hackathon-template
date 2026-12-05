@@ -3,7 +3,7 @@
   "event": "defi-hackathon-2026-12",
   "project": {
     "name": "Seans",
-    "oneLiner": "A Uniswap v4 hook on Avalanche that keeps a pool's price inside a band around the last oracle price while the reference market is closed, and cannot block liquidity removal.",
+    "oneLiner": "A Uniswap v4 hook on Avalanche: while the reference market is closed, a swap must end inside a band around the last pre-close Chainlink price or move the pool closer to it. LP exits are never blocked.",
     "tracks": [
       "trading"
     ]

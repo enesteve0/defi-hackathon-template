@@ -19,26 +19,26 @@ Remotes: `origin` = private working repo, `fork` = public fork of the template (
 - [x] Private 4Vision team page link received (stored locally in git-excluded `notes/`, never committed)
 - [x] Choose Seans as the working product for Trading & Liquidity
 - [x] Check the Chainlink EUR/USD feed and verify Seans swap and liquidity paths on the organizers' Fuji DEX in a local fork
-- [ ] Fresh Fuji-only deployer key in `.env`; test AVAX from the Builder Console faucet; sandbox tokens from the DEX ClaimFaucet
+- [x] Fresh Fuji-only deployer key in `.env`; test AVAX from the Builder Console faucet; sandbox tokens from the DEX ClaimFaucet (test USDC and EURC came from Circle's faucet)
 
 ## D1, Thu Dec 3: contracts
-- [ ] Foundry project in `contracts/` (`forge init --no-git`, OpenZeppelin)
-- [ ] Core contracts, with a test for every function that moves funds, failure paths included
-- [ ] Deploy and verify on Fuji; record in README 3.1 and `hackathon.json`
-- [ ] Slither run; README 8.1 risk table started
+- [x] Foundry project in `contracts/` (`forge init --no-git`, OpenZeppelin) (the only dependency is the Uniswap v4-periphery submodule)
+- [x] Core contracts, with a test for every function that moves funds, failure paths included
+- [x] Deploy and verify on Fuji; record in README 3.1 and `hackathon.json`
+- [x] Slither run; README 8.1 risk table started
 
 ## D2, Fri Dec 4: product
-- [ ] Before 13:00: save the pre-hackathon form on the 4Vision team page
-- [ ] Frontend (Next.js, wagmi/viem) on Vercel, talking to the Fuji contracts
-- [ ] Demo flow on chain; tx hashes in README 3.2 and `hackathon.json`
-- [ ] README sections 1–16 filled; `hackathon.json` complete; mocks declared in README 13, `hackathon.json` and the UI
+- [x] Before 13:00: save the pre-hackathon form on the 4Vision team page
+- [x] Frontend (Next.js, wagmi/viem) on Vercel, talking to the Fuji contracts (hosted on GitHub Pages instead)
+- [x] Demo flow on chain; tx hashes in README 3.2 and `hackathon.json`
+- [x] README sections 1–16 filled; `hackathon.json` complete; mocks declared in README 13, `hackathon.json` and the UI
 - [ ] Evening: feature freeze; demo video (2.5 minutes at most, public link; optionally use organizers' `.pptx`/`.pdf` deck template for opening slides before the live demo)
 - [ ] `git fetch --multiple upstream fork`; `git merge-base --is-ancestor fork/master master` (if `upstream/main` moved, merge it; never force-push)
 
 ## D3, Sat Dec 5: Arkhaus İstanbul
 - [ ] At the venue by 11:00
 - [ ] Bug fixes and UI polish only
-- [ ] Short answers to the jury's nine questions in README section 15
+- [x] Short answers to the jury's nine questions in README section 15
 - [ ] 16:00: `node scripts/check-submission.mjs` passes
 - [ ] Rename the fork to the product name; `git push fork master`; enable Actions on the fork; `links.repository` = fork URL
 - [ ] Before 16:30: the owner submits on the dashboard (description, fork link, video, live demo, contract addresses)

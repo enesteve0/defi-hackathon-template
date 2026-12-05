@@ -224,7 +224,7 @@ No price is set yet. There is no customer, partner or pilot.
 
 ## 7. Demo
 
-Screenshots of the live page, taken on 5 December 2026 at 01:03 Istanbul time, three minutes into the closure:
+Screenshots of the live page, taken on 5 December 2026 at 05:17 Istanbul time, a little over four hours into the closure:
 
 ![The session board: protected, the frozen Chainlink round 965, the pool price inside the band](docs/assets/seans-state-card.jpg)
 
@@ -248,7 +248,7 @@ State of the page:
 | Session state read from the hook (`status()`), countdown, latest Chainlink round | Working |
 | Receipts list, permission card (decoded from the deployed hook's address, with the verified-source badge), rehearsal section, limits | Working |
 | Frozen round, pool price and distance from the band (step 2) | Working: read from `frozen()`, the feed's `getRoundData` and the organizers' StateView |
-| Refusal preview (step 3) | Working: checked on 5 December at 01:02 Istanbul time. A 2 USDC sale is refused with `OutsideBand`, the start and end prices and the band edges are shown, and the largest passing size found was about 1.15 USDC. |
+| Refusal preview (step 3) | Working: checked on the live page on 5 December at 05:16 Istanbul time. A 2 USDC sale and a 10,000 USDC sale are refused with `OutsideBand`, the start and end prices and the band edges are shown, and the largest passing size found was about 1.15 USDC. A 0.01 USDC sale passes. |
 | Wallet swap (step 6) | Built: connect, balances, approval, swap and the LP fee read from the receipt's `Swap` event. A swap signed through the page has not been made yet; the same router call is proven by the demo transactions in section 3.2. |
 | Liquidity withdrawal button | Not built. The page links the recorded withdrawal of section 3.2. |
 
@@ -412,6 +412,7 @@ SEANS_HOOK=0x... SEANS_TOKEN_ID=n forge script script/Seans.s.sol --rpc-url fuji
 | `PRIVATE_KEY` | Only to deploy | Fuji-only deployer key, read from the environment by the deployment script. Use a test key that holds nothing of value. Never commit it. |
 | `SEANS_HOOK` | Only for deployment stages 3 and 4 | Address of the deployed hook. Stage 2 prints it. |
 | `SEANS_TOKEN_ID` | Only for deployment stage 4 | Id of the liquidity position. Stage 3 prints it. |
+| `NEXT_PUBLIC_BASE_PATH` | Only to build the page for a sub-path host | Base path of the static export, for example `/seans-demo` on GitHub Pages. `scripts/publish-demo.sh` sets it. |
 
 **Tests:** `cd contracts && forge test` runs 68 tests in four files. The hook moves no funds; every path that moves funds through the hooked pool has a fork test (section 8.1). Fuzz tests (tests with randomized inputs) run 256 cases each.
 
@@ -422,7 +423,7 @@ SEANS_HOOK=0x... SEANS_TOKEN_ID=n forge script script/Seans.s.sol --rpc-url fuji
 | `contracts/test/SeansFeedReplay.t.sol` | 4 | The real Fuji feed over the weekend of 27 to 29 November 2026, at five pinned blocks. The PoolManager is a stand-in, because those blocks are older than the organizers' deployment. |
 | `contracts/test/SeansScript.t.sol` | 1 | A rehearsal of three of the deployment script's four stages on a Fuji fork: approvals, pool opening and demo transactions, ending with the pool inside the band. The hook itself is deployed by the test, because the script's CREATE2 route only applies when broadcasting. |
 
-The frontend has its own unit tests: `cd app && pnpm test` runs 19 tests: the calendar, price, permission-bit and formatting math, the layered decoding of a hook refusal and the end-price estimate.
+The frontend has its own unit tests: `cd app && pnpm test` runs 24 tests: the calendar, price, permission-bit and formatting math, the layered decoding of a hook refusal, the end-price estimate, and the search for the largest amount that still passes. The rehearsal's price-band math has 3 more: `node --test scripts/rehearsal/price-band.test.mjs`.
 
 ## 12. Project structure
 
@@ -462,8 +463,8 @@ The frontend has its own unit tests: `cd app && pnpm test` runs 19 tests: the ca
 
 | Feature | Status | Notes |
 |---|---|---|
-| Weekly calendar and session state | 🟡 Partial | Complete and tested: unit tests, fuzz tests and a replay of a real feed weekend. Live on Fuji since 4 December 21:20 UTC; it switched to protected at the 22:00 UTC close. |
-| Reference freeze with a proof on chain | ✅ Working | Round 965 frozen 30 seconds after the close (section 3.2). |
+| Weekly calendar and session state | ✅ Working | Unit tests, fuzz tests and a replay of a real feed weekend. Live on Fuji since 4 December 21:20 UTC; it switched to protected at the 22:00 UTC close. The hours are fixed; holidays and daylight-saving shifts are a separate row below. |
+| Reference freeze with a proof on chain | ✅ Working | Round 965 frozen 37 seconds after the close (section 3.2). |
 | Band rule on swaps, with the 0.30% closed-hours fee | ✅ Working | Two corrective swaps and one in-band swap inside the closure, each with fee 3000 in its `Swap` event (section 3.2). The refusal is shown live by the quoter preview. |
 | Adding and removing liquidity without a hook callback | ✅ Working | Liquidity added through the organizers' PositionManager, and a tenth of it removed while the band applied (section 3.2). Also tested on a fork when no reference can be proven. |
 | Open-session path: fee 0.05%, no band | ✅ Working | One swap before the close, with fee 500 in its `Swap` event (section 3.2), and tests (`test_openSessionSwap_feeIs500_noBand`, `testFork_openSessionSwap_feeIs500_noBand`). The reopening falls after judging and is shown by the feed replay tests. |
@@ -518,7 +519,7 @@ Nothing is mocked: `hackathon.json` → `mocked` is an empty array. The unit tes
 
 **Weekend rehearsal dataset**
 
-`scripts/rehearsal/build.mjs` regenerates `app/public/data/rehearsal.json` from public Avalanche mainnet data. It takes every swap of one mainnet Uniswap v4 EURC/USDC pool during nine weekend closures in October and November 2026, and labels each swap with the same rule as the hook, in whole ticks, at four band widths. It is a tool for a pool operator: it shows what a given band width would have refused in that pool. It is not evidence of harm.
+`scripts/rehearsal/build.mjs` regenerates `app/public/data/rehearsal.json` from public Avalanche mainnet data. It takes every swap of one mainnet Uniswap v4 EURC/USDC pool during nine weekend closures in October and November 2026, and labels each swap with the hook's rule at four band widths. The rule is applied to the exact start and end price of each swap (`sqrtPriceX96`), against band edges rounded inward as in the hook. Whole ticks are shown only for context. It is a tool for a pool operator: it shows what a given band width would have refused in that pool. It is not evidence of harm.
 
 | Item | Value |
 |---|---|
@@ -530,21 +531,21 @@ Nothing is mocked: `hackathon.json` → `mocked` is an empty array. The unit tes
 
 | Band half-width in ticks | Ends in band | Corrective, still outside | Refused |
 |---|---|---|---|
-| 50 | 88 | 76 | 50 |
-| 75 (the demo setting) | 152 | 28 | 34 |
+| 50 | 84 | 81 | 49 |
+| 75 (the demo setting) | 151 | 29 | 34 |
 | 100 | 184 | 13 | 17 |
 | 300 | 214 | 0 | 0 |
 
-At 75 ticks, the 34 refused swaps have a median size of 64.61 USDC, and 22 of them are under 100 USDC. For 15 of them a correcting swap followed within 60 seconds. Three of the nine windows have no refused swap at 75 ticks.
+At 75 ticks, the 34 refused swaps have a median size of 64.61 USDC, and 22 of them are under 100 USDC. For 16 of them a correcting swap followed within 60 seconds. Three of the nine windows have no refused swap at 75 ticks.
 
-One example from the file: on 11 October 2026 at 18:16:26 UTC two consecutive swaps settled in the same second. The first, 119.19 USDC, moved the pool from 56 ticks on one side of the reference to 131 ticks on the other; the rule labels it refused ([`0x7672…2386`](https://snowtrace.io/tx/0x767246f33fc2922c094dd9656918306f72d07b238971b1aaef91815480a02386)). The second, 17.11 USDC, moved it back toward the reference, to 104 ticks; the rule labels it corrective, still outside ([`0xdec6…41b9`](https://snowtrace.io/tx/0xdec6cc24c6b2c05e0ce66b0d0ea00df2ec87c9d8c22dca7aeac8582fede241b9)).
+One example from the file: on 4 October 2026 at 05:33:40 UTC two swaps settled in the same block. The first, 52.72 USDC, moved the pool from about 57 ticks to about 140 ticks from the reference, on the same side; the rule labels it refused ([`0x083e…5bc4`](https://snowtrace.io/tx/0x083eee0a5b7e2b89cee338524f01efaa8eef0382961a8987bef2c6a4a6035bc4)). The second, 41.10 USDC, moved it back toward the reference, to about 75 ticks. Its exact end price is still just outside the inward-rounded edge, so the rule labels it corrective, still outside ([`0xbbe4…1986`](https://snowtrace.io/tx/0xbbe40a49fbd59fc60e69a603943d6c1779223ca5fbc8160e77b5aee7a0ba1986)).
 
 What the numbers do not say:
 
 - The labels describe swaps that settled on a pool without the hook. With a live hook, prices, fees and trader behaviour would differ.
 - The counts say nothing about LP profit or loss, or about money saved.
 - The sample is one thin pool. The widths describe this sample and give no recommendation.
-- The data do not show that weekends are worse than weekdays. A separate weekday comparison, at an artificially frozen reference, showed no sign of that in this pool. That comparison is not part of the repository.
+- The data do not show that weekends are worse than weekdays. As a comparison, `node scripts/rehearsal/build.mjs --weekday-control` holds the reference fixed for 18 weekday windows of 48 hours in the same pool and weeks, and writes `scripts/rehearsal/weekday-control.json`. At 75 ticks it labels 305 of 1,457 observed swaps as refused (20.9%), against 34 of 214 at weekends (15.9%); 999 of those weekday swaps fall in two of the 18 windows. This is an artificial weekday rule: it is not what the hook does in the open session, and it is not an estimate of LP losses.
 
 ## 16. License
 
