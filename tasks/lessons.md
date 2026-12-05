@@ -10,3 +10,4 @@ Patterns to avoid repeating. Add one after any correction or surprise.
 - **Hand the owner their next action before a turn ends.** A setup step finished at 21:36 without the wallet address being passed on, and the build idled until 23:09. End every step that needs the owner with the exact thing they must do.
 - **Foundry 1.10 runs tests with `isolate = true`.** Each top-level call in a test is its own transaction, so transient storage does not survive between two calls. Drive both hook callbacks from one call, as the PoolManager does.
 - **Check that hosting is usable before planning on it.** The Vercel account had deployments paused on quota; the static site went to GitHub Pages instead.
+- **Report to the owner in a few plain lines.** Long summaries with headings, tables and commit hashes were hard to read. Lead with what matters most, then what is done, what is left and what is needed from the owner; keep the detail in the files.
