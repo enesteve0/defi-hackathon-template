@@ -5,6 +5,7 @@ import { useBoard, type BoardPhase } from "@/hooks/useBoard";
 import { fmtRate, fmtSigned, splitDuration } from "@/lib/format";
 import { ticksBetween } from "@/lib/price";
 import { BandGauge } from "./BandGauge";
+import { BorderBeam } from "./magicui/border-beam";
 import { anchorOf, countdownOf, gaugeOf } from "./StatusCard";
 import { Badge } from "./ui";
 
@@ -32,7 +33,8 @@ export function HeroLive() {
   const parts = countdown.seconds === null ? null : splitDuration(countdown.seconds);
 
   return (
-    <div className="panel hero-card surface-dark p-6 sm:p-7">
+    <div className="panel hero-card surface-dark relative overflow-hidden p-6 sm:p-7">
+      <BorderBeam size={120} duration={8} borderWidth={1.5} />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="eyebrow">CANLI · ZİNCİRDEN OKUNUYOR</p>
         <Badge tone={state.tone}>{state.label}</Badge>

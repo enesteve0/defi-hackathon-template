@@ -13,6 +13,7 @@ import { addressUrl, fuji } from "@/config/contracts";
 import { fmtFee, fmtPercent } from "@/lib/format";
 import { ratioAtTicks } from "@/lib/price";
 import { HeroLive } from "./HeroLive";
+import { Marquee } from "./magicui/marquee";
 import { Badge, ButtonLink, Card, ExternalLink } from "./ui";
 
 const NAV_ITEMS = [
@@ -87,6 +88,16 @@ const STACK = [
   { icon: CircleDollarSign, name: "Circle", role: "USDC ve EURC" },
 ] as const;
 
+/** Facts for the moving strip; each is shown, with its evidence, in a section below. */
+const TICKER = [
+  `±${fuji.session.bandTicks} tick bant`,
+  `Korumada LP ücreti ${FEE_PROTECTED}`,
+  `Açıkken LP ücreti ${FEE_OPEN}`,
+  "Likidite çekme her zaman açık",
+  `${fuji.receipts.length} işlem zincirde`,
+  "Mock yok",
+];
+
 /** The front door: what Seans is in one line, the live state beside it, and where to try it. */
 export function Hero() {
   const verified = fuji.hook?.verified ? fuji.hook : null;
@@ -98,8 +109,9 @@ export function Hero() {
   ].filter((fact): fact is string => fact !== null);
 
   return (
-    <section aria-labelledby="hero-title" className="hero-wash border-b border-rule">
-      <div className="mx-auto grid max-w-[1180px] items-center gap-x-12 gap-y-12 px-5 pt-14 pb-12 sm:px-8 sm:pt-20 sm:pb-14 lg:grid-cols-12">
+    <section aria-labelledby="hero-title" className="hero-wash relative">
+      <div aria-hidden="true" className="dot-grid pointer-events-none absolute inset-0" />
+      <div className="relative mx-auto grid max-w-[1180px] items-center gap-x-12 gap-y-12 px-5 pt-14 pb-14 sm:px-8 sm:pt-20 sm:pb-20 lg:grid-cols-12">
         <div className="lg:col-span-7">
           <Badge tone="protected">
             <span lang="en">Uniswap v4 hook</span> · Avalanche Fuji&apos;de canlı
@@ -139,21 +151,26 @@ export function Hero() {
         </div>
       </div>
 
-      <div className="mx-auto max-w-[1180px] px-5 pb-10 sm:px-8">
-        <div className="flex flex-wrap items-center gap-x-8 gap-y-3 border-t border-rule pt-6 text-[0.875rem]">
-          <p className="text-faint">Üzerinde çalıştığı altyapı</p>
-          <ul className="flex flex-wrap items-center gap-x-8 gap-y-3">
-            {STACK.map(({ icon: Icon, name, role }) => (
-              <li key={name} className="inline-flex items-center gap-2">
-                <Icon aria-hidden="true" className="size-4 text-dim" />
-                <span lang="en" className="font-medium text-paper">
-                  {name}
-                </span>
-                <span className="text-dim">{role}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
+      {/* The same facts as the list above and the sections below, moving: decoration, so hidden from a screen reader. */}
+      <div className="surface-dark relative bg-ink">
+        <p className="sr-only">
+          Üzerinde çalıştığı altyapı: {STACK.map(({ name, role }) => `${name} (${role})`).join(", ")}.
+        </p>
+        <Marquee aria-hidden="true" pauseOnHover className="py-4 [--duration:45s] [--gap:3rem]">
+          {STACK.map(({ icon: Icon, name, role }) => (
+            <span key={name} className="inline-flex items-center gap-2.5 text-[0.9375rem] whitespace-nowrap">
+              <Icon aria-hidden="true" className="size-4 text-lamp" />
+              <span className="font-medium text-paper">{name}</span>
+              <span className="text-dim">{role}</span>
+            </span>
+          ))}
+          {TICKER.map((fact) => (
+            <span key={fact} className="inline-flex items-center gap-2.5 text-[0.9375rem] whitespace-nowrap text-dim">
+              <span className="size-1.5 rounded-full bg-lamp" />
+              {fact}
+            </span>
+          ))}
+        </Marquee>
       </div>
     </section>
   );

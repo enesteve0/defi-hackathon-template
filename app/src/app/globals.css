@@ -27,6 +27,8 @@
 }
 
 @theme inline {
+  /* Magic UI marquee */
+  --animate-marquee: marquee var(--duration) infinite linear;
   --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-plex-mono), ui-monospace, "SF Mono", Menlo, monospace;
 }
@@ -576,6 +578,13 @@
     margin-inline: -0.06em;
   }
 
+  /* A fine dot grid that fades out toward the edges. */
+  .dot-grid {
+    background-image: radial-gradient(circle at 1px 1px, rgb(18 22 20 / 0.16) 1px, transparent 0);
+    background-size: 22px 22px;
+    mask-image: radial-gradient(ellipse 70% 75% at 30% 35%, black, transparent 78%);
+  }
+
   /* ---------- hero ---------- */
 
   /* A soft wash behind the hero and the closing call: the accent, far away and faint. */
@@ -675,5 +684,24 @@
 @media (prefers-reduced-motion: reduce) {
   .accordion-content[data-state] {
     animation: none;
+  }
+}
+
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(calc(-100% - var(--gap)));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee {
+    animation: none;
+  }
+
+  .border-beam {
+    display: none;
   }
 }
