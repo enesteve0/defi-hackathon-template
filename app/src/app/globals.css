@@ -66,15 +66,17 @@
 @layer components {
   /* ---------- type ---------- */
 
-  /* Small mono caption. Write the text in capitals in the source: the page is
-     lang="tr", so a CSS uppercase would turn the i of "Chainlink" into İ. */
+  /* Small caption over a value, set like the labels on a departure board:
+     narrow sans, never mono (mono is for figures, hashes and addresses). Write
+     the text in capitals in the source: the page is lang="tr", so a CSS
+     uppercase would turn the i of "Chainlink" into İ. */
   .eyebrow {
-    font-family: var(--font-martian), ui-monospace, monospace;
-    font-stretch: 80%;
+    font-family: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+    font-stretch: 85%;
     font-size: 0.75rem;
-    font-weight: 500;
+    font-weight: 600;
     line-height: 1.35;
-    letter-spacing: 0.13em;
+    letter-spacing: 0.08em;
     color: var(--color-dim);
   }
 

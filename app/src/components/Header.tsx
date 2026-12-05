@@ -26,16 +26,16 @@ export function Header() {
           {fuji.hook?.verified ? (
             <ExternalLink
               href={`${addressUrl(fuji.hook.address)}#code`}
-              className="eyebrow link inline-flex items-center gap-1.5 no-underline hover:text-lamp"
+              className="inline-flex items-center gap-1.5 text-[0.8125rem] text-paper hover:underline"
             >
               <Check className="size-3.5" />
-              DOĞRULANMIŞ KANCA
+              Doğrulanmış kanca
             </ExternalLink>
           ) : null}
-          <p className="eyebrow flex items-center gap-2 whitespace-nowrap">
+          <p className="flex items-center gap-2 text-[0.8125rem] whitespace-nowrap text-dim">
             <span className="size-1.5 rounded-full bg-lamp" aria-hidden="true" />
             <span>
-              <span className="max-[359px]:hidden">AVALANCHE </span>FUJI · {fuji.chainId}
+              <span className="max-[359px]:hidden">Avalanche </span>Fuji · <span className="num">{fuji.chainId}</span>
             </span>
           </p>
         </div>
@@ -45,8 +45,11 @@ export function Header() {
         <ul className="flex flex-wrap items-center gap-x-5 gap-y-2">
           {NAV_ITEMS.map((item) => (
             <li key={item.href}>
-              <a href={item.href} className="eyebrow inline-flex items-baseline gap-1.5 transition-colors hover:text-lamp">
-                <span className="text-faint">{item.index}</span>
+              <a
+                href={item.href}
+                className="inline-flex items-baseline gap-1.5 text-[0.875rem] text-dim transition-colors hover:text-paper"
+              >
+                <span className="num text-[0.75rem] text-faint">{item.index}</span>
                 <span>{item.label}</span>
               </a>
             </li>
