@@ -19,3 +19,11 @@ These labels describe swaps that settled in one thin pool without the hook. A li
 Run `node scripts/rehearsal/build.mjs --weekday-control` to regenerate [the weekday observations](weekday-control.json) independently of the weekend export. This uses the same pool, feed, reference proof and price math over two 48-hour windows per study week, Monday through Tuesday and Wednesday through Thursday in New York. The benchmark is artificially frozen at the start of each window. Actual open-session swaps on Seans carry no such band after the feed confirms reopening.
 
 At ±75 ticks, 34 of 214 weekend swaps (15.9%) and 305 of 1,457 weekday swaps (20.9%) would have been refused under their respective frozen references. The two busiest weekday windows account for 999 swaps. Market conditions, trade mix and time of day differ. This comparison documents the cost of one hypothetical policy in one pool. It cannot establish that closing the external FX market caused the deviations.
+
+## EUR/USD reference at reopening
+
+`node scripts/rehearsal/weekend-gaps.mjs` reproduces the [reference-gap summary](weekend-gaps.json) directly from the Chainlink EUR/USD proxy on Avalanche C-Chain at block 102,258,764. Add `--windows` to see every selected round, timestamp and answer. This study uses the deployed demo's fixed Friday 22:00 to Sunday 22:00 UTC schedule year-round. The pool-swap study above uses New York time and has its own sample.
+
+For each weekend the script pairs the last answer strictly before Friday's cutoff with the first at or after Sunday's cutoff. It checks the adjacent rounds at each boundary and accounts for the proxy's aggregator change. Distances are absolute log price changes in units of one tick, where a tick has a price ratio of 1.0001.
+
+The 245 consecutive weekends from 25 March 2022 through 29 November 2026 had a median gap of 14.79 ticks and a 90th percentile of 29.64 ticks (nearest rank). One gap exceeded 75 ticks. On 31 January to 2 February 2025 the feed moved from 1.03678 to 1.02490 USD per EUR, a gap of 115.25 ticks. At the slowest reopening the first report arrived 23 hours and 6 minutes after the scheduled open. The observations measure two published prices per weekend. They cannot establish the largest move between those reports, an optimal pool band or LP returns.

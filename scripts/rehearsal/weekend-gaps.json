@@ -1,0 +1,36 @@
+{
+  "feed": "0x192f2DBA961Bb0277520C082d6bfa87D5961333E",
+  "chainId": 43114,
+  "snapshotBlock": 102258764,
+  "snapshotHash": "0x63e8e8ee2f5856f1ab9ccb22578eafe862df9d5c217ec41276ebec084440398e",
+  "phase2ActivationBlock": 50083006,
+  "firstClose": "2022-03-25T22:00:00Z",
+  "lastClose": "2026-11-27T22:00:00Z",
+  "schedule": "Friday 22:00 UTC to Sunday 22:00 UTC, year-round as in the deployed demo",
+  "metric": "Absolute log ratio of the first EUR/USD answer at or after reopening to the last answer strictly before closing, divided by log(1.0001)",
+  "weekends": 245,
+  "medianAbsoluteTicks": 14.785499340582211,
+  "p90NearestRankAbsoluteTicks": 29.644393623713395,
+  "maximumAbsoluteTicks": 115.2528567684848,
+  "above75Ticks": 1,
+  "maxPreCloseAgeSeconds": 66788,
+  "maxPostOpenDelaySeconds": 83185,
+  "maximumWindow": {
+    "close": "2025-01-31T22:00:00Z",
+    "open": "2025-02-02T22:00:00Z",
+    "preClose": {
+      "proxyRoundId": "36893488147419104162",
+      "usdPerEur": 1.03678,
+      "updatedAt": "2025-01-31T21:29:13Z"
+    },
+    "postOpen": {
+      "proxyRoundId": "36893488147419104165",
+      "usdPerEur": 1.0249,
+      "updatedAt": "2025-02-02T22:00:40Z"
+    },
+    "absoluteTicks": 115.2528567684848,
+    "beyond75": true,
+    "preCloseAgeSeconds": 1847,
+    "postOpenDelaySeconds": 40
+  }
+}
