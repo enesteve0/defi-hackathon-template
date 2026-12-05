@@ -13,7 +13,7 @@ export default function Home() {
   return (
     <>
       <Header />
-      <main className="flex-1">
+      <main id="icerik" tabIndex={-1} className="flex-1 outline-none">
         <StatusCard />
 
         <div className="mt-16 sm:mt-24">

@@ -10,7 +10,7 @@ import {
   type HookFlagName,
 } from "@/lib/permissions";
 import { Check } from "./icons";
-import { ExternalArrow, HookPending, StatusNote } from "./ui";
+import { ExternalLink, HookPending, StatusNote } from "./ui";
 
 /** What each callback would let a hook do. For the three Seans uses, what it does with it. */
 const MEANING: Record<HookFlagName, string> = {
@@ -50,31 +50,26 @@ export function Permissions() {
               <dt className="eyebrow">KANCA ADRESİ</dt>
               <dd className="mt-1.5">
                 {/* The last four hex digits hold the 14 permission bits. */}
-                <a
+                <ExternalLink
                   href={addressUrl(hook.address)}
-                  target="_blank"
-                  rel="noreferrer"
                   className="link num text-[0.8125rem] break-all"
-                  aria-label={`${hook.address} adresini explorer'da aç`}
+                  label={`${hook.address} adresini explorer'da aç`}
                 >
                   {hook.address.slice(0, -4)}
                   <span className="text-lamp">{hook.address.slice(-4)}</span>
-                  <ExternalArrow />
-                </a>
+                </ExternalLink>
               </dd>
             </div>
             <div>
               <dt className="eyebrow">KAYNAK KODU</dt>
               <dd className="mt-1.5 text-[0.8125rem] leading-snug">
                 {hook.verified ? (
-                  <a
+                  <ExternalLink
                     href={`${addressUrl(hook.address)}#code`}
-                    target="_blank"
-                    rel="noreferrer"
                     className="num inline-flex items-center gap-2 rounded-full border border-lamp px-2.5 py-1 text-[0.75rem] text-lamp hover:bg-lamp hover:text-ink"
                   >
                     <Check className="size-3.5" /> Explorer&apos;da doğrulandı
-                  </a>
+                  </ExternalLink>
                 ) : (
                   <span className="text-dim">Explorer&apos;da henüz doğrulanmadı.</span>
                 )}

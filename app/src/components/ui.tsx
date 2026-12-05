@@ -47,10 +47,58 @@ export function HookPending({ children }: { children?: ReactNode }) {
   );
 }
 
-/** The mark after every link that opens the explorer in a new tab. */
-export const ExternalArrow = () => <ArrowUpRight className="icon-inline ml-1 size-3.5 text-faint" />;
+const NEW_TAB = "yeni sekmede açılır";
 
-const ARROW = <ExternalArrow />;
+/**
+ * A link that opens in a new tab: the arrow shows it and a screen reader hears
+ * it. With `label`, that sentence names the link; otherwise its text does.
+ */
+export function ExternalLink({
+  href,
+  label,
+  title,
+  className = "link",
+  children,
+}: {
+  href: string;
+  label?: string;
+  title?: string;
+  className?: string;
+  children: ReactNode;
+}) {
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noreferrer"
+      className={className}
+      title={title}
+      aria-label={label ? `${label} (${NEW_TAB})` : undefined}
+    >
+      {children}
+      <ArrowUpRight className="icon-inline ml-1 size-3.5 text-faint" />
+      {label ? null : <span className="sr-only"> ({NEW_TAB})</span>}
+    </a>
+  );
+}
+
+/** Technical detail kept on the page but out of the way: closed until asked for. */
+export function Disclosure({
+  summary = "Teknik ayrıntı",
+  className = "",
+  children,
+}: {
+  summary?: string;
+  className?: string;
+  children: ReactNode;
+}) {
+  return (
+    <details className={`disclosure ${className}`}>
+      <summary>{summary}</summary>
+      <div className="mt-1.5 text-[0.75rem] leading-relaxed text-dim">{children}</div>
+    </details>
+  );
+}
 
 type Tone = "refused" | "error" | "ok" | "info";
 
@@ -99,13 +147,11 @@ export function StatusNote({
  */
 export function AddressLink({ address, roomy = false }: { address: Address; roomy?: boolean }) {
   return (
-    <a
+    <ExternalLink
       href={addressUrl(address)}
-      target="_blank"
-      rel="noreferrer"
       className="link num text-[0.75rem] whitespace-nowrap"
       title={address}
-      aria-label={`${address} adresini explorer'da aç`}
+      label={`${address} adresini explorer'da aç`}
     >
       {roomy ? (
         <>
@@ -115,24 +161,20 @@ export function AddressLink({ address, roomy = false }: { address: Address; room
       ) : (
         shortHex(address, 8, 6)
       )}
-      {ARROW}
-    </a>
+    </ExternalLink>
   );
 }
 
 /** A transaction hash linked to the explorer, always shortened (66 characters do not fit a phone). */
 export function TxLink({ hash }: { hash: Hex }) {
   return (
-    <a
+    <ExternalLink
       href={txUrl(hash)}
-      target="_blank"
-      rel="noreferrer"
       className="link num text-[0.75rem] whitespace-nowrap"
       title={hash}
-      aria-label={`${hash} işlemini explorer'da aç`}
+      label={`${hash} işlemini explorer'da aç`}
     >
       {shortHex(hash, 10, 8)}
-      {ARROW}
-    </a>
+    </ExternalLink>
   );
 }

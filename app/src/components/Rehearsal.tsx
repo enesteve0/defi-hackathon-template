@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { fuji } from "@/config/contracts";
 import { fmtNumber, fmtSigned, fmtUtcFull, shortHex } from "@/lib/format";
 import { ArrowRight } from "./icons";
-import { ExternalArrow } from "./ui";
+import { Disclosure, ExternalLink } from "./ui";
 
 const SOURCE = `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/data/rehearsal.json`;
 
@@ -404,17 +404,14 @@ export function Rehearsal() {
                         <span className="num text-[0.75rem] text-faint">log #{swap.logIndex}</span>
                       ) : null}
                     </div>
-                    <a
+                    <ExternalLink
                       href={`${explorer}/tx/${swap.tx}`}
-                      target="_blank"
-                      rel="noreferrer"
                       className="link num text-[0.75rem] whitespace-nowrap"
                       title={swap.tx}
-                      aria-label={`${swap.tx} ana ağ işlemini Snowtrace'te aç`}
+                      label={`${swap.tx} ana ağ işlemini Snowtrace'te aç`}
                     >
                       {shortHex(swap.tx, 10, 8)}
-                      <ExternalArrow />
-                    </a>
+                    </ExternalLink>
                   </div>
                   <p className="mt-1.5 text-[0.875rem] leading-relaxed text-paper">
                     <span className="num">{fmtNumber(swap.usdc, 2)} USDC</span>
@@ -444,8 +441,8 @@ export function Rehearsal() {
           </ol>
           {data.examplePair.second.toTicks === demoWidth && data.examplePair.second.label === "corrective-outside" ? (
             <p className="mt-3 border-t border-rule pt-3 text-[0.75rem] leading-relaxed text-dim">
-              Not: İkinci işlemin yuvarlanmış tam tick değeri yaklaşık +{demoWidth} görünse de, kesin{" "}
-              <span className="num text-paper">sqrtPriceX96</span> bitiş fiyatı (
+              Not: İkinci işlemin yuvarlanmış tam tick değeri yaklaşık +{demoWidth} görünse de, kesin
+              bitiş fiyatı (
               <span className="num text-paper">
                 {data.examplePair.second.toPrice !== null ? fmtNumber(data.examplePair.second.toPrice, 6) : "—"}
               </span>
@@ -457,10 +454,9 @@ export function Rehearsal() {
       ) : null}
 
       {data.method ? (
-        <p className="mt-5 text-[0.875rem] leading-relaxed text-dim">
-          <span className="text-paper">Yöntem. </span>
+        <Disclosure summary="Yöntem" className="mt-5">
           <Sentence text={data.method} />
-        </p>
+        </Disclosure>
       ) : null}
 
       {data.caveats.length > 0 ? (
@@ -469,9 +465,7 @@ export function Rehearsal() {
           <ul className="mt-2.5 space-y-1.5 text-[0.875rem] leading-relaxed text-dim">
             {data.caveats.map((caveat) => (
               <li key={caveat} className="flex gap-3">
-                <span aria-hidden="true" className="text-faint">
-                  —
-                </span>
+                <span aria-hidden="true" className="mt-2.5 h-px w-3 flex-none bg-edge" />
                 <span>
                   <Sentence text={caveat} />
                 </span>
@@ -484,26 +478,20 @@ export function Rehearsal() {
       <div className="num mt-5 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-[0.75rem] text-faint">
         {data.generatedAt !== null ? <span>dosya üretildi: {fmtUtcFull(data.generatedAt)} UTC</span> : null}
         {data.pool ? (
-          <a
+          <ExternalLink
             href={`${explorer}/address/${data.pool.manager}`}
-            target="_blank"
-            rel="noreferrer"
-            className="link"
+            label={`Ana ağ PoolManager ${data.pool.manager} adresini Snowtrace'te aç`}
           >
             Ana ağ PoolManager {shortHex(data.pool.manager, 6, 4)}
-            <ExternalArrow />
-          </a>
+          </ExternalLink>
         ) : null}
         {data.feed ? (
-          <a
+          <ExternalLink
             href={`${explorer}/address/${data.feed}`}
-            target="_blank"
-            rel="noreferrer"
-            className="link"
+            label={`Ana ağ Chainlink EUR/USD ${data.feed} adresini Snowtrace'te aç`}
           >
             Ana ağ Chainlink EUR/USD {shortHex(data.feed, 6, 4)}
-            <ExternalArrow />
-          </a>
+          </ExternalLink>
         ) : null}
       </div>
     </div>

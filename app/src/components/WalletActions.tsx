@@ -17,7 +17,7 @@ import { fmtFee, fmtToken, shortHex } from "@/lib/format";
 import { quoteExactIn, refusalOf, type Refusal } from "@/lib/quote";
 import { RefusalNote } from "./Refusal";
 import { SwapFields, useSwapForm } from "./SwapForm";
-import { AddressLink, HookPending, StatusNote, TxLink } from "./ui";
+import { AddressLink, Disclosure, HookPending, StatusNote, TxLink } from "./ui";
 import { WithdrawalPreview } from "./WithdrawalPreview";
 
 const PRESETS = ["0,1", "0,5", "2"];
@@ -298,9 +298,11 @@ export function WalletActions() {
         <h3 className="text-[1.25rem] leading-tight font-semibold">Gerçek takas</h3>
         <p className="prose-tr mt-3 text-[0.9375rem]">
           Cüzdanınızla, organizatörün takas yönlendiricisi üzerinden zincirde gerçek bir takas
-          gönderirsiniz. Ödeme için yönlendiriciye düz bir ERC-20 onayı (approve) verilir; Permit2
-          kullanılmaz.
+          gönderirsiniz; önce yönlendiriciye tutar kadar bir onay verilir.
         </p>
+        <Disclosure className="mt-2">
+          Onay, düz bir ERC-20 onayıdır (approve); Permit2 kullanılmaz.
+        </Disclosure>
         <dl className="mt-5 space-y-1.5">
           <dt className="eyebrow">TAKAS YÖNLENDİRİCİSİ</dt>
           <dd>

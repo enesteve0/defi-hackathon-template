@@ -1,7 +1,10 @@
 import { fmtNumber, fmtRate } from "@/lib/format";
 import { ticksBetween, usdPerEurFromSqrtX96 } from "@/lib/price";
 import type { Refusal } from "@/lib/quote";
-import { StatusNote } from "./ui";
+import { Disclosure, StatusNote } from "./ui";
+
+/** The hook's own error name, after the sentence that explains it. */
+const Code = ({ children }: { children: string }) => <span className="num ml-1.5 font-normal text-dim">{children}</span>;
 
 /** A hook or pool refusal, explained in Turkish with the numbers it carries. */
 export function RefusalNote({ refusal }: { refusal: Refusal }) {
@@ -24,7 +27,7 @@ export function RefusalNote({ refusal }: { refusal: Refusal }) {
         tone="refused"
         title={
           <>
-            Kanca reddetti: <span className="num">OutsideBand</span>
+            Kanca bu takası reddetti.<Code>OutsideBand</Code>
           </>
         }
       >
@@ -62,11 +65,11 @@ export function RefusalNote({ refusal }: { refusal: Refusal }) {
             </div>
           ))}
         </dl>
-        <p className="mt-3 text-[0.75rem] leading-relaxed text-faint">
+        <Disclosure className="mt-3">
           Rakamlar kancanın OutsideBand hatasından okundu; hata, PoolManager&apos;ın WrappedError
           sarmalının (önizlemede ayrıca V4Quoter&apos;ın UnexpectedRevertBytes sarmalının) içinden
           çözüldü.
-        </p>
+        </Disclosure>
       </StatusNote>
     );
   }
@@ -77,7 +80,7 @@ export function RefusalNote({ refusal }: { refusal: Refusal }) {
         tone="refused"
         title={
           <>
-            Kanca reddetti: <span className="num">ReferenceUnavailable</span>
+            Kanca bu takası reddetti.<Code>ReferenceUnavailable</Code>
           </>
         }
       >
@@ -105,7 +108,7 @@ export function RefusalNote({ refusal }: { refusal: Refusal }) {
       title={
         refusal.name ? (
           <>
-            Çağrı geri döndü: <span className="num">{refusal.name}</span>.
+            Çağrı geri döndü.<Code>{refusal.name}</Code>
           </>
         ) : (
           "Çağrı geri döndü; neden çözülemedi."

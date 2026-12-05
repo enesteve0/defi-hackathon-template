@@ -16,7 +16,7 @@ import {
 import { largestPassing, quoteExactIn, type LargestPassingResult, type Quote } from "@/lib/quote";
 import { RefusalNote } from "./Refusal";
 import { SwapFields, useSwapForm } from "./SwapForm";
-import { HookPending, StatusNote } from "./ui";
+import { Disclosure, HookPending, StatusNote } from "./ui";
 
 const PRESETS = ["0,5", "2", "10"];
 const SEARCH_CALLS = 12;
@@ -63,10 +63,15 @@ function PreviewResult({
 
   if (preview.state === "idle") {
     return (
-      <p className="text-[0.875rem] leading-relaxed text-dim">
-        Bir tutar girip Önizle&apos;ye basın. Soru, organizatörün V4Quoter sözleşmesine eth_call ile
-        gider; cüzdan, bakiye ya da onay gerekmez.
-      </p>
+      <>
+        <p className="text-[0.875rem] leading-relaxed text-dim">
+          Bir tutar girip Önizle&apos;ye basın. Cüzdan, bakiye ya da onay gerekmez.
+        </p>
+        <Disclosure className="mt-2">
+          Soru, organizatörün V4Quoter sözleşmesine salt okunur bir çağrıyla (eth_call) gider;
+          hiçbir işlem gönderilmez.
+        </Disclosure>
+      </>
     );
   }
   if (preview.state === "loading") return <p className="num text-[0.8125rem] text-dim">Soruluyor…</p>;
@@ -105,7 +110,7 @@ function PreviewResult({
             <h4 className="eyebrow">AYNI YÖNDE GEÇEN EN BÜYÜK TUTAR</h4>
             {largest === undefined ? (
               <p className="num mt-2 text-[0.8125rem] text-dim">
-                Aranıyor… (en çok {SEARCH_CALLS} çağrı)
+                Aranıyor… (en çok {SEARCH_CALLS} sorgu)
               </p>
             ) : largest.status === "search-failed" ? (
               <p className="mt-2 text-[0.875rem] leading-relaxed text-dim">
@@ -144,10 +149,10 @@ function PreviewResult({
                   <p className="mt-1.5 text-[0.8125rem] leading-relaxed text-dim">
                     Karşılığı {fmtToken(largest.amountOut, buy.decimals)} {buy.symbol}.{" "}
                     {fmtToken(largest.amountIn, sell.decimals) === fmtToken(largest.upperBound, sell.decimals) ? (
-                      <>{largest.calls} V4Quoter çağrısıyla bulundu; gerçek sınır bu değerin hemen üstündedir.</>
+                      <>{largest.calls} önizleme sorgusuyla bulundu; gerçek sınır bu değerin hemen üstündedir.</>
                     ) : (
                       <>
-                        {largest.calls} V4Quoter çağrısıyla bulundu; gerçek sınır bu tutarla{" "}
+                        {largest.calls} önizleme sorgusuyla bulundu; gerçek sınır bu tutarla{" "}
                         <span className="num text-paper">
                           {fmtToken(largest.upperBound, sell.decimals)} {sell.symbol}
                         </span>{" "}

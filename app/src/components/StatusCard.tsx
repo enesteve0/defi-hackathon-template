@@ -232,8 +232,8 @@ function ReferenceCell({ live, now }: { live: Live; now: number | null }) {
           </>
         ) : (
           <>
-            <span className="num text-lamp">Referans henüz dondurulmadı.</span> Kancanın findRound()
-            çağrısı bu turu seçiyor; ilk korumalı takas ya da freeze() onu dondurur.
+            <span className="num text-lamp">Referans henüz dondurulmadı.</span> Kanca bu turu
+            seçiyor; ilk korumalı takas ya da dondurma işlemi onu zincire yazar.
           </>
         )}
       </p>
@@ -267,7 +267,7 @@ function PoolCell({ live }: { live: Live }) {
         ) : null}
       </dl>
       <p className="mt-3 text-[0.8125rem] leading-relaxed text-dim">
-        Zincirden, StateView.getSlot0 ile okundu.
+        Zincirden okundu: organizatörün StateView sözleşmesi.
       </p>
     </>
   );
@@ -373,12 +373,12 @@ export function StatusCard() {
       <div className="board rise" style={{ "--i": 2 } as CSSProperties}>
         {/* strip */}
         <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 border-b border-rule px-5 py-3 sm:px-6">
-          <h2 id="durum-title" className="eyebrow">
+          <p className="eyebrow">
             <span className="text-lamp">01</span> · SEANS DURUMU
-          </h2>
+          </p>
           <p className="eyebrow">
             {board.source === "chain"
-              ? "KAYNAK: ZİNCİR · KANCANIN status() ÇAĞRISI"
+              ? "KAYNAK: ZİNCİR · KANCANIN KENDİ DURUMU"
               : "KAYNAK: TAKVİM + CHAINLINK · TARAYICIDA HESAPLANDI"}
           </p>
         </div>
@@ -395,13 +395,16 @@ export function StatusCard() {
                 {phase.lit ? "KORUMA DEVREDE" : board.phase === "open" ? "SEANS AÇIK · KORUMA DEVREDE DEĞİL" : "DURUM"}
               </p>
             </div>
-            <p
+            {/* The section's heading is the state itself, the largest thing on the page. */}
+            <h2
+              id="durum-title"
               className={`status-word mt-6 ${
                 phase.lit ? "text-lamp" : board.phase === "open" ? "text-paper" : "text-faint"
               }`}
             >
+              <span className="sr-only">Seans durumu: </span>
               {phase.word}
-            </p>
+            </h2>
             <p className="prose-tr mt-9 max-w-[34rem]">{phase.text}</p>
           </div>
 

@@ -20,10 +20,16 @@ const martianMono = Martian_Mono({
   display: "swap",
 });
 
+const TITLE = "Seans · EURC/USDC seans tahtası";
+const DESCRIPTION =
+  "FX piyasası kapalıyken EURC/USDC havuzunu son Chainlink EUR/USD turunun 75 tick çevresinde tutan Uniswap v4 kancası. Avalanche Fuji test ağında.";
+
 export const metadata: Metadata = {
-  title: "Seans · EURC/USDC seans tahtası",
-  description:
-    "FX piyasası kapalıyken EURC/USDC havuzunu son Chainlink EUR/USD turunun 75 tick çevresinde tutan Uniswap v4 kancası. Avalanche Fuji test ağında.",
+  title: TITLE,
+  description: DESCRIPTION,
+  // What a shared link shows in a chat or a submission form.
+  openGraph: { title: TITLE, description: DESCRIPTION, type: "website", locale: "tr_TR" },
+  twitter: { card: "summary", title: TITLE, description: DESCRIPTION },
 };
 
 export const viewport: Viewport = {
@@ -35,6 +41,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="tr" className={`${archivo.variable} ${martianMono.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
+        <a href="#icerik" className="btn skip-link">
+          İçeriğe geç
+        </a>
         <Providers>{children}</Providers>
       </body>
     </html>
