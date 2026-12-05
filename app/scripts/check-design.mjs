@@ -52,7 +52,7 @@ for (const path of walk(SRC)) {
   code.forEach((line, i) => {
     const n = i + 1;
     // 1. Colours come from tokens, never literals in components.
-    for (const m of line.matchAll(/#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3}\b|\brgba?\(|\bhsla?\(/g)) {
+    if (/#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3}\b|\brgba?\(|\bhsla?\(/.test(line)) {
       const allowed = ALLOWED_RAW_COLOUR.some((a) => a.file === file && line.includes(a.text));
       if (!allowed) report(file, n, "raw-colour", line);
     }
