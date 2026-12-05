@@ -12,6 +12,7 @@
 - **What is live.** The hook on Avalanche Fuji with verified source, in the organizers' Uniswap v4 DEX. This weekend's reference was frozen on chain at the real FX close. 8 demo transactions. A demo page that needs no wallet. Nothing is mocked.
 - **What is checked.** 77 contract tests: 22 on Fuji forks, 4 of them against the deployed hook itself, and 5 on a fork of Avalanche mainnet against Uniswap's own v4 PoolManager. Every function of the hook is called by a test. Also 26 frontend tests, Slither and an independent review (section 8).
 - **Why 75 ticks.** It is a demo setting. In 245 completed weekends of the Chainlink EUR/USD feed on Avalanche mainnet, the first price after the reopening was within 75 ticks of the last price before the close in 244 (section 13).
+- **Who would pay, and what comes next.** The hook takes no cut of swaps. The plan is a managed service for the issuer or venue that opens the pool. The price hypothesis is 500 USD per pool per month after a free 90-day pilot, below the 750 USD per market per month that a public risk-management proposal implies (section 6). The owner continues after the hackathon at about 10 hours a week (section 14).
 - **What we do not claim.** No LP savings, no evidence that weekends are worse than weekdays, and no customer yet.
 
 ![The live page during the weekend closure: protected, Chainlink round 965 frozen as the reference, the pool price inside the band](docs/assets/seans-state-card.jpg)
