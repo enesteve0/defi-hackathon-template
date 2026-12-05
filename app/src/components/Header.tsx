@@ -13,6 +13,9 @@ import { addressUrl, fuji } from "@/config/contracts";
 import { fmtFee, fmtPercent } from "@/lib/format";
 import { ratioAtTicks } from "@/lib/price";
 import { HeroLive } from "./HeroLive";
+import { HeroShader } from "./HeroShader";
+import { BlurFade } from "./magicui/blur-fade";
+import SpotlightCard from "./reactbits/SpotlightCard";
 import { Marquee } from "./magicui/marquee";
 import { Badge, ButtonLink, Card, ExternalLink } from "./ui";
 
@@ -110,9 +113,10 @@ export function Hero() {
 
   return (
     <section aria-labelledby="hero-title" className="hero-wash relative">
+      <HeroShader />
       <div aria-hidden="true" className="dot-grid pointer-events-none absolute inset-0" />
       <div className="relative mx-auto grid max-w-[1180px] items-center gap-x-12 gap-y-12 px-5 pt-14 pb-14 sm:px-8 sm:pt-20 sm:pb-20 lg:grid-cols-12">
-        <div className="lg:col-span-7">
+        <BlurFade className="lg:col-span-7" duration={0.5}>
           <Badge tone="protected">
             <span lang="en">Uniswap v4 hook</span> · Avalanche Fuji&apos;de canlı
           </Badge>
@@ -145,10 +149,10 @@ export function Hero() {
               </li>
             ))}
           </ul>
-        </div>
-        <div className="lg:col-span-5">
+        </BlurFade>
+        <BlurFade className="lg:col-span-5" delay={0.15} duration={0.6}>
           <HeroLive />
-        </div>
+        </BlurFade>
       </div>
 
       {/* The same facts as the list above and the sections below, moving: decoration, so hidden from a screen reader. */}
@@ -239,7 +243,7 @@ export function Problem() {
       <h2 id="sorun-title" className="section-title mt-3 max-w-[24ch] text-balance">
         FX piyasası hafta sonu yaklaşık 48 saat kapanır. Havuz kapanmaz.
       </h2>
-      <div className="mt-8 grid gap-4 md:grid-cols-2">
+      <BlurFade inView duration={0.5} className="mt-8 grid gap-4 md:grid-cols-2">
         <Card className="p-6 sm:p-7">
           <p className="eyebrow">KURALSIZ HAVUZ · BU HAFTA SONU, ANA AĞ</p>
           <BandSketch variant="free" />
@@ -272,7 +276,7 @@ export function Problem() {
             </a>
           </p>
         </Card>
-      </div>
+      </BlurFade>
     </section>
   );
 }
@@ -312,7 +316,12 @@ export function HowItWorks() {
       <ol className="mt-8 grid gap-4 md:grid-cols-3">
         {steps.map(({ icon: Icon, ...step }, index) => (
           <li key={step.title}>
-            <Card className="h-full p-6 sm:p-7">
+            <BlurFade inView delay={index * 0.1} duration={0.5} className="h-full">
+              <SpotlightCard
+                theme="light"
+                spotlightColor="var(--color-lamp)"
+                className="h-full border border-rule"
+              >
               <div className="flex items-center justify-between gap-3">
                 <span className="inline-flex size-10 items-center justify-center rounded-lg bg-raise">
                   <Icon aria-hidden="true" className={`size-5 ${step.protected ? "text-lamp" : "text-paper"}`} />
@@ -322,7 +331,8 @@ export function HowItWorks() {
               <p className="mt-5 text-[0.8125rem] font-medium text-dim">{step.when}</p>
               <h3 className="mt-1 text-[1.125rem] font-semibold tracking-[-0.01em]">{step.title}</h3>
               <p className="mt-2 text-[0.9375rem] leading-relaxed text-dim">{step.text}</p>
-            </Card>
+              </SpotlightCard>
+            </BlurFade>
           </li>
         ))}
       </ol>

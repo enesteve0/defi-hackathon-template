@@ -17,6 +17,8 @@ const CSS = join(SRC, "app", "globals.css");
 /** A literal colour that has to stay literal, with the reason. */
 const ALLOWED_RAW_COLOUR = [
   { file: "src/app/layout.tsx", text: "#f6f6f4", why: "viewport.themeColor takes a literal, not a CSS variable" },
+  { file: "src/components/HeroShader.tsx", text: "", why: "a WebGL shader takes literal colours" },
+  { file: "src/components/reactbits/SpotlightCard.tsx", text: "", why: "vendored React Bits component, kept as published" },
 ];
 
 const findings = [];

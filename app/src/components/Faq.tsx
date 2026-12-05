@@ -2,6 +2,7 @@
 
 import * as Accordion from "@radix-ui/react-accordion";
 import { ChevronDown } from "lucide-react";
+import { BlurFade } from "./magicui/blur-fade";
 
 /** Each answer restates something the page shows elsewhere; nothing new is claimed here. */
 const QUESTIONS = [
@@ -41,7 +42,8 @@ export function Faq() {
             Kısa cevaplar
           </h2>
         </header>
-        <Accordion.Root type="single" collapsible className="panel divide-y divide-rule lg:col-span-8">
+        <BlurFade inView duration={0.5} className="lg:col-span-8">
+        <Accordion.Root type="single" collapsible className="panel divide-y divide-rule">
           {QUESTIONS.map(({ q, a }) => (
             <Accordion.Item key={q} value={q}>
               <Accordion.Header>
@@ -59,6 +61,7 @@ export function Faq() {
             </Accordion.Item>
           ))}
         </Accordion.Root>
+        </BlurFade>
       </div>
     </section>
   );

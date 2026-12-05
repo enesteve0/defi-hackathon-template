@@ -1,12 +1,13 @@
 import { ArrowRight } from "lucide-react";
 import { addressUrl, fuji } from "@/config/contracts";
+import { BlurFade } from "./magicui/blur-fade";
 import { ButtonLink, ExternalLink } from "./ui";
 
 /** One last way in, for a reader who scrolled past everything. */
 export function ClosingCta() {
   return (
     <section aria-labelledby="kapanis-title" className="surface-dark hero-wash bg-ink">
-      <div className="mx-auto flex max-w-[1180px] flex-col items-center px-5 py-16 text-center sm:px-8 sm:py-24">
+      <BlurFade inView duration={0.5} className="mx-auto flex max-w-[1180px] flex-col items-center px-5 py-16 text-center sm:px-8 sm:py-24">
         <h2 id="kapanis-title" className="section-title max-w-[18ch] text-balance">
           Bandı kendiniz zorlayın.
         </h2>
@@ -21,7 +22,7 @@ export function ClosingCta() {
             Zincirdeki makbuzlar
           </ButtonLink>
         </div>
-      </div>
+      </BlurFade>
     </section>
   );
 }
