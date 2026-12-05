@@ -26,6 +26,7 @@ runs = 256
 
 [rpc_endpoints]
 fuji = "https://api.avax-test.network/ext/bc/C/rpc"
+avalanche = "https://api.avax.network/ext/bc/C/rpc"
 
 [lint]
 lint_on_build = false
