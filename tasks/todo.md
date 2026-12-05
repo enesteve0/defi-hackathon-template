@@ -53,5 +53,14 @@ Remotes: `origin` = private working repo, `fork` = public fork of the template (
 - [ ] M6 Video link added; `node scripts/check-submission.mjs` exits 0
 - [ ] M7 Owner pushes the fork and submits on the team page
 
+## UI polish pass (Sat Dec 5)
+Owner's call: keep the night-session board and refine it; commit, push and publish each verified stage. Rollback target for the live site: `seans-demo` commit `d98287e` (built from `09ecaf6`). Each stage passes `pnpm lint`, `pnpm test` and `pnpm build`, a 1440 / 390 / 720 px screenshot check with no sideways scroll, and a live check after publishing.
+- [ ] Stage 0: baseline screenshots of the live site; the author's design notes copied into the local notes (not committed)
+- [ ] Stage 1: plain fixes: contrast floors, control borders, input focus, pointer cursor, 12px text floor, one amber button per section, outcome notes (refused, error, ok), loading labels, a preview that never outlives its inputs
+- [ ] Stage 2: clarity: skip link, status heading, new-tab hints, developer names behind "Teknik ayrıntı", Turkish labels, copy sweep, link preview text
+- [ ] Stage 3: look, each change its own commit: sans labels, calmer motion, amber only where it means "protected"; then "video-ready"
+- [ ] Stage 4: `app/DESIGN.md`, named tokens, `pnpm check:design` with zero findings (no visual change)
+- [ ] Stage 5: new README screenshots and figures, AI line, `hackathon.json`, review passes, `node scripts/check-submission.mjs`
+
 ## Review
 To fill in after the event.
