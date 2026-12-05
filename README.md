@@ -160,7 +160,7 @@ Milestone commits, oldest first. Dates and the full list are in `git log`.
 
 ## 5. Problem
 
-EURC/USDC trades in AMM pools around the clock. The FX market that prices it is closed from Friday 22:00 UTC to Sunday 22:00 UTC. Tokenized stocks have the same shape, with longer closures; they are the next step, not this build (section 13).
+EURC/USDC trades in AMM pools around the clock. The FX market that prices it is closed from Friday 22:00 UTC to Sunday 22:00 UTC. Tokenized stocks have the same shape (a weekend closure, a daily pause and holidays); they are the next step, not this build (section 13).
 
 **Regulators and exchanges treat closed and overnight hours as a price problem.**
 
