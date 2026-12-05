@@ -6,7 +6,7 @@
 
 **In one minute**
 
-- **Problem.** EURC/USDC trades in AMM pools around the clock. The FX market that prices it is closed for 48 hours every weekend, and a standard pool has no rule for those hours.
+- **Problem.** EURC/USDC trades in AMM pools around the clock. The FX market that prices it is closed for 48 hours every weekend, and a standard pool has no rule for those hours. This weekend it showed: 46 minutes after Friday's close, one purchase for 639 USDC moved a real EURC/USDC pool on Avalanche mainnet about 3 percent away from the last Chainlink price (section 5).
 - **What Seans does.** The band extends 75 ticks (about 0.75 percent) on each side of the last pre-close Chainlink EUR/USD price. A pool already outside can trade back toward the band, including in several steps on the same side. A swap starting inside must finish inside. The LP fee is 0.30% during protection and 0.05% while open.
 - **What it cannot do.** It cannot block an LP's exit. It holds no tokens and has no owner, no pause and no upgrade.
 - **What is live.** The hook on Avalanche Fuji with verified source, in the organizers' Uniswap v4 DEX. This weekend's reference was frozen on chain at the real FX close. 8 demo transactions. A demo page that needs no wallet. Nothing is mocked.
@@ -174,6 +174,7 @@ Milestone commits, oldest first. Dates and the full list are in `git log`.
 | `bd681b3` | Fork tests against the deployed hook: its stored reference, its pool and its position |
 | `1598ed2`, `f1e931e` | Demo page: a wallet-free preview of an LP withdrawal |
 | `f175627` | Reopening gaps of the Chainlink EUR/USD feed over 245 weekends on Avalanche mainnet |
+| `0aaf910` | The same rule applied to the weekend in progress on the mainnet pool: `--this-weekend` |
 | `5026e3d` | Fork tests on Avalanche mainnet against Uniswap's v4 PoolManager |
 
 ---
@@ -181,6 +182,8 @@ Milestone commits, oldest first. Dates and the full list are in `git log`.
 ## 5. Problem
 
 EURC/USDC trades in AMM pools around the clock. The FX market that prices it is closed from Friday 22:00 UTC to Sunday 22:00 UTC. Tokenized stocks have the same shape (a weekend closure, a daily pause and holidays); they are the next step, not this build (section 13).
+
+**This weekend, on Avalanche mainnet.** The Uniswap v4 EURC/USDC pool that section 15 studies has no hook. On Friday 4 December 2026 at 22:46:42 UTC, 46 minutes after the FX close, one purchase of 578 EURC for 639 USDC moved that pool from 24 ticks to 302 ticks from the last Chainlink EUR/USD price before the close: about 3 percent ([`0xce7b064b…fd4f`](https://snowtrace.io/tx/0xce7b064b3f1178c3dd420ade3489bc271693c4a2babe81ee26a090dfb0e0fd4f)). The buyer paid 1.1054 USD per EUR against a reference of 1.0827. Other traders moved the pool back inside 75 ticks in ten minutes. At 23:11:08 UTC a purchase for 449 USDC moved it to 226 ticks ([`0xe2d2ac19…28fd`](https://snowtrace.io/tx/0xe2d2ac1916ab3ca58bc41af3246ea1115f5b3bed220031739a968af88f8c28fd)). For scale: over 245 weekends the Chainlink price itself moved more than 75 ticks between close and reopening once, and never more than 116 (section 13). `node scripts/rehearsal/build.mjs --this-weekend` lists every swap of that pool since the close with its label; the snapshot in `scripts/rehearsal/this-weekend.json` covers the first nine hours: 19 swaps, of which the rule at 75 ticks would have refused these two. The pool is thin, and the same limits apply as in section 15: with a hook, prices and behaviour would differ.
 
 **Regulators and exchanges treat closed and overnight hours as a price problem.**
 
@@ -613,6 +616,8 @@ Nothing is mocked: `hackathon.json` → `mocked` is an empty array. The unit tes
 At 75 ticks, the 34 refused swaps have a median size of 64.61 USDC, and 22 of them are under 100 USDC. For 16 of them a correcting swap followed within 60 seconds. Three of the nine windows have no refused swap at 75 ticks.
 
 One example from the file: on 4 October 2026 at 05:33:40 UTC two swaps settled in the same block. The first, 52.72 USDC, moved the pool from about 57 ticks to about 140 ticks from the reference, on the same side; the rule labels it refused ([`0x083e…5bc4`](https://snowtrace.io/tx/0x083eee0a5b7e2b89cee338524f01efaa8eef0382961a8987bef2c6a4a6035bc4)). The second, 41.10 USDC, moved it back toward the reference, to about 75 ticks. Its exact end price is still just outside the inward-rounded edge, so the rule labels it corrective, still outside ([`0xbbe4…1986`](https://snowtrace.io/tx/0xbbe40a49fbd59fc60e69a603943d6c1779223ca5fbc8160e77b5aee7a0ba1986)).
+
+The same labels for the weekend in progress: `node scripts/rehearsal/build.mjs --this-weekend` (snapshot of Saturday 5 December 2026, 07:14 UTC, in `scripts/rehearsal/this-weekend.json`; section 5 describes its two refused swaps). It is the first example of the weekly report that the managed service of section 6 would deliver.
 
 What the numbers do not say:
 
