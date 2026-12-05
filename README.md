@@ -151,6 +151,9 @@ N/A: we run on C-Chain. The deployment is on Fuji, the C-Chain testnet. No L1 bo
 | wagmi and viem | ^2.19.5 and ^2.58.10 | Chain reads and wallet connection |
 | TanStack Query | ^5.108.4 | Request caching for wagmi |
 | Tailwind CSS | 4.3.3 | Styling |
+| Radix UI accordion (`@radix-ui/react-accordion`) | ^1.3.2, MIT | The FAQ on the demo page |
+| class-variance-authority, clsx and tailwind-merge | ^0.7.1 (Apache-2.0), ^2.1.1 (MIT) and ^3.7.3 (MIT) | Component variants and class joining in the demo page |
+| lucide-react | ^1.88.0, ISC | Icons in the page's introduction and FAQ |
 | [Lucide](https://lucide.dev) icons: seven icons, their paths copied into `app/src/components/icons.tsx` | 1.24.0, ISC licence; five of the seven derive from Feather (MIT). Both notices are in the file. | Icons in the demo page |
 | Slither | 0.11.6 | Static analysis |
 
@@ -181,6 +184,7 @@ Milestone commits, oldest first (a row with several commits is placed by its fir
 | `062c333`, `de70155` | Demo page: polish pass (contrast, result notes, keyboard and screen-reader fixes) |
 | `5337a2e` | Demo page: fallback to two more public Fuji RPC endpoints |
 | `1bf989e` | Design rules of the demo page, with a check that enforces them |
+| `3b501dc`, `53ca8f1` | Demo page: light theme, an introduction with a live card and this weekend's mainnet example, a FAQ |
 
 ---
 
@@ -276,7 +280,7 @@ There is no customer, partner or pilot yet.
 
 ## 7. Demo
 
-Screenshots of the live page, taken on 5 December 2026 at 15:05 Istanbul time, fourteen hours into the closure:
+Screenshots of the live page, taken on 5 December 2026 at 15:17 Istanbul time, a little over fourteen hours into the closure:
 
 ![The session board: protected, the frozen Chainlink round 965, the pool price inside the band](docs/assets/seans-state-card.jpg)
 
@@ -301,7 +305,7 @@ State of the page:
 | Session state read from the hook (`status()`), countdown, latest Chainlink round | Working |
 | Receipts list, permission card (decoded from the deployed hook's address, with the verified-source badge), rehearsal section, limits | Working |
 | Frozen round, pool price and distance from the band (step 2) | Working: read from `frozen()`, the feed's `getRoundData` and the organizers' StateView |
-| Refusal preview (step 3) | Working: checked on the live page on 5 December at 05:16 Istanbul time, and the 2 USDC case again at 15:05 after the page's restyle. A 2 USDC sale and a 10,000 USDC sale are refused with `OutsideBand`, the start and end prices and the band edges are shown, and the largest passing size found was about 1.15 USDC. A 0.01 USDC sale passes. |
+| Refusal preview (step 3) | Working: checked on the live page on 5 December at 05:16 Istanbul time, and the 2 USDC case again at 15:17 after the page's restyle. A 2 USDC sale and a 10,000 USDC sale are refused with `OutsideBand`, the start and end prices and the band edges are shown, and the largest passing size found was about 1.15 USDC. A 0.01 USDC sale passes. |
 | Wallet swap (step 7) | Built: connect, balances, approval, swap, and the LP fee read from the receipt's `Swap` event. The flow was exercised in a browser with a test wallet on a local Fuji fork at block 62,109,902 (0.460971 EURC out for 0.5 USDC, fee 0.30%); that harness is not in the repository. A swap signed through the page on public Fuji has not been made: the public swaps in section 3.2 were sent from the deployer's key through the same router, the three inside the closure by the deployment script's demo stage and the open-session swap by a direct `cast send`. |
 | Liquidity withdrawal preview (step 5) | Working: checked on the live page on 5 December at 08:32 Istanbul time. "%10 çekimi önizle" pins the position's owner, the pool, the position's liquidity and the hook's status to one Fuji block, then simulates the removal of a tenth of the remaining liquidity to the owner. It uses only `eth_call`; no wallet signs anything. The page also links the confirmed withdrawal of section 3.2. A withdrawal button for a connected wallet is not built. |
 
@@ -443,7 +447,7 @@ When an LP adds or removes liquidity, the call goes from the PositionManager to 
 | Layer | Technology | Why this choice |
 |---|---|---|
 | Contracts | Solidity 0.8.26 (EVM version cancun), Foundry 1.10.1, Uniswap `v4-core` and `v4-periphery` | The organizers' DEX on Fuji is Uniswap v4, and a hook is its extension point. Cancun gives transient storage for the start price of a swap. Foundry runs fork tests against the live contracts. |
-| Frontend | Next.js 16.5.0, React 19.3.1, wagmi 2, viem 2, TanStack Query 5, Tailwind CSS 4.3.3 | A static page that reads the chain in the browser. No server to keep running through judging. |
+| Frontend | Next.js 16.5.0, React 19.3.1, wagmi 2, viem 2, TanStack Query 5, Tailwind CSS 4.3.3, Radix UI accordion, class-variance-authority, lucide-react | A static page that reads the chain in the browser. No server to keep running through judging. |
 | Backend / indexing | None | The page reads over Avalanche's public Fuji RPC. That endpoint rate-limits by IP, so when it does not answer the page tries two more public endpoints in a fixed order (PublicNode, then dRPC). The dataset is built by a Node.js 22 script with no dependencies. |
 | Oracles / data | Chainlink EUR/USD data feed on Fuji. For the dataset: the public Avalanche C-Chain RPC and Routescan's keyless logs API. | Chainlink keeps past rounds readable on chain, which the proof of the last round before the close needs. |
 | AI / ML | N/A | There is no AI component in the product at runtime. |
