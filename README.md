@@ -154,8 +154,8 @@ N/A: we run on C-Chain. The deployment is on Fuji, the C-Chain testnet. No L1 bo
 | Radix UI accordion (`@radix-ui/react-accordion`) | ^1.3.2, MIT | The FAQ on the demo page |
 | class-variance-authority, clsx and tailwind-merge | ^0.7.1 (Apache-2.0), ^2.1.1 (MIT) and ^3.7.3 (MIT) | Component variants and class joining in the demo page |
 | lucide-react | ^1.88.0, ISC | Icons in the page's introduction and FAQ |
-| [Magic UI](https://github.com/magicuidesign/magicui) components BorderBeam, Marquee and BlurFade, copied and adapted in `app/src/components/magicui/`; `motion` | Magic UI: MIT, taken from its public registry on 5 December 2026. `motion`: ^15.0.1, MIT | A moving border on the page's live card, a moving strip under the introduction and fade-ins on the introductory blocks |
-| Paper Shaders (`@paper-design/shaders-react`) | ^0.0.84, Apache-2.0 | An animated gradient behind the page's introduction |
+| [Magic UI](https://github.com/magicuidesign/magicui) components BorderBeam, Marquee, BlurFade, AnimatedBeam, NumberTicker and ScrollProgress, copied and adapted in `app/src/components/magicui/`; `motion` | Magic UI: MIT, taken from its public registry on 5 December 2026. `motion`: ^15.0.1, MIT | A moving border on the page's live card, a moving strip under the introduction, fade-ins on the introductory blocks, a three-node diagram, counting numbers and a scroll progress bar |
+| Paper Shaders (`@paper-design/shaders-react`) | ^0.0.84, Apache-2.0 | An animated gradient behind the page's introduction and a dithered texture on its closing band |
 | [React Bits](https://reactbits.dev) SpotlightCard, copied unchanged into `app/src/components/reactbits/` | MIT with the Commons Clause condition; the licence text is in that folder | A hover highlight on the three "how it works" cards |
 | [Lucide](https://lucide.dev) icons: seven icons, their paths copied into `app/src/components/icons.tsx` | 1.24.0, ISC licence; five of the seven derive from Feather (MIT). Both notices are in the file. | Icons in the demo page |
 | Slither | 0.11.6 | Static analysis |
@@ -187,7 +187,7 @@ Milestone commits, oldest first (a row with several commits is placed by its fir
 | `062c333`, `de70155` | Demo page: polish pass (contrast, result notes, keyboard and screen-reader fixes) |
 | `5337a2e` | Demo page: fallback to two more public Fuji RPC endpoints |
 | `1bf989e` | Design rules of the demo page, with a check that enforces them |
-| `3b501dc`, `53ca8f1`, `9b8a9a8`, `b79d4ce` | Demo page: light theme with dark panels, an introduction with a live card and this weekend's mainnet example, a FAQ, motion effects |
+| `3b501dc`, `53ca8f1`, `9b8a9a8`, `b79d4ce`, `4c51917` | Demo page: light theme with dark panels, an introduction with a live card and this weekend's mainnet example, a FAQ, motion effects |
 
 ---
 
