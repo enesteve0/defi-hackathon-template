@@ -4,6 +4,15 @@
 
 **Try it in two minutes, no wallet:** [live demo](https://enesteve0.github.io/seans-demo/) · [verified hook on Fuji](https://testnet.snowtrace.io/address/0x45c0c096526f048271Ff571623e98f1188cf60C0#code) · [8 demo transactions](#32-transactions-the-demo-shows), 5 of them inside this weekend's closure · video: pending: recording
 
+**In one minute**
+
+- **Problem.** EURC/USDC trades in AMM pools around the clock. The FX market that prices it is closed for 48 hours every weekend, and a standard pool has no rule for those hours.
+- **What Seans does.** While the market is closed, a swap must end within 75 ticks (about 0.75 percent) of the last Chainlink EUR/USD price published before the close, or move the pool closer to that band. Any other swap reverts. The LP fee is 0.30% while closed and 0.05% while open.
+- **What it cannot do.** It cannot block an LP's exit. It holds no tokens and has no owner, no pause and no upgrade.
+- **What is live.** The hook on Avalanche Fuji with verified source, in the organizers' Uniswap v4 DEX. This weekend's reference was frozen on chain at the real FX close. 8 demo transactions. A demo page that needs no wallet. Nothing is mocked.
+- **What is checked.** 68 contract tests, 18 of them on a fork of Fuji; 24 frontend tests; Slither; an independent review (section 8).
+- **What we do not claim.** No LP savings, no evidence that weekends are worse than weekdays, and no customer yet. The band width is a demo setting (section 13).
+
 ![The live page during the weekend closure: protected, Chainlink round 965 frozen as the reference, the pool price inside the band](docs/assets/seans-state-card.jpg)
 
 Seans is Turkish for a trading session. Terms used on this page:
