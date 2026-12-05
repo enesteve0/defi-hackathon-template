@@ -584,6 +584,12 @@
     mask-image: linear-gradient(to bottom, black 45%, transparent 92%);
   }
 
+  /* The dithered texture behind the closing call, kept faint under the text. */
+  .cta-shader {
+    opacity: 0.7;
+    mask-image: radial-gradient(ellipse 80% 90% at 50% 50%, black 30%, transparent 85%);
+  }
+
   /* A fine dot grid that fades out toward the edges. */
   .dot-grid {
     background-image: radial-gradient(circle at 1px 1px, rgb(18 22 20 / 0.16) 1px, transparent 0);

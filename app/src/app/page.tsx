@@ -1,7 +1,8 @@
 import { BreakIt } from "@/components/BreakIt";
 import { Faq } from "@/components/Faq";
 import { ClosingCta, Footer } from "@/components/Footer";
-import { Hero, HowItWorks, Problem, SiteHeader } from "@/components/Header";
+import { Hero, HowItWorks, Problem, SiteHeader, Stats, Trust } from "@/components/Header";
+import { ScrollProgress } from "@/components/magicui/scroll-progress";
 import { Limits } from "@/components/Limits";
 import { Permissions } from "@/components/Permissions";
 import { Receipts } from "@/components/Receipts";
@@ -13,10 +14,12 @@ import { Section } from "@/components/ui";
 export default function Home() {
   return (
     <>
+      <ScrollProgress className="bg-lamp bg-none" />
       <SiteHeader />
       <main id="icerik" tabIndex={-1} className="flex-1 outline-none">
         <Hero />
         <Problem />
+        <Stats />
         <HowItWorks />
         <StatusCard />
 
@@ -75,6 +78,7 @@ export default function Home() {
             <Limits />
           </Section>
         </div>
+        <Trust />
         <Faq />
         <ClosingCta />
       </main>

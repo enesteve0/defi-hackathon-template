@@ -18,6 +18,10 @@ const CSS = join(SRC, "app", "globals.css");
 const ALLOWED_RAW_COLOUR = [
   { file: "src/app/layout.tsx", text: "#f6f6f4", why: "viewport.themeColor takes a literal, not a CSS variable" },
   { file: "src/components/HeroShader.tsx", text: "", why: "a WebGL shader takes literal colours" },
+  { file: "src/components/CtaShader.tsx", text: "", why: "a WebGL shader takes literal colours" },
+  { file: "src/components/FlowDiagram.tsx", text: "", why: "SVG gradient stops take literal colours" },
+  { file: "src/components/magicui/animated-beam.tsx", text: "", why: "vendored Magic UI component" },
+  { file: "src/components/magicui/scroll-progress.tsx", text: "", why: "vendored Magic UI component" },
   { file: "src/components/reactbits/SpotlightCard.tsx", text: "", why: "vendored React Bits component, kept as published" },
 ];
 

@@ -1,10 +1,14 @@
 import {
   ArrowRight,
+  BadgeCheck,
   CalendarClock,
   Check,
   CircleDollarSign,
+  Coins,
+  KeyRound,
   Layers,
   Link2,
+  LockOpen,
   MountainSnow,
   ShieldCheck,
   Sunrise,
@@ -12,11 +16,13 @@ import {
 import { addressUrl, fuji } from "@/config/contracts";
 import { fmtFee, fmtPercent } from "@/lib/format";
 import { ratioAtTicks } from "@/lib/price";
+import { FlowDiagram } from "./FlowDiagram";
 import { HeroLive } from "./HeroLive";
 import { HeroShader } from "./HeroShader";
 import { BlurFade } from "./magicui/blur-fade";
 import SpotlightCard from "./reactbits/SpotlightCard";
 import { Marquee } from "./magicui/marquee";
+import { NumberTicker } from "./magicui/number-ticker";
 import { Badge, ButtonLink, Card, ExternalLink } from "./ui";
 
 const NAV_ITEMS = [
@@ -32,6 +38,8 @@ const NAV_ITEMS = [
 const FEE_PROTECTED = fmtFee(fuji.session.feeProtected);
 const FEE_OPEN = fmtFee(fuji.session.feeOpen);
 const BAND_PERCENT = fmtPercent(ratioAtTicks(fuji.session.bandTicks) - 1, 2);
+/** The demo transactions: every receipt except the deploy (README counts them the same way). */
+const DEMO_TX = fuji.receipts.filter((receipt) => receipt.kind !== "deploy").length;
 
 /** The weekend's real example on Avalanche mainnet, from README section 5. */
 const MAINNET_EXAMPLE_TX =
@@ -97,7 +105,7 @@ const TICKER = [
   `Korumada LP ücreti ${FEE_PROTECTED}`,
   `Açıkken LP ücreti ${FEE_OPEN}`,
   "Likidite çekme her zaman açık",
-  `${fuji.receipts.length} işlem zincirde`,
+  `${DEMO_TX} demo işlemi zincirde`,
   "Mock yok",
 ];
 
@@ -106,7 +114,7 @@ export function Hero() {
   const verified = fuji.hook?.verified ? fuji.hook : null;
   const facts = [
     verified ? "Kaynak kodu Snowtrace'te doğrulandı" : null,
-    `${fuji.receipts.length} işlem zincirde, explorer bağlantısıyla`,
+    `${DEMO_TX} demo işlemi zincirde, explorer bağlantısıyla`,
     "Mock yok: token'lar, fiyat akışı ve DEX gerçek",
     "Cüzdan gerekmez",
   ].filter((fact): fact is string => fact !== null);
@@ -336,6 +344,108 @@ export function HowItWorks() {
           </li>
         ))}
       </ol>
+      <BlurFade inView duration={0.5} className="mt-4">
+        <FlowDiagram />
+      </BlurFade>
+      <p className="mt-3 text-[0.875rem] leading-relaxed text-dim">
+        Her takasta PoolManager kancayı çağırır; kanca, kapanıştan önce dondurulan Chainlink turuna bakar ve
+        takası geçirir ya da geri alır.
+      </p>
+    </section>
+  );
+}
+
+/** The hook's fixed numbers, from the deployment config; nothing here is measured or typed by hand. */
+export function Stats() {
+  const items = [
+    { value: fuji.session.closureLength / 3600, prefix: "", unit: "saat", label: "Hafta sonu kapalı pencere" },
+    { value: fuji.session.bandTicks, prefix: "±", unit: "tick", label: "Referansın iki yanındaki bant" },
+    { value: DEMO_TX, prefix: "", unit: "işlem", label: "Zincirdeki demo işlemi, explorer bağlantısıyla" },
+    { value: 0, prefix: "", unit: "mock", label: "Token, fiyat akışı ve DEX gerçek" },
+  ];
+
+  return (
+    <section aria-label="Sayılarla Seans" className="mx-auto max-w-[1180px] px-5 pb-16 sm:px-8 sm:pb-20">
+      <BlurFade inView duration={0.5}>
+        <dl className="panel cells grid-cols-2 overflow-hidden lg:grid-cols-4">
+          {items.map((item) => (
+            <div key={item.unit} className="flex flex-col-reverse gap-2 px-6 py-6">
+              <dt className="text-[0.875rem] leading-snug text-dim">{item.label}</dt>
+              <dd className="num text-[2.25rem] leading-none font-medium text-paper">
+                {item.prefix}
+                {item.value > 0 ? (
+                  <NumberTicker value={item.value} className="tracking-normal text-paper" />
+                ) : (
+                  item.value
+                )}
+                <span className="ml-2 text-[0.875rem] font-normal text-faint">{item.unit}</span>
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </BlurFade>
+    </section>
+  );
+}
+
+/** What the hook cannot do. Each line restates a fact shown, with its evidence, in a section above. */
+export function Trust() {
+  const items = [
+    {
+      icon: LockOpen,
+      title: "LP çıkışını engelleyemez",
+      text: "İki likidite çekme izni de kapalıdır; PoolManager çekimde kancayı hiç çağırmaz.",
+    },
+    {
+      icon: Coins,
+      title: "Token tutmaz",
+      text: "Kancada bakiye durmaz; takas ve likidite organizatörün Uniswap v4 sözleşmelerinden geçer.",
+    },
+    {
+      icon: KeyRound,
+      title: "Sahibi yoktur",
+      text: "Sahip, durdurma düğmesi ve yükseltme yolu yoktur.",
+    },
+    ...(fuji.hook?.verified
+      ? [
+          {
+            icon: BadgeCheck,
+            title: "Kodu açıktır",
+            text: "Kaynak kodu Snowtrace'te doğrulanmıştır; izinleri adresinden okunur.",
+          },
+        ]
+      : []),
+  ];
+
+  return (
+    <section aria-labelledby="guven-title" className="border-t border-rule">
+      <div className="mx-auto grid max-w-[1180px] gap-x-10 gap-y-8 px-5 py-14 sm:px-8 lg:grid-cols-12 lg:py-20">
+        <header className="lg:col-span-4">
+          <p className="eyebrow">GÜVEN</p>
+          <h2 id="guven-title" className="section-title mt-3">
+            Kancanın yapamadıkları
+          </h2>
+          <p className="prose-tr mt-5 text-[0.9375rem]">
+            Bir kancaya güvenmek, neyi yapamayacağını bilmekle başlar. Hepsi yukarıdaki bölümlerde kanıtıyla
+            duruyor.
+          </p>
+        </header>
+        <ul className="grid gap-4 sm:grid-cols-2 lg:col-span-8">
+          {items.map(({ icon: Icon, title, text }, index) => (
+            <li key={title}>
+              <BlurFade inView delay={index * 0.08} duration={0.5} className="h-full">
+                <SpotlightCard theme="light" spotlightColor="var(--color-lamp)" className="h-full border border-rule">
+                  <span className="inline-flex size-10 items-center justify-center rounded-lg bg-raise">
+                    <Icon aria-hidden="true" className="size-5 text-paper" />
+                  </span>
+                  <h3 className="mt-5 text-[1.125rem] font-semibold tracking-[-0.01em]">{title}</h3>
+                  <p className="mt-2 text-[0.9375rem] leading-relaxed text-dim">{text}</p>
+                </SpotlightCard>
+              </BlurFade>
+            </li>
+          ))}
+        </ul>
+      </div>
     </section>
   );
 }
