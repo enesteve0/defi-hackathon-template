@@ -5,6 +5,7 @@ import { BaseError, ContractFunctionRevertedError, type PublicClient } from "vie
 import { usePublicClient } from "wagmi";
 import { chain, fuji, hookAbi, poolIdOf, positionManagerAbi, type Pool } from "@/config/contracts";
 import { demoWithdrawalPlan } from "@/lib/withdrawal";
+import { AddressLink } from "./ui";
 
 async function previewWithdrawal(client: PublicClient, pool: Pool, tokenId: bigint) {
   const block = await client.getBlock({ blockTag: "latest" });
@@ -37,7 +38,7 @@ async function previewWithdrawal(client: PublicClient, pool: Pool, tokenId: bigi
     functionName: "modifyLiquidities",
     args: [plan.unlockData, block.timestamp + 600n],
   });
-  return { kind: "passed", block: block.number, amount: plan.amount, isProtected } as const;
+  return { kind: "passed", block: block.number, amount: plan.amount, owner, isProtected } as const;
 }
 
 export function WithdrawalPreview({ pool, tokenId }: { pool: Pool; tokenId: bigint }) {
@@ -59,12 +60,13 @@ export function WithdrawalPreview({ pool, tokenId }: { pool: Pool; tokenId: bigi
         {preview.isPending ? "Çekim deneniyor…" : "%10 çekimi önizle"}
       </button>
       <p className="mt-2 text-[0.8125rem] text-dim">
-        Pozisyonda kalan likiditenin onda birini çekmeyi Fuji’de simüle eder. Cüzdan veya imza gerekmez.
+        Pozisyon sahibinin hesabından kalan likiditenin onda birini çekmeyi Fuji’de simüle eder. Cüzdan veya imza gerekmez.
       </p>
       <div aria-live="polite" className="mt-2 text-[0.875rem] text-paper">
         {result?.kind === "passed" && (
           <p>
             Çekim simülasyonu geçti. Blok {result.block.toLocaleString("tr-TR")} · {result.isProtected ? "koruma devrede" : "açık seans"}.
+            {" "}Pozisyon sahibinin adresi <AddressLink address={result.owner} />.
             {" "}Deneme {result.amount.toLocaleString("tr-TR")} likidite birimiyle yapıldı. Token aktarılmadı.
           </p>
         )}
