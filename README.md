@@ -154,7 +154,9 @@ N/A: we run on C-Chain. The deployment is on Fuji, the C-Chain testnet. No L1 bo
 | Radix UI accordion (`@radix-ui/react-accordion`) | ^1.3.2, MIT | The FAQ on the demo page |
 | class-variance-authority, clsx and tailwind-merge | ^0.7.1 (Apache-2.0), ^2.1.1 (MIT) and ^3.7.3 (MIT) | Component variants and class joining in the demo page |
 | lucide-react | ^1.88.0, ISC | Icons in the page's introduction and FAQ |
-| [Magic UI](https://github.com/magicuidesign/magicui) components BorderBeam and Marquee, copied and adapted in `app/src/components/magicui/`; `motion` | Magic UI: MIT, taken from its public registry on 5 December 2026. `motion`: ^15.0.1, MIT | A moving border on the page's live card and a moving strip under the introduction |
+| [Magic UI](https://github.com/magicuidesign/magicui) components BorderBeam, Marquee and BlurFade, copied and adapted in `app/src/components/magicui/`; `motion` | Magic UI: MIT, taken from its public registry on 5 December 2026. `motion`: ^15.0.1, MIT | A moving border on the page's live card, a moving strip under the introduction and fade-ins on the introductory blocks |
+| Paper Shaders (`@paper-design/shaders-react`) | ^0.0.84, Apache-2.0 | An animated gradient behind the page's introduction |
+| [React Bits](https://reactbits.dev) SpotlightCard, copied unchanged into `app/src/components/reactbits/` | MIT with the Commons Clause condition; the licence text is in that folder | A hover highlight on the three "how it works" cards |
 | [Lucide](https://lucide.dev) icons: seven icons, their paths copied into `app/src/components/icons.tsx` | 1.24.0, ISC licence; five of the seven derive from Feather (MIT). Both notices are in the file. | Icons in the demo page |
 | Slither | 0.11.6 | Static analysis |
 
@@ -185,7 +187,7 @@ Milestone commits, oldest first (a row with several commits is placed by its fir
 | `062c333`, `de70155` | Demo page: polish pass (contrast, result notes, keyboard and screen-reader fixes) |
 | `5337a2e` | Demo page: fallback to two more public Fuji RPC endpoints |
 | `1bf989e` | Design rules of the demo page, with a check that enforces them |
-| `3b501dc`, `53ca8f1`, `9b8a9a8` | Demo page: light theme with dark panels, an introduction with a live card and this weekend's mainnet example, a FAQ |
+| `3b501dc`, `53ca8f1`, `9b8a9a8`, `b79d4ce` | Demo page: light theme with dark panels, an introduction with a live card and this weekend's mainnet example, a FAQ, motion effects |
 
 ---
 
@@ -448,7 +450,7 @@ When an LP adds or removes liquidity, the call goes from the PositionManager to 
 | Layer | Technology | Why this choice |
 |---|---|---|
 | Contracts | Solidity 0.8.26 (EVM version cancun), Foundry 1.10.1, Uniswap `v4-core` and `v4-periphery` | The organizers' DEX on Fuji is Uniswap v4, and a hook is its extension point. Cancun gives transient storage for the start price of a swap. Foundry runs fork tests against the live contracts. |
-| Frontend | Next.js 16.5.0, React 19.3.1, wagmi 2, viem 2, TanStack Query 5, Tailwind CSS 4.3.3, Radix UI accordion, class-variance-authority, lucide-react, motion | A static page that reads the chain in the browser. No server to keep running through judging. |
+| Frontend | Next.js 16.5.0, React 19.3.1, wagmi 2, viem 2, TanStack Query 5, Tailwind CSS 4.3.3, Radix UI accordion, class-variance-authority, lucide-react, motion, Paper Shaders | A static page that reads the chain in the browser. No server to keep running through judging. |
 | Backend / indexing | None | The page reads over Avalanche's public Fuji RPC. That endpoint rate-limits by IP, so when it does not answer the page tries two more public endpoints in a fixed order (PublicNode, then dRPC). The dataset is built by a Node.js 22 script with no dependencies. |
 | Oracles / data | Chainlink EUR/USD data feed on Fuji. For the dataset: the public Avalanche C-Chain RPC and Routescan's keyless logs API. | Chainlink keeps past rounds readable on chain, which the proof of the last round before the close needs. |
 | AI / ML | N/A | There is no AI component in the product at runtime. |
@@ -641,7 +643,7 @@ What the numbers do not say:
 
 ## 16. License
 
-MIT, see [LICENSE](LICENSE).
+MIT, see [LICENSE](LICENSE). Third-party components copied into `app/src/components/` keep their own licences, which are stated in those files and listed in section 4.
 
 ---
 
