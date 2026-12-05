@@ -117,6 +117,8 @@ How the hook is deployed:
 | In-band swap (EURC in): the pool stays inside the band, at tick −757; LP fee 0.30% | Avalanche Fuji | [`0x63e46b0f…344e`](https://testnet.snowtrace.io/tx/0x63e46b0fbd940c8d7b1a949da329b6ae24bf74bf01338be3e6b9920d7fdd344e) |
 | Partial liquidity withdrawal (a tenth of position 12) while the band applies | Avalanche Fuji | [`0x05c9423c…f9df`](https://testnet.snowtrace.io/tx/0x05c9423cf33b21c865bc006bd6f240cb46a15b7744f36baf2b55721b5540f9df) |
 
+If Snowtrace shows a browser check, the same records open on Avalanche's own explorer: the [hook](https://build.avax.network/explorer/fuji/c-chain/address/0x45c0c096526f048271Ff571623e98f1188cf60C0), the [first corrective swap](https://build.avax.network/explorer/fuji/c-chain/tx/0x891b2a63d42f41574a9288037df1fdb206c8a6bb93b88af7ddc59909c6532670) and the [liquidity withdrawal](https://build.avax.network/explorer/fuji/c-chain/tx/0x05c9423cf33b21c865bc006bd6f240cb46a15b7744f36baf2b55721b5540f9df). For any other hash, put it after `https://build.avax.network/explorer/fuji/c-chain/tx/`.
+
 Three things a reader should know about these transactions:
 
 - **The pool is a small demo pool.** It holds faucet tokens, about 14 USDC and 15 EURC. Each swap is under 1 USDC, and every transaction is from the deployer's account.
