@@ -1,4 +1,3 @@
-import type { CSSProperties } from "react";
 import { addressUrl, fuji } from "@/config/contracts";
 import { fmtFee } from "@/lib/format";
 import { Check } from "./icons";
@@ -18,7 +17,7 @@ const NAV_ITEMS = [
 export function Header() {
   return (
     <header className="mx-auto max-w-[1180px] px-5 pt-6 pb-9 sm:px-8 sm:pt-8 sm:pb-12">
-      <div className="rise flex flex-wrap items-center justify-between gap-4" style={{ "--i": 0 } as CSSProperties}>
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <p className="wordmark" aria-hidden="true">
           SEANS
         </p>
@@ -41,7 +40,7 @@ export function Header() {
         </div>
       </div>
 
-      <nav aria-label="Sayfa bölümleri" className="rise mt-4 border-t border-rule pt-3" style={{ "--i": 0 } as CSSProperties}>
+      <nav aria-label="Sayfa bölümleri" className="mt-4 border-t border-rule pt-3">
         <ul className="flex flex-wrap items-center gap-x-5 gap-y-2">
           {NAV_ITEMS.map((item) => (
             <li key={item.href}>
@@ -57,7 +56,7 @@ export function Header() {
         </ul>
       </nav>
 
-      <div className="rise mt-10 grid gap-x-10 gap-y-5 sm:mt-14 lg:grid-cols-12" style={{ "--i": 1 } as CSSProperties}>
+      <div className="mt-10 grid gap-x-10 gap-y-5 sm:mt-14 lg:grid-cols-12">
         <h1 className="text-[clamp(1.75rem,4.2vw,2.75rem)] leading-[1.08] font-semibold tracking-[-0.01em] [font-stretch:88%] lg:col-span-7">
           FX piyasası kapalıyken <span lang="en">EURC/USDC</span> havuzunu son{" "}
           <span lang="en">Chainlink</span> fiyatının çevresinde tutan bir{" "}

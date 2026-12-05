@@ -27,6 +27,15 @@
 }
 
 @layer base {
+  /* Motion comes in pairs of duration and easing, and only when it has a job:
+     feedback on a control, or a price that really moved. */
+  :root {
+    --motion-fast: 120ms;
+    --motion-slower: 520ms;
+    --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+    --ease-emphasized: cubic-bezier(0.05, 0.7, 0.1, 1);
+  }
+
   html {
     background: var(--color-ink);
     color-scheme: dark;
@@ -39,11 +48,9 @@
     color: var(--color-paper);
     font-family: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
     background-color: var(--color-ink);
-    /* A lamp haze in the top-left corner over a fine paper grain. */
-    background-image:
-      radial-gradient(60rem 28rem at 8% -8rem, rgb(242 180 65 / 0.085), transparent 70%),
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0.07 0 0 0 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-    background-repeat: no-repeat, repeat;
+    /* A fine paper grain; no glow. */
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0.07 0 0 0 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-repeat: repeat;
   }
 
   ::selection {
@@ -132,8 +139,8 @@
     text-decoration-color: var(--color-edge);
     text-underline-offset: 0.22em;
     transition:
-      color 0.15s ease,
-      text-decoration-color 0.15s ease;
+      color var(--motion-fast) var(--ease-standard),
+      text-decoration-color var(--motion-fast) var(--ease-standard);
   }
 
   .link:hover {
@@ -215,10 +222,11 @@
     border: 1.5px solid var(--color-faint);
   }
 
+  /* Lit, it pulses three times to say the state changed, then holds still. */
   .lamp[data-on="true"] {
     border-color: var(--color-lamp);
     background: var(--color-lamp);
-    animation: lamp-pulse 2.4s ease-in-out infinite;
+    animation: lamp-pulse 2.4s var(--ease-standard) 3;
   }
 
   /* ---------- countdown flaps ---------- */
@@ -318,11 +326,10 @@
     height: 0.875rem;
     border-radius: 9999px;
     background: var(--color-lamp);
-    box-shadow:
-      0 0 0 4px rgb(242 180 65 / 0.18),
-      0 0 1.5rem rgb(242 180 65 / 0.65);
+    box-shadow: 0 0 0 4px rgb(242 180 65 / 0.18);
     transform: translate(-50%, -50%);
-    transition: left 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+    /* The one motion with a job on the board: the pool price moved. */
+    transition: left var(--motion-slower) var(--ease-emphasized);
   }
 
   /* ---------- controls ---------- */
@@ -343,8 +350,8 @@
     border-radius: 4px;
     color: var(--color-dim);
     transition:
-      background-color 0.15s ease,
-      color 0.15s ease;
+      background-color var(--motion-fast) var(--ease-standard),
+      color var(--motion-fast) var(--ease-standard);
   }
 
   .seg > button:hover {
@@ -365,7 +372,7 @@
     border: 1px solid var(--color-control);
     border-radius: 6px;
     background: var(--color-ink);
-    transition: border-color 0.15s ease;
+    transition: border-color var(--motion-fast) var(--ease-standard);
   }
 
   .field:focus-within {
@@ -397,8 +404,8 @@
     font-size: 0.75rem;
     color: var(--color-dim);
     transition:
-      border-color 0.15s ease,
-      color 0.15s ease;
+      border-color var(--motion-fast) var(--ease-standard),
+      color var(--motion-fast) var(--ease-standard);
   }
 
   .chip:hover {
@@ -420,8 +427,8 @@
     font-stretch: 90%;
     letter-spacing: 0.01em;
     transition:
-      filter 0.15s ease,
-      transform 0.15s ease;
+      filter var(--motion-fast) var(--ease-standard),
+      transform var(--motion-fast) var(--ease-standard);
   }
 
   .btn:hover:not(:disabled) {
@@ -530,24 +537,6 @@
     border-left-style: dashed;
     border-left-color: var(--color-dim);
   }
-
-  /* ---------- load-in ---------- */
-
-  .rise {
-    animation: rise 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
-    animation-delay: calc(var(--i, 0) * 90ms);
-  }
-}
-
-@keyframes rise {
-  from {
-    opacity: 0;
-    transform: translateY(14px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
 }
 
 @keyframes lamp-pulse {
@@ -569,7 +558,6 @@
     scroll-behavior: auto;
   }
 
-  .rise,
   .lamp[data-on="true"] {
     animation: none;
   }

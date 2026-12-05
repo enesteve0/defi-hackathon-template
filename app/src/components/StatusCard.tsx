@@ -1,6 +1,6 @@
 "use client";
 
-import type { CSSProperties, ReactNode } from "react";
+import type { ReactNode } from "react";
 import { fuji, pool } from "@/config/contracts";
 import { useBoard, type Board, type BoardPhase } from "@/hooks/useBoard";
 import {
@@ -370,7 +370,7 @@ export function StatusCard() {
 
   return (
     <section id="durum" aria-labelledby="durum-title" className="mx-auto max-w-[1180px] px-5 sm:px-8">
-      <div className="board rise" style={{ "--i": 2 } as CSSProperties}>
+      <div className="board">
         {/* strip */}
         <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 border-b border-rule px-5 py-3 sm:px-6">
           <p className="eyebrow">
