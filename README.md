@@ -1,6 +1,10 @@
 # Seans
 
-**A Uniswap v4 hook on Avalanche that keeps a pool's price inside a band around the last oracle price while the reference market is closed, and cannot block liquidity removal.**
+**A Uniswap v4 hook on Avalanche. While the reference market is closed, a swap must end inside a band around the last Chainlink price published before the close, or move the pool closer to that band. The hook cannot block liquidity removal.**
+
+**Try it in two minutes, no wallet:** [live demo](https://enesteve0.github.io/seans-demo/) · [verified hook on Fuji](https://testnet.snowtrace.io/address/0x45c0c096526f048271Ff571623e98f1188cf60C0#code) · [8 demo transactions](#32-transactions-the-demo-shows), 5 of them inside this weekend's closure · video: pending: recording
+
+![The live page during the weekend closure: protected, Chainlink round 965 frozen as the reference, the pool price inside the band](docs/assets/seans-state-card.jpg)
 
 Seans is Turkish for a trading session. Terms used on this page:
 
@@ -32,7 +36,7 @@ Seans is Turkish for a trading session. Terms used on this page:
 | **L1 bonus claimed** | No |
 | **Tech stack** | Solidity 0.8.26, Foundry, Uniswap v4 (hook), Chainlink data feed, Next.js, wagmi, viem, Tailwind CSS |
 | **Team** | Enes Özkan (solo), see [Team](#14-team) |
-| **Status** | Working on Fuji. The hook is deployed with verified source, the reference of the current closure is frozen on chain, and the demo transactions in section 3.2 succeeded inside the real weekend closure. The test suite passes, including tests against the live Fuji contracts (section 11). Nothing is mocked. |
+| **Status** | Working on Fuji. The hook is deployed with verified source, the reference of the current closure is frozen on chain, and five of the eight demo transactions in section 3.2 ran inside the real weekend closure; the other three ran in the 40 minutes before it. The test suite passes, including tests on a fork of Fuji against the organizers' live contracts (section 11). Nothing is mocked. |
 
 ## 2. Event partner technologies
 
@@ -44,7 +48,7 @@ Seans is Turkish for a trading session. Terms used on this page:
 
 The target market is on Avalanche too. Ava Labs announced on 9 November 2026 that Avalanche will provide the core ledger technology to the clearing firm of an NYSE-affiliated upcoming digital trading platform for tokenized securities, designed for 24/7 trading, clearing and settlement, subject to regulatory approvals ([announcement](https://www.prnewswire.com/news-releases/avalanche-to-serve-as-core-ledger-technology-for-clearing-and-settlement-of-nyse-affiliated-upcoming-tokenized-securities-platform-302932803.html)). That platform is planned, not live, and it is a clearing ledger, not a DEX. Seans has no relation to it. It matters here for one reason: a platform designed for 24/7 trading means trading through the hours when the reference market is closed. Circle's EURC and USDC are deployed natively on Avalanche.
 
-**What you would lose on another EVM chain:** The code itself, nothing: the hook's Solidity is portable to any chain with Uniswap v4. What is specific to Avalanche is what the hook is built and tested against: the organizers' PoolManager, swap router, PositionManager and quoter on Fuji, Circle's Fuji EURC and USDC, the Chainlink Fuji EUR/USD feed, and the target market above. On another chain the deployment, the fork tests and the market case would have to be redone.
+**What you would lose on another EVM chain:** Everything the product is built on and checked against: the organizers' Uniswap v4 deployment on Fuji (PoolManager, swap router, PositionManager, quoter), Circle's EURC and USDC, the Chainlink EUR/USD feed, and the 18 tests that run on a fork of Fuji. The rehearsal dataset is Avalanche data too: 214 real weekend swaps of a Uniswap v4 EURC/USDC pool on C-Chain mainnet (section 15). The Solidity itself is portable to any chain with Uniswap v4. The deployment, those tests, the dataset and the market case would have to be redone.
 
 | Partner | Product | What it does in your project | How central is it? |
 |---|---|---|---|
@@ -52,6 +56,7 @@ The target market is on Avalanche too. Ava Labs announced on 9 November 2026 tha
 | Avalanche (hackathon organizers) | Uniswap v4 deployment on Fuji: PoolManager, V4SwapRouter, PositionManager, V4Quoter | The pool lives in the PoolManager, which calls the hook. Swaps, liquidity and quotes go through the other three. | Core |
 | Avalanche (Chainlink on Fuji) | Chainlink EUR/USD data feed | Source of the reference price, and of the signal that the market has reopened. | Core |
 | Avalanche (Circle on Fuji) | USDC and EURC | The pool's two tokens. | Core |
+| Avalanche | C-Chain mainnet (chain id 43114) | Source of the rehearsal dataset: 214 weekend swaps of a Uniswap v4 EURC/USDC pool, read from public data (section 15). Nothing of this project is deployed there. | Supporting |
 | DT Cloud | None | Not used. | Not used |
 | Boundless | None | Not used. | Not used |
 
@@ -103,8 +108,9 @@ How the hook is deployed:
 | In-band swap (EURC in): the pool stays inside the band, at tick −757; LP fee 0.30% | Avalanche Fuji | [`0x63e46b0f…344e`](https://testnet.snowtrace.io/tx/0x63e46b0fbd940c8d7b1a949da329b6ae24bf74bf01338be3e6b9920d7fdd344e) |
 | Partial liquidity withdrawal (a tenth of position 12) while the band applies | Avalanche Fuji | [`0x05c9423c…f9df`](https://testnet.snowtrace.io/tx/0x05c9423cf33b21c865bc006bd6f240cb46a15b7744f36baf2b55721b5540f9df) |
 
-Two things a reader should know about these transactions:
+Three things a reader should know about these transactions:
 
+- **The pool is a small demo pool.** It holds faucet tokens, about 14 USDC and 15 EURC. Each swap is under 1 USDC, and every transaction is from the deployer's account.
 - **The pool starts outside the band on purpose.** It is initialized about 110 ticks above the reference, and the band ends 75 ticks above it. Once the market is closed no swap can push the pool out of the band, so starting outside it is the only way to show the corrective path with real transactions. "Above" is in pool terms, EURC per USDC; in USD per EUR, the way the feed quotes, the same pool is below the band.
 - **One open-session transaction exists on chain.** The hook was deployed on Friday at 21:20 UTC, 40 minutes before the FX close, and one small swap went through while the session was open (fee 0.05%, no band). Everything after it happens inside the closure. The market reopens on Sunday at 22:00 UTC, after judging, so the reopening is shown by the feed replay tests (section 8.1), not live.
 
@@ -116,7 +122,7 @@ N/A: we run on C-Chain. The deployment is on Fuji, the C-Chain testnet. No L1 bo
 
 - **First commit of the project:** 2 Dec 2026, 21:32 TRT (UTC+3), which is 18:32 UTC. Commit `59dcc05`. Kickoff was 2 Dec 2026, 19:00 TRT (16:00 UTC). The history also holds three commits from 30 Nov 2026 by the template's author: they are the organizers' template and contain no project code. Nothing of this project existed before kickoff.
 - **Open-source libraries / starter kits:** the table below.
-- **How you used AI:** Claude Code planned the work and wrote the contracts, the tests, the scripts and this README. A second agent (OpenAI Codex) wrote the dataset script and reviewed the hook. A third (Gemini) took part in the design discussion. The owner chose the project, set the scope and approved each stage. No AI runs in the product.
+- **How you used AI:** Claude Code planned the work and wrote the contracts, the tests, the scripts and this README. A second agent (OpenAI Codex) wrote the dataset script and reviewed the hook. A third (Gemini) took part in the design discussion and wrote later fixes to the demo page. The owner chose the project, set the scope and approved each stage. No AI runs in the product.
 
 | Library / starter kit | Version | Used for |
 |---|---|---|
@@ -146,29 +152,36 @@ Milestone commits, oldest first. Dates and the full list are in `git log`.
 | `2ef42ba`, `ea2dd54` | Fixes from the independent review |
 | `0890025` | Fork test of a swap filled exactly to the band edge |
 | `6eee2c8`, `7a4f274`, `20511db` | Demo page: calendar, price and permission-bit math with tests, config validation, the page with its seven sections |
+| `d8ac732`, `00d2fad` | Deployment on Fuji with verified source; the reference frozen at the real FX close; the demo transactions |
+| `4b0cb0c`, `9ac957a` | Rehearsal labels computed from exact prices; a reproducible weekday comparison |
+| `2344f3b`, `9a41efb` | Demo page: corrected status text and a bounded search for the largest amount that still passes |
 
 ---
 
 ## 5. Problem
 
-Tokenized stocks and FX stablecoins trade on AMM pools around the clock. The markets that price them close.
+EURC/USDC trades in AMM pools around the clock. The FX market that prices it is closed from Friday 22:00 UTC to Sunday 22:00 UTC. Tokenized stocks have the same shape, with longer closures; they are the next step, not this build (section 13).
 
-**The reference markets close, and regulated venues limit prices for those hours.**
+**Regulators and exchanges treat closed and overnight hours as a price problem.**
 
 - NYSE Arca starts trading 23 hours a day, 5 days a week on Sunday 6 December 2026. It still closes from Friday 20:00 ET to Sunday 21:00 ET (49 hours), pauses for one hour on weekdays and closes on holidays. Source: [NYSE Arca Regulatory Memo RM-26-08, 10 Nov 2026](https://www.nyse.com/publicdocs/nyse/markets/nyse-arca/rule-interpretations/2026/Extended_Hours_Trading_%28Arca_Equities%29_%2811.10.2026%29.pdf).
-- For those overnight hours, US rules now require trades to stay inside a band of 20 percent around reference prices fixed beforehand: the official close and the 19:30 ET consolidated last sale. Trading centers must prevent trades outside the band. There is no automatic pause. Source: [SEC Release 34-106989, 25 Nov 2026](https://www.sec.gov/files/rules/sro/nysearca/2026/34-106989.pdf).
-- FX is the same at weekends: the market is closed from Friday 22:00 UTC to Sunday 22:00 UTC.
+- For the overnight session, US equity markets get price bands from that date. A trade may not execute more than 20 percent below the lower, or 20 percent above the higher, of two reference prices fixed beforehand: the official closing price and the consolidated last round lot sale as of 7:30 p.m. ET. Trading centers must prevent trades outside the bands, and there is no automatic trading pause. The bands cover the overnight session, not the weekend. Sources: SEC Releases [34-106042](https://www.sec.gov/files/rules/sro/nms/2026/34-106042.pdf) (5 Aug 2026, approval of the plan amendment), [34-106624](https://www.sec.gov/files/rules/sro/nms/2026/34-106624.pdf) (7 Oct 2026, the 7:30 p.m. time) and [34-106989](https://www.sec.gov/files/rules/sro/nysearca/2026/34-106989.pdf) (25 Nov 2026, NYSE Arca's rule filing).
+- The SEC order of 17 September 2026 that permits trading tokenized stocks through AMM pools says that pool prices "could dislocate" from the share price, and it makes each venue describe "any circuit breakers or reference price bands". Source: [SEC Release 34-106402](https://www.sec.gov/files/rules/exorders/2026/34-106402.pdf).
+- IOSCO reported on 18 November 2026 that trading tokenized stocks while the underlying market is closed may lead to lower liquidity, wider price gaps and prices formed on incomplete information. Source: [IOSCO, Tokenization of Financial Assets: 2026 Monitoring Report](https://www.iosco.org/library/pubdocs/pdf/IOSCOPD832.pdf).
+- One public incident: on 3 July 2025 the tokenized Amazon share AMZNX printed 23,781.22 USD on the Jupiter exchange, more than 100 times the share's closing price. Source: [a summary of a Wall Street Journal report](https://tech.slashdot.org/story/25/07/16/1428240/stock-tracking-tokens-debut-with-price-chaos-amazon-token-spikes-100x). That market is not on Avalanche, and the report does not say whether the stock market was closed at that moment.
 
-**A standard AMM pool has no such rule.** While the reference market is shut there is nothing to arbitrage against, and one trade in a thin pool can move the price far from the last official price. Whoever trades into that price, or reads it, carries the result: a trader, a lending protocol, a portfolio valuation, the token's issuer.
+**A standard AMM pool has no such rule.** While the reference market is shut there is nothing to arbitrage against, and one trade in a thin pool can move the price far from the last published reference price. Whoever trades into that price, or reads it, carries the result: a trader, a lending protocol, a portfolio valuation, the token's issuer.
 
 **How this is handled today.**
 
 | Example | What its own public information says |
 |---|---|
 | Dinari | Its Friday 20:00 to Sunday 20:00 ET session is blockchain only, limit orders only, with limited tickers and lower liquidity ([Dinari trading hours](https://docs.dinari.com/docs/trading-hours.md)). |
-| The largest EURC/USDC pool on Avalanche (on Blackhole) | About 121,000 USD of liquidity and about 19,000 USD of daily volume on 4 December 2026 (market-data API reading). |
+| Ondo | Weekend trading is enabled per asset, and each asset has its own off-hours limit. At the limit, quote requests may be declined ([Ondo off-hours trading](https://docs.ondo.finance/ondo-stocks/off-hours-trading)). |
+| Kraken (xStocks) | While a stock's market is closed, limit orders are post-only and market orders wait for the next open ([Kraken market hours](https://support.kraken.com/articles/market-hours-explained), updated 11 Nov 2026). |
+| The largest EURC/USDC pool on Avalanche (on Blackhole) | About 121,000 USD of liquidity on 4 December 2026 (market-data API reading). Its daily volume changes several-fold from one day to the next. |
 
-**Why that is not good enough.** The first is a rule of one venue: it limits which orders are accepted, and it does not exist inside an AMM pool, where any swap executes against the pool at once. The second shows how small these pools are today. What is missing is a rule inside the pool itself: one that ties the pool's price to the last official price while the reference market is closed, and that does not lock up the LPs' funds to do so.
+**Why that is not good enough.** The first three are rules of single venues: they limit which orders are accepted, and they do not exist inside an AMM pool, where any swap executes against the pool at once. The last row shows how small these pools are today. What is missing is a rule inside the pool itself: one that ties the pool's price to the last published reference price while the reference market is closed, and that does not lock up the LPs' funds to do so.
 
 ## 6. Solution
 
@@ -212,8 +225,9 @@ Prices and ticks on this page are in pool terms: EURC per USDC. The Chainlink fe
 
 1. The limit is inside the pool and is checked on every swap, against a reference that the contract proves on chain. No keeper (an off-chain bot with a special role), operator or admin sets or updates it.
 2. The hook cannot stop an LP from leaving. It has no callback on adding or removing liquidity, and that is fixed in its address. If the oracle fails, swaps stop and exits stay open.
+3. Compared with two earlier hooks: [`trading-days`](https://github.com/horsefacts/trading-days) (a 2023 demo) reverts every swap while the New York market is closed. Uniswap's [StablePair hook](https://blog.uniswap.org/stablepair-hook-a-fee-that-moves-with-the-market) (September 2026) raises the fee with the distance from a reference price and sets no hard limit. Seans keeps the pool trading during the closure, applies a hard limit around a reference that it proves on chain, and lets a swap that corrects the price pass. We do not claim to be the first or the only one.
 
-**Business model:** The hook takes no cut of swaps. The organizers' router rejects hooks that do, and the whole dynamic fee goes to in-range LPs. Revenue is planned around the hook, not inside it.
+**Business model:** The hook takes no cut of swaps: its address carries no return-delta permission and it never holds tokens, so the whole dynamic fee goes to in-range LPs. Revenue is planned around the hook, not inside it.
 
 | Who pays | For what | How much |
 |---|---|---|
@@ -512,7 +526,7 @@ Nothing is mocked: `hackathon.json` → `mocked` is an empty array. The unit tes
 3. **Who uses this first, and how do they solve the problem today?** The party that sets up a pool for an asset whose reference market closes: an issuer of tokenized stocks, or a venue that lists an FX stablecoin pair. Today the answer is a rule of the venue, not of the pool: Dinari documents that its weekend session is blockchain only, limit orders only, with limited tickers and lower liquidity. There is no customer, partner or pilot yet.
 4. **Why Avalanche? What would you lose on another EVM chain?** Seans runs on the organizers' Uniswap v4 deployment on Fuji, with Circle's USDC and EURC and the Chainlink EUR/USD feed there, and Avalanche is the announced ledger for the clearing firm of an NYSE-affiliated tokenized-securities platform (planned, not live). The Solidity is portable to any chain with Uniswap v4. The deployment, the fork tests and the market case are specific to Avalanche.
 5. **(L1 teams) Why your own L1 instead of C-Chain?** Not an L1 team. Nothing here needs its own L1: the product needs an existing Uniswap v4 deployment, two stablecoins and a price feed, and all of them are on C-Chain.
-6. **How does it make money?** Not from swaps: the hook takes no cut, and the organizers' router rejects hooks that do. The plan is a per-pool configuration licence for issuers and venues (the reference feed, a calendar with holidays, the band), and later a managed LP vault. Prices: pending: owner.
+6. **How does it make money?** Not from swaps: the hook takes no cut. Its address carries no return-delta permission and it never holds tokens. The plan is a per-pool configuration licence for issuers and venues (the reference feed, a calendar with holidays, the band), and later a managed LP vault. Prices: pending: owner.
 7. **What existed before kickoff, and what did you build this week?** Nothing existed before kickoff except the organizers' template. This week: the hook, its tests, the deployment script, the rehearsal dataset and the demo page.
 8. **Will you keep building after the hackathon, and how much time can the team give it?** The owner's plan is the list in question 9. Hours per week and dates: pending: owner.
 9. **What do you want to achieve in the next 3 months, and what do you need for it?** A holiday-aware calendar set through a timelock, an equity market with a second feed, calibration of the band from at least two years of weekend gaps, and an external review. What this needs in people, budget and dates: pending: owner.

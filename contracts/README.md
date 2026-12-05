@@ -1,11 +1,24 @@
 # contracts/
 
-Put your Solidity project here (Foundry or Hardhat). A minimal Foundry setup:
+`SeansHook`, its tests and its deployment script. This is a Foundry project. Its only dependency is Uniswap `v4-periphery`, a git submodule under `lib/`.
+
+| Path | What it is |
+|---|---|
+| `src/SeansHook.sol` | The hook: weekly calendar, proven reference freeze, price band, fee override |
+| `src/interfaces/` | `ISeansHook` and the minimal Chainlink feed interface |
+| `test/SeansHook.t.sol` | Unit and fuzz tests, with stand-ins for the feed and the pool price |
+| `test/SeansFork.t.sol` | Tests on a fork of Fuji against the organizers' Uniswap v4 contracts |
+| `test/SeansFeedReplay.t.sol` | Replay of a real feed weekend |
+| `test/SeansScript.t.sol` | Rehearsal of the deployment script's stages |
+| `script/Seans.s.sol` | Staged deployment: approvals, hook, pool, demo transactions |
+| `broadcast/` | Records of the transactions the script sent to Fuji |
+
+Build and test. The fork tests read the public Fuji RPC; no key is needed.
 
 ```sh
-forge init --no-git contracts && cd contracts
-forge install OpenZeppelin/openzeppelin-contracts --no-git
-forge test -vvv
+git submodule update --init --recursive
+forge build
+forge test
 ```
 
-Deploy to Fuji and verify (see HACKATHON.md, Procedure step 1), then add every contract to `hackathon.json` → `deployments` and to README section 3.
+Addresses, the security notes and the deployment commands are in the root README, sections 3, 8 and 11.
