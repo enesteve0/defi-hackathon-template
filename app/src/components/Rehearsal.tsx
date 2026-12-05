@@ -396,7 +396,7 @@ export function Rehearsal() {
                 <li key={swap.tx} className="py-3.5 last:pb-0">
                   <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
                     <div className="flex flex-wrap items-baseline gap-2.5">
-                      <span className="eyebrow">{step.toUpperCase()}</span>
+                      <span className="eyebrow">{step.toLocaleUpperCase("tr-TR")}</span>
                       <span className={`eyebrow ${badge.lit ? "!text-lamp" : "!text-paper"}`}>{badge.text}</span>
                       {swap.logIndex !== null ? (
                         <span className="num text-[0.6875rem] text-faint">log #{swap.logIndex}</span>
