@@ -275,7 +275,7 @@ There is no customer, partner or pilot yet.
 
 ## 7. Demo
 
-Screenshots of the live page, taken on 5 December 2026 at 13:41 Istanbul time, twelve and a half hours into the closure:
+Screenshots of the live page, taken on 5 December 2026 at 15:05 Istanbul time, fourteen hours into the closure:
 
 ![The session board: protected, the frozen Chainlink round 965, the pool price inside the band](docs/assets/seans-state-card.jpg)
 
@@ -284,7 +284,7 @@ Screenshots of the live page, taken on 5 December 2026 at 13:41 Istanbul time, t
 **How to try it:** under two minutes, no wallet needed. The page is in Turkish; the labels below are quoted as they appear, with a translation.
 
 1. Open the live demo: https://enesteve0.github.io/seans-demo/
-2. Read the state card at the top. See: the session is closed, which Chainlink round is frozen, the pool price and its distance from the band.
+2. Open "01 Durum" ("status") in the top menu and read the state card. See: the session is closed, which Chainlink round is frozen, the pool price and its distance from the band.
 3. Go to "Kırmayı dene" ("try to break it"). Choose a direction, enter a large amount and press "Önizle" ("preview"). See: a preview of a trade that the hook refuses, with the reason, and the largest size that passes. The preview sends no transaction.
 4. Open "Makbuzlar" ("receipts") and follow two explorer links: a corrective swap and the liquidity withdrawal. See: both succeeded on Fuji while the session was closed.
 5. In "Gerçek takas ve likidite çekme" ("real swap and liquidity withdrawal") press "%10 çekimi önizle" ("preview a 10% withdrawal"). See: a simulated withdrawal of a tenth of the demo position succeeds while the band applies. Nothing is sent.
@@ -300,7 +300,7 @@ State of the page:
 | Session state read from the hook (`status()`), countdown, latest Chainlink round | Working |
 | Receipts list, permission card (decoded from the deployed hook's address, with the verified-source badge), rehearsal section, limits | Working |
 | Frozen round, pool price and distance from the band (step 2) | Working: read from `frozen()`, the feed's `getRoundData` and the organizers' StateView |
-| Refusal preview (step 3) | Working: checked on the live page on 5 December at 05:16 Istanbul time, and the 2 USDC case again at 13:41 after the page's polish pass. A 2 USDC sale and a 10,000 USDC sale are refused with `OutsideBand`, the start and end prices and the band edges are shown, and the largest passing size found was about 1.15 USDC. A 0.01 USDC sale passes. |
+| Refusal preview (step 3) | Working: checked on the live page on 5 December at 05:16 Istanbul time, and the 2 USDC case again at 15:05 after the page's restyle. A 2 USDC sale and a 10,000 USDC sale are refused with `OutsideBand`, the start and end prices and the band edges are shown, and the largest passing size found was about 1.15 USDC. A 0.01 USDC sale passes. |
 | Wallet swap (step 7) | Built: connect, balances, approval, swap, and the LP fee read from the receipt's `Swap` event. The flow was exercised in a browser with a test wallet on a local Fuji fork at block 62,109,902 (0.460971 EURC out for 0.5 USDC, fee 0.30%); that harness is not in the repository. A swap signed through the page on public Fuji has not been made: the public swaps in section 3.2 were sent from the deployer's key through the same router, the three inside the closure by the deployment script's demo stage and the open-session swap by a direct `cast send`. |
 | Liquidity withdrawal preview (step 5) | Working: checked on the live page on 5 December at 08:32 Istanbul time. "%10 çekimi önizle" pins the position's owner, the pool, the position's liquidity and the hook's status to one Fuji block, then simulates the removal of a tenth of the remaining liquidity to the owner. It uses only `eth_call`; no wallet signs anything. The page also links the confirmed withdrawal of section 3.2. A withdrawal button for a connected wallet is not built. |
 
