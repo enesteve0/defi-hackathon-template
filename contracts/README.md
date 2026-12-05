@@ -11,10 +11,11 @@
 | `test/SeansFeedReplay.t.sol` | Replay of a real feed weekend |
 | `test/SeansScript.t.sol` | Rehearsal of the deployment script's stages |
 | `test/SeansLive.t.sol` | Tests on a fork of Fuji against the deployed hook, its pool and its position |
+| `test/SeansMainnet.t.sol` | Tests on a fork of Avalanche mainnet against Uniswap's v4 PoolManager, Circle's tokens and the Chainlink feed |
 | `script/Seans.s.sol` | Staged deployment: approvals, hook, pool, demo transactions |
 | `broadcast/` | Records of the transactions the script sent to Fuji |
 
-Build and test. The fork tests read the public Fuji RPC; no key is needed.
+Build and test. The fork tests read the public Fuji and C-Chain RPCs; no key is needed.
 
 ```sh
 git submodule update --init --recursive

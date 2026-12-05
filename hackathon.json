@@ -3,7 +3,7 @@
   "event": "defi-hackathon-2026-12",
   "project": {
     "name": "Seans",
-    "oneLiner": "A Uniswap v4 hook on Avalanche: while the reference market is closed, a swap must end inside a band around the last pre-close Chainlink price or move the pool closer to it. LP exits are never blocked.",
+    "oneLiner": "A Uniswap v4 hook on Avalanche Fuji limits closed-hours swaps to a Chainlink price band. Swaps ending outside must move closer on the same side. The hook cannot block LP exits.",
     "tracks": [
       "trading"
     ]
@@ -77,5 +77,5 @@
     }
   ],
   "mocked": [],
-  "aiTools": "Claude Code planned the work and wrote the contracts, tests, scripts and README; OpenAI Codex wrote the dataset script and reviewed the hook; Gemini took part in the design discussion; the owner chose the project, set the scope and approved each stage; no AI runs in the product."
+  "aiTools": "Claude Code planned the build and wrote the contracts, tests, scripts and README. OpenAI Codex built the rehearsal dataset and the LP withdrawal preview and reviewed the hook. Gemini contributed to the design and fixed the demo page. Enes chose the project and approved its scope and stages. No AI runs in the product."
 }

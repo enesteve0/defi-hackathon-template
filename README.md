@@ -1,17 +1,18 @@
 # Seans
 
-**A Uniswap v4 hook on Avalanche. While the reference market is closed, a swap must end inside a band around the last Chainlink price published before the close, or move the pool closer to that band. The hook cannot block liquidity removal.**
+**A Uniswap v4 hook on Avalanche. While the reference market is closed, a swap can end inside a band around the last pre-close Chainlink price. If it ends outside, it must move closer and stay on the same side. The hook cannot block liquidity removal.**
 
 **Try it in two minutes, no wallet:** [live demo](https://enesteve0.github.io/seans-demo/) · [verified hook on Fuji](https://testnet.snowtrace.io/address/0x45c0c096526f048271Ff571623e98f1188cf60C0#code) · [8 demo transactions](#32-transactions-the-demo-shows), 5 of them inside this weekend's closure
 
 **In one minute**
 
 - **Problem.** EURC/USDC trades in AMM pools around the clock. The FX market that prices it is closed for 48 hours every weekend, and a standard pool has no rule for those hours.
-- **What Seans does.** While the market is closed, a swap must end within 75 ticks (about 0.75 percent) of the last Chainlink EUR/USD price published before the close, or move the pool closer to that band. Any other swap reverts. The LP fee is 0.30% while closed and 0.05% while open.
+- **What Seans does.** The band extends 75 ticks (about 0.75 percent) on each side of the last pre-close Chainlink EUR/USD price. A pool already outside can trade back toward the band, including in several steps on the same side. A swap starting inside must finish inside. The LP fee is 0.30% during protection and 0.05% while open.
 - **What it cannot do.** It cannot block an LP's exit. It holds no tokens and has no owner, no pause and no upgrade.
 - **What is live.** The hook on Avalanche Fuji with verified source, in the organizers' Uniswap v4 DEX. This weekend's reference was frozen on chain at the real FX close. 8 demo transactions. A demo page that needs no wallet. Nothing is mocked.
-- **What is checked.** 72 contract tests, 22 of them on a fork of Fuji and 4 of those against the deployed hook itself; 24 frontend tests; Slither; an independent review (section 8).
-- **What we do not claim.** No LP savings, no evidence that weekends are worse than weekdays, and no customer yet. The band width is a demo setting (section 13).
+- **What is checked.** 77 contract tests: 22 on Fuji forks, 4 of them against the deployed hook itself, and 5 on a fork of Avalanche mainnet against Uniswap's own v4 PoolManager. Every function of the hook is called by a test. Also 26 frontend tests, Slither and an independent review (section 8).
+- **Why 75 ticks.** It is a demo setting. In 245 completed weekends of the Chainlink EUR/USD feed on Avalanche mainnet, the first price after the reopening was within 75 ticks of the last price before the close in 244 (section 13).
+- **What we do not claim.** No LP savings, no evidence that weekends are worse than weekdays, and no customer yet.
 
 ![The live page during the weekend closure: protected, Chainlink round 965 frozen as the reference, the pool price inside the band](docs/assets/seans-state-card.jpg)
 
@@ -45,7 +46,7 @@ Seans is Turkish for a trading session. Terms used on this page:
 | **L1 bonus claimed** | No |
 | **Tech stack** | Solidity 0.8.26, Foundry, Uniswap v4 (hook), Chainlink data feed, Next.js, wagmi, viem, Tailwind CSS |
 | **Team** | Enes Özkan (solo), see [Team](#14-team) |
-| **Status** | Working on Fuji. The hook is deployed with verified source, the reference of the current closure is frozen on chain, and five of the eight demo transactions in section 3.2 ran inside the real weekend closure; the other three ran in the 40 minutes before it. The test suite passes, including tests on a fork of Fuji against the organizers' live contracts and against the deployed hook itself (section 11). Nothing is mocked. |
+| **Status** | Working on Fuji. The hook is deployed with verified source, the reference of the current closure is frozen on chain, and five of the eight demo transactions in section 3.2 ran inside the real weekend closure; the other three ran in the 40 minutes before it. The test suite passes, including tests on a fork of Fuji against the organizers' live contracts and the deployed hook itself, and tests on a fork of Avalanche mainnet (section 11). Nothing is mocked. |
 
 ## 2. Event partner technologies
 
@@ -57,7 +58,9 @@ Seans is Turkish for a trading session. Terms used on this page:
 
 The target market is on Avalanche too. Ava Labs announced on 9 November 2026 that Avalanche will provide the core ledger technology to the clearing firm of an NYSE-affiliated upcoming digital trading platform for tokenized securities, designed for 24/7 trading, clearing and settlement, subject to regulatory approvals ([announcement](https://www.prnewswire.com/news-releases/avalanche-to-serve-as-core-ledger-technology-for-clearing-and-settlement-of-nyse-affiliated-upcoming-tokenized-securities-platform-302932803.html)). That platform is planned, not live, and it is a clearing ledger, not a DEX. Seans has no relation to it. It matters here for one reason: a platform designed for 24/7 trading means trading through the hours when the reference market is closed. Circle's EURC and USDC are deployed natively on Avalanche.
 
-**What you would lose on another EVM chain:** Everything the product is built on and checked against: the organizers' Uniswap v4 deployment on Fuji (PoolManager, swap router, PositionManager, quoter), Circle's EURC and USDC, the Chainlink EUR/USD feed, and the 22 tests that run on a fork of Fuji. The rehearsal dataset is Avalanche data too: 214 real weekend swaps of a Uniswap v4 EURC/USDC pool on C-Chain mainnet (section 15). The Solidity itself is portable to any chain with Uniswap v4. The deployment, those tests, the dataset and the market case would have to be redone.
+**Ready for C-Chain mainnet, not deployed there.** `contracts/test/SeansMainnet.t.sol` forks Avalanche mainnet at a block inside this weekend's closure and deploys the hook in the fork against [Uniswap's own v4 PoolManager](https://docs.uniswap.org/contracts/v4/deployments) (`0x06380C0e0912312B5150364B9DC4542BA0DbBc85`), Circle's mainnet USDC and EURC, and the Chainlink mainnet EUR/USD feed. There the reference freezes (round 4592, 1.08270 USD per EUR), a swap inside the band passes with the 0.30% fee, a swap that would leave the band reverts, and liquidity can be removed. Nothing of this project is deployed on mainnet.
+
+**What you would lose on another EVM chain:** Everything the product is built on and checked against: the organizers' Uniswap v4 deployment on Fuji (PoolManager, swap router, PositionManager, quoter), Circle's EURC and USDC, the Chainlink EUR/USD feed, and the 27 fork tests (22 on Fuji, 5 on C-Chain mainnet). The evidence is Avalanche data too: 214 real weekend swaps of a Uniswap v4 EURC/USDC pool on C-Chain mainnet, and 245 weekends of the Chainlink EUR/USD feed there (sections 13 and 15). The Solidity itself is portable to any chain with Uniswap v4. The deployment, those tests, the dataset and the market case would have to be redone.
 
 | Partner | Product | What it does in your project | How central is it? |
 |---|---|---|---|
@@ -65,7 +68,7 @@ The target market is on Avalanche too. Ava Labs announced on 9 November 2026 tha
 | Avalanche (hackathon organizers) | Uniswap v4 deployment on Fuji: PoolManager, V4SwapRouter, PositionManager, V4Quoter | The pool lives in the PoolManager, which calls the hook. Swaps, liquidity and quotes go through the other three. | Core |
 | Avalanche (Chainlink on Fuji) | Chainlink EUR/USD data feed | Source of the reference price, and of the signal that the market has reopened. | Core |
 | Avalanche (Circle on Fuji) | USDC and EURC | The pool's two tokens. | Core |
-| Avalanche | C-Chain mainnet (chain id 43114) | Source of the rehearsal dataset: 214 weekend swaps of a Uniswap v4 EURC/USDC pool, read from public data (section 15). Nothing of this project is deployed there. | Supporting |
+| Avalanche | C-Chain mainnet (chain id 43114) | Target of the mainnet fork tests (Uniswap's v4 PoolManager, Circle's USDC and EURC, the Chainlink EUR/USD feed). Source of the two datasets: 214 weekend swaps of a Uniswap v4 EURC/USDC pool (section 15) and 245 weekends of the feed (section 13). Nothing of this project is deployed there. | Supporting |
 | DT Cloud | None | Not used. | Not used |
 | Boundless | None | Not used. | Not used |
 
@@ -117,6 +120,8 @@ How the hook is deployed:
 | In-band swap (EURC in): the pool stays inside the band, at tick −757; LP fee 0.30% | Avalanche Fuji | [`0x63e46b0f…344e`](https://testnet.snowtrace.io/tx/0x63e46b0fbd940c8d7b1a949da329b6ae24bf74bf01338be3e6b9920d7fdd344e) |
 | Partial liquidity withdrawal (a tenth of position 12) while the band applies | Avalanche Fuji | [`0x05c9423c…f9df`](https://testnet.snowtrace.io/tx/0x05c9423cf33b21c865bc006bd6f240cb46a15b7744f36baf2b55721b5540f9df) |
 
+Gas used, from the receipts: a closed-session swap through the organizers' router 150,358 to 167,324; `freeze` 119,547; the withdrawal 199,216; the hook's deployment 1,322,452.
+
 If Snowtrace shows a browser check, the same records open on Avalanche's own explorer: the [hook](https://build.avax.network/explorer/fuji/c-chain/address/0x45c0c096526f048271Ff571623e98f1188cf60C0), the [first corrective swap](https://build.avax.network/explorer/fuji/c-chain/tx/0x891b2a63d42f41574a9288037df1fdb206c8a6bb93b88af7ddc59909c6532670) and the [liquidity withdrawal](https://build.avax.network/explorer/fuji/c-chain/tx/0x05c9423cf33b21c865bc006bd6f240cb46a15b7744f36baf2b55721b5540f9df). For any other hash, put it after `https://build.avax.network/explorer/fuji/c-chain/tx/`.
 
 Three things a reader should know about these transactions:
@@ -133,7 +138,7 @@ N/A: we run on C-Chain. The deployment is on Fuji, the C-Chain testnet. No L1 bo
 
 - **First commit of the project:** 2 Dec 2026, 21:32 TRT (UTC+3), which is 18:32 UTC. Commit `59dcc05`. Kickoff was 2 Dec 2026, 19:00 TRT (16:00 UTC). The history also holds three commits from 30 Nov 2026 by the template's author: they are the organizers' template and contain no project code. Nothing of this project existed before kickoff.
 - **Open-source libraries / starter kits:** the table below.
-- **How you used AI:** Claude Code planned the work and wrote the contracts, the tests, the scripts and this README. A second agent (OpenAI Codex) wrote the dataset script and reviewed the hook. A third (Gemini) took part in the design discussion and wrote later fixes to the demo page. The owner chose the project, set the scope and approved each stage. No AI runs in the product.
+- **How you used AI:** Claude Code planned the work and wrote the contracts, tests, scripts and this README. OpenAI Codex built the rehearsal dataset and the LP withdrawal preview and reviewed the hook. Gemini took part in the design discussion and wrote fixes to the demo page. Enes chose the project and approved its scope and stages. No AI runs in the product.
 
 | Library / starter kit | Version | Used for |
 |---|---|---|
@@ -167,6 +172,9 @@ Milestone commits, oldest first. Dates and the full list are in `git log`.
 | `4b0cb0c`, `9ac957a` | Rehearsal labels computed from exact prices; a reproducible weekday comparison |
 | `2344f3b`, `9a41efb` | Demo page: corrected status text and a bounded search for the largest amount that still passes |
 | `bd681b3` | Fork tests against the deployed hook: its stored reference, its pool and its position |
+| `1598ed2`, `f1e931e` | Demo page: a wallet-free preview of an LP withdrawal |
+| `f175627` | Reopening gaps of the Chainlink EUR/USD feed over 245 weekends on Avalanche mainnet |
+| `5026e3d` | Fork tests on Avalanche mainnet against Uniswap's v4 PoolManager |
 
 ---
 
@@ -230,8 +238,8 @@ Prices and ticks on this page are in pool terms: EURC per USDC. The Chainlink fe
 | Party | What Seans gives | What it costs |
 |---|---|---|
 | Trader | While the band applies, no swap can move the pool's price out of the band, or further from it. | A large order waits or is split. |
-| Issuer of the token, or a protocol that reads the pool price | The pool cannot print a price outside the band through a swap while the reference market is shut. | Price discovery beyond the band waits for the reopening. |
-| LP | The closed-hours fee of 0.30%. Inventory drift capped at the band. An exit that the hook never touches. | Refused volume earns no fee. The price gap at the reopening stays with the LP. |
+| Issuer of the token, or a protocol that reads the pool price | A swap starting inside must finish inside. From outside, a swap can still publish an outside price if it moves closer on the same side. Section 3.2 includes a Fuji receipt for that case. | A price move farther away from the frozen band waits for the reopening. |
+| LP | The 0.30% fee goes to in-range liquidity during protection. The hook enforces the swap rule and cannot veto withdrawal. | A refused trade earns no fee. LPs still bear inventory risk and the price gap at the reopening. |
 
 **What makes it different:**
 
@@ -262,8 +270,9 @@ Screenshots of the live page, taken on 5 December 2026 at 05:17 Istanbul time, a
 2. Read the state card at the top. See: the session is closed, which Chainlink round is frozen, the pool price and its distance from the band.
 3. Go to "Kırmayı dene" ("try to break it"). Choose a direction, enter a large amount and press "Önizle" ("preview"). See: a preview of a trade that the hook refuses, with the reason, and the largest size that passes. The preview sends no transaction.
 4. Open "Makbuzlar" ("receipts") and follow two explorer links: a corrective swap and the liquidity withdrawal. See: both succeeded on Fuji while the session was closed.
-5. Look at "Kanca izinleri" ("hook permissions"). See: which callbacks the hook's address allows, and that none of them is on liquidity.
-6. Optional: with a Fuji wallet that holds test USDC or EURC, make a swap in "Gerçek takas" ("real swap"). Test AVAX for gas: https://build.avax.network/console/primary-network/faucet
+5. In "Gerçek takas ve likidite çekme" ("real swap and liquidity withdrawal") press "%10 çekimi önizle" ("preview a 10% withdrawal"). See: a simulated withdrawal of a tenth of the demo position succeeds while the band applies. Nothing is sent.
+6. Look at "Kanca izinleri" ("hook permissions"). See: which callbacks the hook's address allows, and that none of them is on liquidity.
+7. Optional: with a Fuji wallet that holds test USDC or EURC, make a swap in "Gerçek takas" ("real swap"). Test AVAX for gas: https://build.avax.network/console/primary-network/faucet
 
 Further down, "Operatör provası" ("operator rehearsal") shows the dataset of section 15, and "Dürüst sınırlar" ("honest limits") lists the limits of section 13 with every contract address.
 
@@ -275,8 +284,8 @@ State of the page:
 | Receipts list, permission card (decoded from the deployed hook's address, with the verified-source badge), rehearsal section, limits | Working |
 | Frozen round, pool price and distance from the band (step 2) | Working: read from `frozen()`, the feed's `getRoundData` and the organizers' StateView |
 | Refusal preview (step 3) | Working: checked on the live page on 5 December at 05:16 Istanbul time. A 2 USDC sale and a 10,000 USDC sale are refused with `OutsideBand`, the start and end prices and the band edges are shown, and the largest passing size found was about 1.15 USDC. A 0.01 USDC sale passes. |
-| Wallet swap (step 6) | Built: connect, balances, approval, swap and the LP fee read from the receipt's `Swap` event. A swap signed through the page has not been made yet; the same router call is proven by the demo transactions in section 3.2. |
-| Liquidity withdrawal button | Not built. The page links the recorded withdrawal of section 3.2. |
+| Wallet swap (step 7) | Built: connect, balances, approval, swap, and the LP fee read from the receipt's `Swap` event. The flow was exercised in a browser with a test wallet on a local Fuji fork at block 62,109,902 (0.460971 EURC out for 0.5 USDC, fee 0.30%); that harness is not in the repository. A swap signed through the page on public Fuji has not been made: the public swaps in section 3.2 were sent by the deployment script through the same router. |
+| Liquidity withdrawal preview (step 5) | Working: checked on the live page on 5 December at 08:32 Istanbul time. "%10 çekimi önizle" pins the position's owner, the pool, the position's liquidity and the hook's status to one Fuji block, then simulates the removal of a tenth of the remaining liquidity to the owner. It uses only `eth_call`; no wallet signs anything. The page also links the confirmed withdrawal of section 3.2. A withdrawal button for a connected wallet is not built. |
 
 ## 8. Architecture
 
@@ -301,6 +310,7 @@ flowchart LR
     Visitor --> Page
     Data --> Page
     Page -->|"read-only calls over the public Fuji RPC"| Quoter
+    Page -->|"withdrawal preview: eth_call at a pinned block"| Posm
     Page -->|"status, frozen, findRound"| Hook
     Page -->|"latest round"| Feed
     Page -->|"optional swap"| Wallet
@@ -323,7 +333,7 @@ There is no backend, no indexer and no database.
 |---|---|---|
 | `SeansHook` (`contracts/src/SeansHook.sol`) | The calendar, the reference freeze and its proof, the band rule, the LP fee per swap | Solidity 0.8.26, Uniswap v4 hook |
 | Organizers' PoolManager (external) | Holds the pool, runs swaps and liquidity changes, calls the hook | Uniswap v4 |
-| Organizers' V4SwapRouter, PositionManager, V4Quoter, StateView (external) | Swap entry, liquidity positions, swap preview, pool state reads | Uniswap v4 periphery |
+| Organizers' V4SwapRouter, PositionManager, V4Quoter, StateView (external) | Swap entry, liquidity positions and withdrawal simulation, swap preview, pool state reads | Uniswap v4 periphery |
 | Chainlink EUR/USD feed (external) | The reference rounds, and the signal that the market has reopened | Chainlink data feed |
 | Demo page (`app/`) | One page with seven sections: the session board, the refusal preview through the quoter, the wallet actions, the receipts, the hook permissions, the operator rehearsal and the limits. Section 7 says which of them are connected. | Next.js, wagmi, viem, Tailwind CSS. A static site on GitHub Pages that reads the chain over the public Fuji RPC. |
 | Deployment script (`contracts/script/Seans.s.sol`) | Four stages: approvals, hook deployment through CREATE2, pool opening, demo transactions | Foundry script |
@@ -409,7 +419,7 @@ N/A: there is no AI component in the product at runtime.
 git clone --recurse-submodules https://github.com/enesteve0/defi-hackathon-template
 cd defi-hackathon-template
 
-# Contracts: build and test. The fork tests read the public Fuji RPC.
+# Contracts: build and test. The fork tests read the public Fuji and C-Chain RPCs.
 cd contracts && forge build && forge test && cd ..
 
 # Optional: regenerate the rehearsal dataset from public mainnet data.
@@ -440,7 +450,7 @@ SEANS_HOOK=0x... SEANS_TOKEN_ID=n forge script script/Seans.s.sol --rpc-url fuji
 | `SEANS_TOKEN_ID` | Only for deployment stage 4 | Id of the liquidity position. Stage 3 prints it. |
 | `NEXT_PUBLIC_BASE_PATH` | Only to build the page for a sub-path host | Base path of the static export, for example `/seans-demo` on GitHub Pages. `scripts/publish-demo.sh` sets it. |
 
-**Tests:** `cd contracts && forge test` runs 72 tests in five files. The hook moves no funds; every path that moves funds through the hooked pool has a fork test (section 8.1). Fuzz tests (tests with randomized inputs) run 256 cases each.
+**Tests:** `cd contracts && forge test` runs 77 tests in six files. The hook moves no funds; every path that moves funds through the hooked pool has a fork test (section 8.1). Fuzz tests (tests with randomized inputs) run 256 cases each.
 
 | File | Tests | What they cover |
 |---|---|---|
@@ -449,8 +459,11 @@ SEANS_HOOK=0x... SEANS_TOKEN_ID=n forge script script/Seans.s.sol --rpc-url fuji
 | `contracts/test/SeansFeedReplay.t.sol` | 4 | The real Fuji feed over the weekend of 27 to 29 November 2026, at five pinned blocks. The PoolManager is a stand-in, because those blocks are older than the organizers' deployment. |
 | `contracts/test/SeansScript.t.sol` | 1 | A rehearsal of three of the deployment script's four stages on a Fuji fork: approvals, pool opening and demo transactions, ending with the pool inside the band. The hook itself is deployed by the test, because the script's CREATE2 route only applies when broadcasting. |
 | `contracts/test/SeansLive.t.sol` | 4 | The deployed hook itself, at pinned block 62,109,902, 20 blocks after the last demo transaction. No hook is deployed and the clock is not moved. The stored reference is round 965 and the stored band matches; a 2 USDC sale through the organizers' router reverts with `OutsideBand`; a 0.5 USDC sale passes with fee 3000 and stays inside the band; the position's owner removes a tenth of the liquidity while the band applies. |
+| `contracts/test/SeansMainnet.t.sol` | 5 | Avalanche C-Chain mainnet at pinned block 102,239,798 (Saturday 5 December 2026, 01:00 UTC, inside the closure). The hook is deployed in the fork against Uniswap's v4 PoolManager, Circle's mainnet USDC and EURC and the Chainlink mainnet EUR/USD feed. The reference freezes at round 4592 and the round before it is refused; a swap inside the band passes with fee 3000; a swap that would leave the band reverts on either side; liquidity can be removed while the band applies. |
 
-The frontend has its own unit tests: `cd app && pnpm test` runs 24 tests: the calendar, price, permission-bit and formatting math, the layered decoding of a hook refusal, the end-price estimate, and the search for the largest amount that still passes. The rehearsal's price-band math has 3 more: `node --test scripts/rehearsal/price-band.test.mjs`.
+Coverage of `SeansHook.sol`, measured with `forge coverage --ir-minimum`: all 23 functions, 112 of 121 lines and 26 of 30 branches. The nine lines reported as not executed are inline assembly, which the tool does not trace: the feed read and the transient-storage write and read that run on every protected swap.
+
+Run the 26 frontend tests with `cd app && pnpm test`. They cover the calendar, prices, permissions, formatting, decoding refusals, estimating an end price, finding a passing swap amount and encoding the LP withdrawal preview against the recorded Fuji call. Run the three rehearsal price-band tests with `node --test scripts/rehearsal/price-band.test.mjs`.
 
 ## 12. Project structure
 
@@ -464,6 +477,7 @@ The frontend has its own unit tests: `cd app && pnpm test` runs 24 tests: the ca
 │   ├── test/SeansFeedReplay.t.sol   replay of one real feed weekend
 │   ├── test/SeansScript.t.sol       rehearsal of the deployment script
 │   ├── test/SeansLive.t.sol         fork tests against the deployed hook
+│   ├── test/SeansMainnet.t.sol      fork tests on Avalanche mainnet
 │   ├── test/utils/Mocks.sol         stand-ins used by the unit tests only
 │   ├── script/Seans.s.sol           staged Fuji deployment and demo transactions
 │   ├── lib/v4-periphery/            Uniswap v4, a git submodule
@@ -498,7 +512,7 @@ The frontend has its own unit tests: `cd app && pnpm test` runs 24 tests: the ca
 | Open-session path: fee 0.05%, no band | ✅ Working | One swap before the close, with fee 500 in its `Swap` event (section 3.2), and tests (`test_openSessionSwap_feeIs500_noBand`, `testFork_openSessionSwap_feeIs500_noBand`). The reopening falls after judging and is shown by the feed replay tests. |
 | Deployment script, four stages | ✅ Working | Three stages are rehearsed on a Fuji fork (`testFork_scriptStages_openPoolAboveBand_thenDemo`): approvals, pool opening and demo transactions. The hook deployment stage runs only when broadcasting. All four stages ran on Fuji; their broadcast records are in `contracts/broadcast/Seans.s.sol/43113/`. |
 | Verified source on the explorer | ✅ Working | Verified through Routescan; the explorer returns the source of `SeansHook`. |
-| Demo page | ✅ Working | Live on GitHub Pages. Reads the hook, the pool and the feed; the refusal preview runs through the organizers' quoter. No liquidity-withdrawal button (section 7). |
+| Demo page | ✅ Working | GitHub Pages reads the hook, pool and feed, runs the swap preview through the organizers' quoter, simulates an LP withdrawal with `eth_call` and links the LP withdrawal receipt (section 7). |
 | Weekend rehearsal dataset | ✅ Working | `scripts/rehearsal/build.mjs` regenerates it from public mainnet data (section 15). |
 | Demo video | ❌ Not started | pending: recording. |
 | Calendar with holidays and daylight-saving shifts | ❌ Not started | Next step. |
@@ -508,7 +522,7 @@ Nothing is mocked: `hackathon.json` → `mocked` is an empty array. The unit tes
 
 **Known limitations:**
 
-- The 75-tick band is a demo setting, not a calibrated recommendation.
+- The 75-tick band is a demo setting, not a calibrated recommendation. First evidence for its size: `node scripts/rehearsal/weekend-gaps.mjs` measures the Chainlink EUR/USD feed on Avalanche mainnet over all 245 completed weekends from March 2022 to November 2026, with the hook's Friday and Sunday 22:00 UTC cut-offs. The distance between the last price before the close and the first price at or after the reopening had a median of 14.8 ticks and a 90th percentile of 29.6 ticks. It exceeded 75 ticks once: 115.3 ticks, from 31 January to 2 February 2025. This compares two feed prices per weekend. It does not measure pool prices, moves inside the weekend or LP results; a production band also needs those.
 - The calendar is a fixed weekly window. Daylight-saving shifts and holidays are not handled.
 - The feed's nominal settings are a 24-hour heartbeat (its longest planned gap between two rounds) and a new round when the price moves by about 0.25 percent. The frozen reference can therefore sit about 0.25 percent from the true close and be about a day old. These are the feed's settings, not limits of the contract: the hook accepts the last round published before the close, whatever its age.
 - The reference treats one USDC as one US dollar and one EURC as one euro: the feed prices the currencies, not the tokens.
