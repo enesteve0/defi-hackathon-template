@@ -31,5 +31,6 @@ It is rate-limited to 60 requests per minute. It never executes anything; deploy
 9. **Never commit secrets:** private keys, seed phrases, API keys, `.env`. Use a fresh Fuji-only deployer key.
 10. **Ask the human before:** deploying to mainnet, spending real funds, making the repo public or private, force-pushing, or submitting anything.
 11. Before declaring the project ready, run `node scripts/check-submission.mjs` and fix everything it reports.
+12. **Demo page UI** follows `app/DESIGN.md`. Run `pnpm check:design` in `app/` with lint, tests and build before publishing the page.
 
 A filled-in example of the README is in `docs/EXAMPLE_README.md`, and of the manifest in `docs/example.hackathon.json`.
