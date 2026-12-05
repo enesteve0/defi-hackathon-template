@@ -1,6 +1,7 @@
 import { fmtNumber, fmtRate } from "@/lib/format";
 import { ticksBetween, usdPerEurFromSqrtX96 } from "@/lib/price";
 import type { Refusal } from "@/lib/quote";
+import { StatusNote } from "./ui";
 
 /** A hook or pool refusal, explained in Turkish with the numbers it carries. */
 export function RefusalNote({ refusal }: { refusal: Refusal }) {
@@ -19,9 +20,15 @@ export function RefusalNote({ refusal }: { refusal: Refusal }) {
     const crossed = below ? start > upper : start < lower;
 
     return (
-      <div>
-        <p className="num text-[0.8125rem] text-lamp">Kanca reddetti: OutsideBand</p>
-        <p className="mt-2 text-[0.9375rem] leading-relaxed text-paper">
+      <StatusNote
+        tone="refused"
+        title={
+          <>
+            Kanca reddetti: <span className="num">OutsideBand</span>
+          </>
+        }
+      >
+        <p className="text-[0.9375rem] leading-relaxed text-paper">
           {extremeEnd ? (
             <>
               Bu tutar havuzun aktif likidite aralığını tamamen aşarak fiyatı {fmtRate(start)}{" "}
@@ -60,18 +67,50 @@ export function RefusalNote({ refusal }: { refusal: Refusal }) {
           sarmalının (önizlemede ayrıca V4Quoter&apos;ın UnexpectedRevertBytes sarmalının) içinden
           çözüldü.
         </p>
-      </div>
+      </StatusNote>
     );
   }
 
-  const text =
-    refusal.kind === "reference-unavailable"
-      ? "Kanca reddetti: ReferenceUnavailable. Bu kapanış için uygun bir Chainlink turu bulunamadı; referans olmadan takaslar durur, likidite çekme açık kalır."
-      : refusal.kind === "not-enough-liquidity"
-        ? "Havuzda bu tutarı karşılayacak likidite yok. Bu bir bant reddi değildir; daha küçük bir tutar deneyin."
-        : refusal.name
-          ? `Çağrı geri döndü: ${refusal.name}.`
-          : "Çağrı geri döndü; neden çözülemedi.";
+  if (refusal.kind === "reference-unavailable") {
+    return (
+      <StatusNote
+        tone="refused"
+        title={
+          <>
+            Kanca reddetti: <span className="num">ReferenceUnavailable</span>
+          </>
+        }
+      >
+        <p className="text-[0.9375rem] leading-relaxed text-paper">
+          Bu kapanış için uygun bir Chainlink turu bulunamadı; referans olmadan takaslar durur,
+          likidite çekme açık kalır.
+        </p>
+      </StatusNote>
+    );
+  }
 
-  return <p className="text-[0.9375rem] leading-relaxed text-paper">{text}</p>;
+  if (refusal.kind === "not-enough-liquidity") {
+    return (
+      <StatusNote tone="info" title="Havuzda bu tutarı karşılayacak likidite yok.">
+        <p className="text-[0.9375rem] leading-relaxed text-paper">
+          Bu bir bant reddi değildir; daha küçük bir tutar deneyin.
+        </p>
+      </StatusNote>
+    );
+  }
+
+  return (
+    <StatusNote
+      tone="error"
+      title={
+        refusal.name ? (
+          <>
+            Çağrı geri döndü: <span className="num">{refusal.name}</span>.
+          </>
+        ) : (
+          "Çağrı geri döndü; neden çözülemedi."
+        )
+      }
+    />
+  );
 }

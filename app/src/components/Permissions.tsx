@@ -9,7 +9,8 @@ import {
   permissionMask,
   type HookFlagName,
 } from "@/lib/permissions";
-import { HookPending } from "./ui";
+import { Check } from "./icons";
+import { ExternalArrow, HookPending, StatusNote } from "./ui";
 
 /** What each callback would let a hook do. For the three Seans uses, what it does with it. */
 const MEANING: Record<HookFlagName, string> = {
@@ -58,9 +59,7 @@ export function Permissions() {
                 >
                   {hook.address.slice(0, -4)}
                   <span className="text-lamp">{hook.address.slice(-4)}</span>
-                  <span aria-hidden="true" className="ml-1 text-faint">
-                    ↗
-                  </span>
+                  <ExternalArrow />
                 </a>
               </dd>
             </div>
@@ -72,9 +71,9 @@ export function Permissions() {
                     href={`${addressUrl(hook.address)}#code`}
                     target="_blank"
                     rel="noreferrer"
-                    className="num inline-flex items-center gap-2 rounded-full border border-lamp px-2.5 py-1 text-[0.6875rem] text-lamp hover:bg-lamp hover:text-ink"
+                    className="num inline-flex items-center gap-2 rounded-full border border-lamp px-2.5 py-1 text-[0.75rem] text-lamp hover:bg-lamp hover:text-ink"
                   >
-                    <span aria-hidden="true">✓</span> Explorer&apos;da doğrulandı
+                    <Check className="size-3.5" /> Explorer&apos;da doğrulandı
                   </a>
                 ) : (
                   <span className="text-dim">Explorer&apos;da henüz doğrulanmadı.</span>
@@ -89,24 +88,29 @@ export function Permissions() {
               </dd>
             </div>
           </dl>
-          <p className="mt-5 border-t border-rule pt-4 text-[0.9375rem] leading-relaxed">
-            {exitFree ? (
-              <>
-                <span className="text-lamp">İki likidite çekme biti de kapalı.</span> PoolManager,
-                likidite çekilirken bu kancayı hiç çağırmaz; kanca bir LP&apos;nin çıkışını
-                engelleyemez.
-              </>
-            ) : (
-              <span className="text-lamp">
-                Uyarı: bu adreste bir likidite çekme biti açık. Kanca likidite çekilirken çağrılır.
+          {exitFree ? (
+            <p className="mt-5 border-t border-rule pt-4 text-[0.9375rem] leading-relaxed">
+              <span className="text-lamp">İki likidite çekme biti de kapalı.</span> PoolManager,
+              likidite çekilirken bu kancayı hiç çağırmaz; kanca bir LP&apos;nin çıkışını
+              engelleyemez.{" "}
+              <span className="text-dim">
+                {matches
+                  ? "Açık bitler beklenen üçlüyle birebir aynı: 13, 7 ve 6."
+                  : `Açık bitler beklenenden farklı; beklenen ${maskToBinary(EXPECTED_MASK)}.`}
               </span>
-            )}{" "}
-            <span className="text-dim">
-              {matches
-                ? "Açık bitler beklenen üçlüyle birebir aynı: 13, 7 ve 6."
-                : `Açık bitler beklenenden farklı; beklenen ${maskToBinary(EXPECTED_MASK)}.`}
-            </span>
-          </p>
+            </p>
+          ) : (
+            <div className="mt-5 border-t border-rule pt-4">
+              <StatusNote tone="error" title="Uyarı: bu adreste bir likidite çekme biti açık.">
+                <p className="text-[0.875rem] leading-relaxed text-dim">
+                  Kanca likidite çekilirken çağrılır.{" "}
+                  {matches
+                    ? "Açık bitler beklenen üçlüyle birebir aynı: 13, 7 ve 6."
+                    : `Açık bitler beklenenden farklı; beklenen ${maskToBinary(EXPECTED_MASK)}.`}
+                </p>
+              </StatusNote>
+            </div>
+          )}
         </div>
       ) : (
         <HookPending>
@@ -115,7 +119,7 @@ export function Permissions() {
         </HookPending>
       )}
 
-      <ul className="mt-5 divide-y divide-rule overflow-hidden rounded-[6px] border border-rule bg-board">
+      <ul className="panel mt-5 divide-y divide-rule overflow-hidden">
         {HOOK_FLAGS.map((flag) => {
           const on = mask !== null ? isBitSet(mask, flag.bit) : EXPECTED_BITS.includes(flag.bit);
           const isExit = REMOVE_LIQUIDITY_BITS.includes(flag.bit);
@@ -135,8 +139,8 @@ export function Permissions() {
                 {flag.name}
               </span>
               <span
-                className={`eyebrow col-start-3 pt-0.5 !text-[0.625rem] sm:col-start-5 sm:row-start-1 sm:text-right ${
-                  on ? "!text-lamp" : "!text-faint"
+                className={`eyebrow col-start-3 pt-0.5 sm:col-start-5 sm:row-start-1 sm:text-right ${
+                  on ? "text-lamp" : "text-faint"
                 }`}
               >
                 {state}

@@ -16,7 +16,7 @@ import {
 import { aggregatorRound, ratioAtTicks, roundPhase, ticksBetween, usdPerEurFromAnswer } from "@/lib/price";
 import { publishedBeforeClose } from "@/lib/session";
 import { BandGauge, type BandGaugeLive } from "./BandGauge";
-import { HookPending } from "./ui";
+import { HookPending, StatusNote } from "./ui";
 
 const FEE_OPEN = fmtFee(fuji.session.feeOpen);
 const FEE_PROTECTED = fmtFee(fuji.session.feeProtected);
@@ -122,7 +122,7 @@ function Countdown({ seconds }: { seconds: number | null }) {
           <span className="flap num text-[clamp(1.875rem,8.4vw,3.25rem)] font-medium text-paper">
             {flap.value}
           </span>
-          <span className="eyebrow mt-2 block !text-[0.5625rem] !tracking-[0.16em]">{flap.unit}</span>
+          <span className="eyebrow mt-2 block">{flap.unit}</span>
         </div>
       ))}
     </div>
@@ -145,7 +145,7 @@ const Muted = ({ children }: { children: ReactNode }) => (
 const Figure = ({ value, unit }: { value: string; unit: string }) => (
   <p className="num text-[1.625rem] leading-none font-medium text-paper">
     {value}
-    <span className="ml-2 text-[0.6875rem] font-normal text-dim">{unit}</span>
+    <span className="ml-2 text-[0.75rem] font-normal text-dim">{unit}</span>
   </p>
 );
 
@@ -242,7 +242,15 @@ function ReferenceCell({ live, now }: { live: Live; now: number | null }) {
 }
 
 function PoolCell({ live }: { live: Live }) {
-  if (!live.pool) return <Muted>{live.isError ? "Havuz okunamadı. Okuma yeniden deneniyor." : "Okunuyor…"}</Muted>;
+  if (!live.pool) {
+    return live.isError ? (
+      <StatusNote tone="error" title="Havuz okunamadı.">
+        <Muted>Okuma yeniden deneniyor.</Muted>
+      </StatusNote>
+    ) : (
+      <Muted>Okunuyor…</Muted>
+    );
+  }
   return (
     <>
       <Figure value={fmtRate(live.pool.usdPerEur)} unit="USD / EUR" />
@@ -308,10 +316,12 @@ function LatestRound({ board }: { board: Board }) {
   const { round, isError } = board.oracle;
 
   if (!round) {
-    return (
-      <p className="text-[0.8125rem] leading-relaxed text-dim">
-        {isError ? "Chainlink turu okunamadı. Okuma yeniden deneniyor." : "Okunuyor…"}
-      </p>
+    return isError ? (
+      <StatusNote tone="error" title="Chainlink turu okunamadı.">
+        <Muted>Okuma yeniden deneniyor.</Muted>
+      </StatusNote>
+    ) : (
+      <Muted>Okunuyor…</Muted>
     );
   }
 
@@ -321,7 +331,7 @@ function LatestRound({ board }: { board: Board }) {
     <>
       <p className="num text-[1.625rem] leading-none font-medium text-paper">
         {fmtRate(usdPerEurFromAnswer(round.answer, fuji.feed.decimals))}
-        <span className="ml-2 text-[0.6875rem] font-normal text-dim">USD / EUR</span>
+        <span className="ml-2 text-[0.75rem] font-normal text-dim">USD / EUR</span>
       </p>
       <dl className="num mt-3 space-y-1 text-[0.75rem] leading-snug text-dim">
         <div className="flex gap-2">
@@ -343,9 +353,9 @@ function LatestRound({ board }: { board: Board }) {
       </dl>
       {note ? <p className="mt-3 text-[0.8125rem] leading-relaxed text-dim">{note}</p> : null}
       {isError ? (
-        <p className="mt-2 text-[0.8125rem] leading-relaxed text-lamp">
-          Son okuma başarısız oldu; son bilinen tur gösteriliyor.
-        </p>
+        <StatusNote tone="error" title="Son okuma başarısız oldu." className="mt-3">
+          <Muted>Son bilinen tur gösteriliyor.</Muted>
+        </StatusNote>
       ) : null}
     </>
   );
@@ -414,7 +424,7 @@ export function StatusCard() {
                       <dd>
                         <span className="text-paper">{fmtUtcShort(ts)}</span>{" "}
                         <span className="text-dim">UTC</span>
-                        <span className="block text-[0.6875rem] text-faint">
+                        <span className="block text-[0.75rem] text-faint">
                           yerel saatinizle {fmtLocalShort(ts)}
                         </span>
                       </dd>
@@ -423,7 +433,7 @@ export function StatusCard() {
                 </dl>
               ) : (
                 <p className="num mt-2.5 text-[0.8125rem] leading-snug text-faint">
-                  Cuma 22:00 → Pazar 22:00 UTC
+                  Cuma 22:00 ile Pazar 22:00 UTC arası
                 </p>
               )}
             </div>

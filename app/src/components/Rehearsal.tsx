@@ -3,6 +3,8 @@
 import { useQuery } from "@tanstack/react-query";
 import { fuji } from "@/config/contracts";
 import { fmtNumber, fmtSigned, fmtUtcFull, shortHex } from "@/lib/format";
+import { ArrowRight } from "./icons";
+import { ExternalArrow } from "./ui";
 
 const SOURCE = `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/data/rehearsal.json`;
 
@@ -257,7 +259,7 @@ export function Rehearsal() {
 
   return (
     <div>
-      <dl className="cells overflow-hidden rounded-[6px] border border-rule sm:grid-cols-3">
+      <dl className="panel cells overflow-hidden sm:grid-cols-3">
         <div className="px-4 py-4">
           <dt className="eyebrow">HAFTA SONU</dt>
           <dd className="num mt-1.5 text-[1.375rem] leading-none text-paper">
@@ -284,7 +286,7 @@ export function Rehearsal() {
             <li key={row.ticks} className="px-4 py-3.5">
               <p className={`num text-[0.9375rem] font-medium ${isDemo ? "text-lamp" : "text-paper"}`}>
                 ±{fmtNumber(row.ticks)} tick
-                {isDemo ? <span className="ml-2 text-[0.6875rem] font-normal">demo ayarı</span> : null}
+                {isDemo ? <span className="ml-2 text-[0.75rem] font-normal">demo ayarı</span> : null}
               </p>
               <dl className="mt-2 space-y-1 text-[0.8125rem]">
                 {[
@@ -322,7 +324,7 @@ export function Rehearsal() {
                 <tr key={row.ticks} className="border-b border-rule last:border-b-0">
                   <th scope="row" className={`px-4 py-3 font-medium ${isDemo ? "text-lamp" : "text-paper"}`}>
                     ±{fmtNumber(row.ticks)}
-                    {isDemo ? <span className="ml-2 text-[0.6875rem] font-normal">demo ayarı</span> : null}
+                    {isDemo ? <span className="ml-2 text-[0.75rem] font-normal">demo ayarı</span> : null}
                   </th>
                   <td className="px-4 py-3 text-right text-paper">{fmtNumber(row.inBand)}</td>
                   <td className="px-4 py-3 text-right text-paper">{fmtNumber(row.correctiveOutside)}</td>
@@ -337,7 +339,7 @@ export function Rehearsal() {
       {data.refusedAt75 ? (
         <div className="mt-5">
           <h3 className="eyebrow">±{fmtNumber(demoWidth)} TICK&apos;TE REDDEDİLENLERİN PROFİLİ</h3>
-          <dl className="cells mt-2.5 grid-cols-2 overflow-hidden rounded-[6px] border border-rule sm:grid-cols-4">
+          <dl className="panel cells mt-2.5 grid-cols-2 overflow-hidden sm:grid-cols-4">
             <div className="px-4 py-3.5">
               <dt className="eyebrow">REDDEDİLİRDİ</dt>
               <dd className="num mt-1 text-[1.0625rem] text-paper">{fmtNumber(data.refusedAt75.count)}</dd>
@@ -397,9 +399,9 @@ export function Rehearsal() {
                   <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
                     <div className="flex flex-wrap items-baseline gap-2.5">
                       <span className="eyebrow">{step.toLocaleUpperCase("tr-TR")}</span>
-                      <span className={`eyebrow ${badge.lit ? "!text-lamp" : "!text-paper"}`}>{badge.text}</span>
+                      <span className={`eyebrow ${badge.lit ? "text-lamp" : "text-paper"}`}>{badge.text}</span>
                       {swap.logIndex !== null ? (
-                        <span className="num text-[0.6875rem] text-faint">log #{swap.logIndex}</span>
+                        <span className="num text-[0.75rem] text-faint">log #{swap.logIndex}</span>
                       ) : null}
                     </div>
                     <a
@@ -411,9 +413,7 @@ export function Rehearsal() {
                       aria-label={`${swap.tx} ana ağ işlemini Snowtrace'te aç`}
                     >
                       {shortHex(swap.tx, 10, 8)}
-                      <span aria-hidden="true" className="ml-1 text-faint">
-                        ↗
-                      </span>
+                      <ExternalArrow />
                     </a>
                   </div>
                   <p className="mt-1.5 text-[0.875rem] leading-relaxed text-paper">
@@ -422,7 +422,8 @@ export function Rehearsal() {
                       <>
                         {" · "}
                         <span className="num">
-                          {fmtNumber(swap.fromPrice, 6)} → {fmtNumber(swap.toPrice, 6)}
+                          {fmtNumber(swap.fromPrice, 6)} <ArrowRight className="icon-inline size-3.5" />
+                          <span className="sr-only">sonra</span> {fmtNumber(swap.toPrice, 6)}
                         </span>{" "}
                         <span className="text-dim">USDC/EURC</span>
                       </>
@@ -431,7 +432,8 @@ export function Rehearsal() {
                       {" "}
                       (yaklaşık{" "}
                       <span className="num">
-                        {fmtSigned(swap.fromTicks, 0)} → {fmtSigned(swap.toTicks, 0)} tick
+                        {fmtSigned(swap.fromTicks, 0)} <ArrowRight className="icon-inline size-3.5" />
+                        <span className="sr-only">sonra</span> {fmtSigned(swap.toTicks, 0)} tick
                       </span>
                       )
                     </span>
@@ -479,7 +481,7 @@ export function Rehearsal() {
         </div>
       ) : null}
 
-      <div className="num mt-5 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-[0.6875rem] text-faint">
+      <div className="num mt-5 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-[0.75rem] text-faint">
         {data.generatedAt !== null ? <span>dosya üretildi: {fmtUtcFull(data.generatedAt)} UTC</span> : null}
         {data.pool ? (
           <a
@@ -488,7 +490,8 @@ export function Rehearsal() {
             rel="noreferrer"
             className="link"
           >
-            Ana ağ PoolManager {shortHex(data.pool.manager, 6, 4)} ↗
+            Ana ağ PoolManager {shortHex(data.pool.manager, 6, 4)}
+            <ExternalArrow />
           </a>
         ) : null}
         {data.feed ? (
@@ -498,7 +501,8 @@ export function Rehearsal() {
             rel="noreferrer"
             className="link"
           >
-            Ana ağ Chainlink EUR/USD {shortHex(data.feed, 6, 4)} ↗
+            Ana ağ Chainlink EUR/USD {shortHex(data.feed, 6, 4)}
+            <ExternalArrow />
           </a>
         ) : null}
       </div>

@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import type { Address, Hex } from "viem";
 import { addressUrl, txUrl } from "@/config/contracts";
 import { shortHex } from "@/lib/format";
+import { ArrowUpRight, CircleAlert, CircleCheck, Info, Shield, type IconProps } from "./icons";
 
 /** A numbered page section: index and title in a left rail, content on the right. */
 export function Section({
@@ -21,7 +22,7 @@ export function Section({
     <section id={id} aria-labelledby={`${id}-title`} className="border-t border-rule">
       <div className="mx-auto grid max-w-[1180px] gap-x-10 gap-y-8 px-5 py-14 sm:px-8 lg:grid-cols-12 lg:py-20">
         <header className="lg:col-span-4">
-          <p className="eyebrow !text-lamp">{index}</p>
+          <p className="eyebrow text-lamp">{index}</p>
           <h2 id={`${id}-title`} className="section-title mt-3">
             {title}
           </h2>
@@ -46,11 +47,51 @@ export function HookPending({ children }: { children?: ReactNode }) {
   );
 }
 
-const ARROW = (
-  <span aria-hidden="true" className="ml-1 text-faint">
-    ↗
-  </span>
-);
+/** The mark after every link that opens the explorer in a new tab. */
+export const ExternalArrow = () => <ArrowUpRight className="icon-inline ml-1 size-3.5 text-faint" />;
+
+const ARROW = <ExternalArrow />;
+
+type Tone = "refused" | "error" | "ok" | "info";
+
+const TONE: Record<Tone, { word: string; Icon: (props: IconProps) => ReactNode; icon: string }> = {
+  // A refusal is the protection doing its job, so it is the one tone that may use amber.
+  refused: { word: "Reddedildi", Icon: Shield, icon: "text-lamp" },
+  error: { word: "Hata", Icon: CircleAlert, icon: "text-paper" },
+  ok: { word: "Tamam", Icon: CircleCheck, icon: "text-paper" },
+  info: { word: "Bilgi", Icon: Info, icon: "text-dim" },
+};
+
+/**
+ * An outcome: an icon and a sentence beside a rule. The tone is carried by the
+ * words and the icon as well as the rule, and the hidden word says it to a
+ * screen reader. It adds no live region; the caller's region announces it.
+ */
+export function StatusNote({
+  tone,
+  title,
+  children,
+  className = "",
+}: {
+  tone: Tone;
+  title: ReactNode;
+  children?: ReactNode;
+  className?: string;
+}) {
+  const { word, Icon, icon } = TONE[tone];
+  return (
+    <div className={`note ${className}`} data-tone={tone}>
+      <p className="flex items-start gap-2 text-[0.875rem] leading-snug font-medium text-paper">
+        <Icon className={`mt-0.5 size-4 ${icon}`} />
+        <span>
+          <span className="sr-only">{word}: </span>
+          {title}
+        </span>
+      </p>
+      {children ? <div className="mt-2">{children}</div> : null}
+    </div>
+  );
+}
 
 /**
  * An address linked to the explorer. `roomy` shows all 42 characters from the

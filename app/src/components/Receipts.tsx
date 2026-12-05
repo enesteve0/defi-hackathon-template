@@ -32,7 +32,7 @@ export function Receipts() {
           key={`${receipt.txHash}-${index}`}
           className="grid grid-cols-[minmax(0,1fr)] gap-x-5 gap-y-1.5 px-4 py-4 sm:grid-cols-[9.5rem_minmax(0,1fr)_auto] sm:items-baseline sm:px-5"
         >
-          <span className="eyebrow !text-lamp">{KIND_LABEL[receipt.kind]}</span>
+          <span className="eyebrow text-lamp">{KIND_LABEL[receipt.kind]}</span>
           {/* The description comes from deployments/fuji.json, in the page's language. */}
           <span className="text-[0.9375rem] leading-snug [overflow-wrap:anywhere] text-paper">
             {receipt.what}

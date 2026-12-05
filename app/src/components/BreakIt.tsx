@@ -16,22 +16,32 @@ import {
 import { largestPassing, quoteExactIn, type LargestPassingResult, type Quote } from "@/lib/quote";
 import { RefusalNote } from "./Refusal";
 import { SwapFields, useSwapForm } from "./SwapForm";
-import { HookPending } from "./ui";
+import { HookPending, StatusNote } from "./ui";
 
 const PRESETS = ["0,5", "2", "10"];
 const SEARCH_CALLS = 12;
 
+/** The search can fail on the network after the refusal itself was read; the refusal still stands. */
+type SearchOutcome = LargestPassingResult | { status: "search-failed" };
+
 type Preview =
   | { state: "idle" }
   | { state: "loading" }
-  | { state: "failed" }
+  | { state: "failed"; zeroForOne: boolean; amountIn: bigint }
   | {
       state: "done";
       quote: Quote;
       zeroForOne: boolean;
+      amountIn: bigint;
       /** `undefined` while the search runs. */
-      largest?: LargestPassingResult;
+      largest?: SearchOutcome;
     };
+
+/** A finished result is shown only while the form still holds the inputs it answers. */
+function freshFor(preview: Preview, zeroForOne: boolean, amountIn: bigint | null): Preview {
+  if (preview.state !== "done" && preview.state !== "failed") return preview;
+  return preview.zeroForOne === zeroForOne && preview.amountIn === amountIn ? preview : { state: "idle" };
+}
 
 /** Format an exact token base-unit amount for the Turkish decimal input field without rounding up. */
 function toInputAmount(amount: bigint, decimals: number): string {
@@ -62,9 +72,11 @@ function PreviewResult({
   if (preview.state === "loading") return <p className="num text-[0.8125rem] text-dim">Soruluyor…</p>;
   if (preview.state === "failed") {
     return (
-      <p className="text-[0.9375rem] leading-relaxed text-paper">
-        Fuji RPC ucuna ulaşılamadı. Bu bir ret değildir; birazdan yeniden deneyin.
-      </p>
+      <StatusNote tone="error" title="Fuji RPC ucuna ulaşılamadı.">
+        <p className="text-[0.875rem] leading-relaxed text-dim">
+          Bu bir ret değildir; birazdan yeniden deneyin.
+        </p>
+      </StatusNote>
     );
   }
 
@@ -81,7 +93,7 @@ function PreviewResult({
           <div className="mt-4">
             <button
               type="button"
-              className="chip num"
+              className="btn btn-quiet btn-sm"
               onClick={() => onTryExactAmount(preview.zeroForOne, 2_000_000n, sell.decimals)}
             >
               2 {sell.symbol} ile bandı dene
@@ -94,6 +106,11 @@ function PreviewResult({
             {largest === undefined ? (
               <p className="num mt-2 text-[0.8125rem] text-dim">
                 Aranıyor… (en çok {SEARCH_CALLS} çağrı)
+              </p>
+            ) : largest.status === "search-failed" ? (
+              <p className="mt-2 text-[0.875rem] leading-relaxed text-dim">
+                Ağ hatası yüzünden arama yarıda kaldı. Yukarıdaki ret geçerlidir; birazdan yeniden
+                önizleyin.
               </p>
             ) : largest.status === "none-in-direction" ? (
               <p className="mt-2 text-[0.875rem] leading-relaxed text-paper">
@@ -118,7 +135,7 @@ function PreviewResult({
                   </p>
                   <button
                     type="button"
-                    className="chip num"
+                    className="btn btn-quiet btn-sm"
                     onClick={() => onTryExactAmount(preview.zeroForOne, largest.amountIn, sell.decimals)}
                   >
                     Bu tutarı önizle
@@ -160,9 +177,8 @@ function PreviewResult({
   const end = endSqrt ? usdPerEurFromSqrtX96(endSqrt) : null;
 
   return (
-    <div>
-      <p className="num text-[0.8125rem] text-paper">Takas geçer</p>
-      <p className="num mt-2 text-[1.5rem] leading-tight text-paper">
+    <StatusNote tone="ok" title="Takas geçer">
+      <p className="num text-[1.5rem] leading-tight text-paper">
         {fmtToken(quote.amountOut, buy.decimals)} <span className="text-[0.75rem] text-dim">{buy.symbol}</span>
       </p>
       <p className="mt-1.5 text-[0.8125rem] leading-relaxed text-dim">
@@ -189,7 +205,7 @@ function PreviewResult({
           görmek için Cuma 22:00 UTC&apos;den sonra deneyin.
         </p>
       ) : null}
-    </div>
+    </StatusNote>
   );
 }
 
@@ -203,6 +219,7 @@ export function BreakIt() {
 
   const live = board.chain;
   const isOpen = live?.reference.state === "none";
+  const shown = freshFor(preview, form.zeroForOne, form.amountIn);
 
   async function run(override?: { zeroForOne: boolean; amountIn: bigint }) {
     const zeroForOne = override ? override.zeroForOne : form.zeroForOne;
@@ -214,7 +231,7 @@ export function BreakIt() {
     try {
       const quote = await quoteExactIn(client, zeroForOne, amountIn);
       if (request.current !== id) return;
-      setPreview({ state: "done", quote, zeroForOne });
+      setPreview({ state: "done", quote, zeroForOne, amountIn });
       if (!quote.ok && quote.refusal.kind === "outside-band") {
         const directionImpossible = isDirectionBlockedByBand(
           quote.refusal.startPrice,
@@ -234,16 +251,22 @@ export function BreakIt() {
                 live.feePips,
               )
             : null;
-        const largest = await largestPassing(client, zeroForOne, amountIn, {
-          maxCalls: SEARCH_CALLS,
-          hint,
-          directionImpossible,
-        });
+        // A network error here must not replace the refusal already on screen.
+        let largest: SearchOutcome;
+        try {
+          largest = await largestPassing(client, zeroForOne, amountIn, {
+            maxCalls: SEARCH_CALLS,
+            hint,
+            directionImpossible,
+          });
+        } catch {
+          largest = { status: "search-failed" };
+        }
         if (request.current !== id) return;
-        setPreview({ state: "done", quote, zeroForOne, largest });
+        setPreview({ state: "done", quote, zeroForOne, amountIn, largest });
       }
     } catch {
-      if (request.current === id) setPreview({ state: "failed" });
+      if (request.current === id) setPreview({ state: "failed", zeroForOne, amountIn });
     }
   }
 
@@ -268,7 +291,7 @@ export function BreakIt() {
           className="btn mt-6 w-full"
           disabled={!pool || form.amountIn === null || preview.state === "loading"}
         >
-          Önizle
+          {preview.state === "loading" ? "Önizleniyor…" : "Önizle"}
         </button>
         <p className="mt-3 text-[0.8125rem] leading-relaxed text-dim">
           {form.sell.symbol} satıp {form.buy.symbol} alırsınız. Önizleme hiçbir işlem göndermez.
@@ -278,10 +301,10 @@ export function BreakIt() {
 
       <div className="panel flex min-w-0 flex-col p-5 sm:p-6">
         <h3 className="eyebrow">ÖNİZLEME</h3>
-        <div className="mt-2.5" aria-live="polite">
+        <div className="mt-2.5" aria-live="polite" aria-busy={preview.state === "loading"}>
           {pool ? (
             <PreviewResult
-              preview={preview}
+              preview={shown}
               live={live}
               isOpen={isOpen}
               onTryExactAmount={handleTryExactAmount}

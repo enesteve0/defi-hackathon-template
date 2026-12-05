@@ -17,7 +17,7 @@ import { fmtFee, fmtToken, shortHex } from "@/lib/format";
 import { quoteExactIn, refusalOf, type Refusal } from "@/lib/quote";
 import { RefusalNote } from "./Refusal";
 import { SwapFields, useSwapForm } from "./SwapForm";
-import { AddressLink, HookPending, TxLink } from "./ui";
+import { AddressLink, HookPending, StatusNote, TxLink } from "./ui";
 import { WithdrawalPreview } from "./WithdrawalPreview";
 
 const PRESETS = ["0,1", "0,5", "2"];
@@ -50,7 +50,7 @@ function messageOf(error: unknown): string {
 function Swap() {
   const form = useSwapForm();
   const { address, chainId, isConnected } = useAccount();
-  const { connectors, connect, isPending: isConnecting, error: connectError } = useConnect();
+  const { connectors, connect, isPending: isConnecting, error: connectError, variables: connecting } = useConnect();
   const { disconnect } = useDisconnect();
   const { switchChain, isPending: isSwitching } = useSwitchChain();
   const client = usePublicClient({ chainId: chain.id });
@@ -160,18 +160,24 @@ function Swap() {
             <button
               key={connector.uid}
               type="button"
-              className="btn"
+              className="btn btn-quiet"
               disabled={isConnecting}
               onClick={() => connect({ connector, chainId: chain.id })}
             >
-              {connector.id === "injected" ? "Cüzdan bağla" : `${connector.name} ile bağlan`}
+              {isConnecting && connecting?.connector === connector
+                ? "Bağlanıyor…"
+                : connector.id === "injected"
+                  ? "Cüzdan bağla"
+                  : `${connector.name} ile bağlan`}
             </button>
           ))}
         </div>
         {connectError ? (
-          <p className="mt-3 text-[0.8125rem] leading-relaxed text-lamp">
-            Bağlanılamadı. Tarayıcıda Core ya da MetaMask eklentisinin kurulu ve açık olduğundan emin olun.
-          </p>
+          <StatusNote tone="error" title="Bağlanılamadı." className="mt-4">
+            <p className="text-[0.8125rem] leading-relaxed text-dim">
+              Tarayıcıda Core ya da MetaMask eklentisinin kurulu ve açık olduğundan emin olun.
+            </p>
+          </StatusNote>
         ) : null}
       </div>
     );
@@ -183,7 +189,7 @@ function Swap() {
         <p className="num text-[0.75rem] text-paper" title={address}>
           {shortHex(address, 8, 6)}
         </p>
-        <button type="button" className="chip num" onClick={() => disconnect()}>
+        <button type="button" className="btn btn-quiet btn-sm" onClick={() => disconnect()}>
           Bağlantıyı kes
         </button>
       </div>
@@ -199,7 +205,7 @@ function Swap() {
             disabled={isSwitching}
             onClick={() => switchChain({ chainId: chain.id })}
           >
-            Fuji&apos;ye geç
+            {isSwitching ? "Ağ değiştiriliyor…" : "Fuji'ye geç"}
           </button>
         </div>
       ) : (
@@ -248,13 +254,10 @@ function Swap() {
           </p>
         ) : null}
         {flow.step === "refused" ? <RefusalNote refusal={flow.refusal} /> : null}
-        {flow.step === "error" ? (
-          <p className="text-[0.875rem] leading-relaxed text-lamp">{flow.message}</p>
-        ) : null}
+        {flow.step === "error" ? <StatusNote tone="error" title={flow.message} /> : null}
         {flow.step === "done" ? (
-          <div className="border-t border-rule pt-4">
-            <p className="num text-[0.8125rem] text-paper">Takas zincire yazıldı</p>
-            <dl className="num mt-2.5 space-y-1.5 text-[0.75rem]">
+          <StatusNote tone="ok" title="Takas zincire yazıldı">
+            <dl className="num space-y-1.5 text-[0.75rem]">
               {flow.amountOut !== null ? (
                 <div className="flex gap-2">
                   <dt className="text-faint">alınan</dt>
@@ -276,7 +279,7 @@ function Swap() {
                 </dd>
               </div>
             </dl>
-          </div>
+          </StatusNote>
         ) : null}
       </div>
     </div>
@@ -286,6 +289,8 @@ function Swap() {
 /** Real swap through the organizers' router, and where liquidity removal is recorded. */
 export function WalletActions() {
   const withdrawals = fuji.receipts.filter((receipt) => receipt.kind === "withdraw");
+  // One amber action per section: the wallet-free withdrawal preview until a wallet is connected.
+  const { isConnected } = useAccount();
 
   return (
     <div className="grid gap-5 md:grid-cols-2">
@@ -328,7 +333,7 @@ export function WalletActions() {
           ) : null}
         </dl>
         {pool && fuji.pool.positionTokenId !== null && (
-          <WithdrawalPreview pool={pool} tokenId={fuji.pool.positionTokenId} />
+          <WithdrawalPreview pool={pool} tokenId={fuji.pool.positionTokenId} primary={!isConnected} />
         )}
         <div className="mt-6">
           {!pool ? (

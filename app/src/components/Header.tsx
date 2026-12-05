@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import { addressUrl, fuji } from "@/config/contracts";
 import { fmtFee } from "@/lib/format";
+import { ArrowUpRight, Check } from "./icons";
 
 const NAV_ITEMS = [
   { href: "#durum", index: "01", label: "Durum" },
@@ -26,9 +27,11 @@ export function Header() {
               href={`${addressUrl(fuji.hook.address)}#code`}
               target="_blank"
               rel="noreferrer"
-              className="eyebrow link !no-underline hover:!text-lamp"
+              className="eyebrow link inline-flex items-center gap-1.5 no-underline hover:text-lamp"
             >
-              ✓ DOĞRULANMIŞ KANCA ↗
+              <Check className="size-3.5" />
+              DOĞRULANMIŞ KANCA
+              <ArrowUpRight className="size-3.5 text-faint" />
             </a>
           ) : null}
           <p className="eyebrow flex items-center gap-2 whitespace-nowrap">

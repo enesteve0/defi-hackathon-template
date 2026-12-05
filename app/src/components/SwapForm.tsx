@@ -3,6 +3,7 @@
 import { useId, useState } from "react";
 import { parseUnits } from "viem";
 import { fuji, type Token } from "@/config/contracts";
+import { ArrowRight } from "./icons";
 
 /** Digits with at most one decimal comma and six decimals (both tokens have 6). */
 function cleanAmount(input: string): string {
@@ -59,11 +60,23 @@ export function SwapFields({ form, presets }: { form: SwapFormState; presets: st
       <fieldset>
         <legend className="eyebrow">YÖN</legend>
         <div className="seg num mt-2.5 text-[0.8125rem]">
-          <button type="button" aria-pressed={form.zeroForOne} onClick={() => form.setZeroForOne(true)}>
-            {usdc.symbol} → {eurc.symbol}
+          <button
+            type="button"
+            className="inline-flex items-center justify-center gap-2"
+            aria-pressed={form.zeroForOne}
+            aria-label={`${usdc.symbol} sat, ${eurc.symbol} al`}
+            onClick={() => form.setZeroForOne(true)}
+          >
+            {usdc.symbol} <ArrowRight className="size-3.5" /> {eurc.symbol}
           </button>
-          <button type="button" aria-pressed={!form.zeroForOne} onClick={() => form.setZeroForOne(false)}>
-            {eurc.symbol} → {usdc.symbol}
+          <button
+            type="button"
+            className="inline-flex items-center justify-center gap-2"
+            aria-pressed={!form.zeroForOne}
+            aria-label={`${eurc.symbol} sat, ${usdc.symbol} al`}
+            onClick={() => form.setZeroForOne(false)}
+          >
+            {eurc.symbol} <ArrowRight className="size-3.5" /> {usdc.symbol}
           </button>
         </div>
       </fieldset>

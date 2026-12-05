@@ -5,7 +5,7 @@ import { BaseError, ContractFunctionRevertedError, type PublicClient } from "vie
 import { usePublicClient } from "wagmi";
 import { chain, fuji, hookAbi, poolIdOf, positionManagerAbi, type Pool } from "@/config/contracts";
 import { demoWithdrawalPlan } from "@/lib/withdrawal";
-import { AddressLink } from "./ui";
+import { AddressLink, StatusNote } from "./ui";
 
 async function previewWithdrawal(client: PublicClient, pool: Pool, tokenId: bigint) {
   const block = await client.getBlock({ blockTag: "latest" });
@@ -41,7 +41,11 @@ async function previewWithdrawal(client: PublicClient, pool: Pool, tokenId: bigi
   return { kind: "passed", block: block.number, amount: plan.amount, owner, isProtected } as const;
 }
 
-export function WithdrawalPreview({ pool, tokenId }: { pool: Pool; tokenId: bigint }) {
+/**
+ * `primary` makes this the section's amber action. It is, while no wallet is
+ * connected: then it is the one thing a visitor can do here without a wallet.
+ */
+export function WithdrawalPreview({ pool, tokenId, primary }: { pool: Pool; tokenId: bigint; primary: boolean }) {
   const client = usePublicClient({ chainId: chain.id });
   const preview = useMutation({
     retry: false,
@@ -56,25 +60,52 @@ export function WithdrawalPreview({ pool, tokenId }: { pool: Pool; tokenId: bigi
 
   return (
     <div className="mt-6 border-t border-rule pt-4">
-      <button type="button" className="btn" disabled={!client || preview.isPending} onClick={() => preview.mutate()}>
+      <button
+        type="button"
+        className={primary ? "btn" : "btn btn-quiet"}
+        disabled={!client || preview.isPending}
+        onClick={() => preview.mutate()}
+      >
         {preview.isPending ? "Çekim deneniyor…" : "%10 çekimi önizle"}
       </button>
       <p className="mt-2 text-[0.8125rem] text-dim">
         Pozisyon sahibinin hesabından kalan likiditenin onda birini çekmeyi Fuji’de simüle eder. Cüzdan veya imza gerekmez.
       </p>
-      <div aria-live="polite" className="mt-2 text-[0.875rem] text-paper">
+      <div aria-live="polite" aria-busy={preview.isPending} className="mt-3 text-[0.875rem] text-paper">
         {result?.kind === "passed" && (
-          <p>
-            Çekim simülasyonu geçti. Blok {result.block.toLocaleString("tr-TR")} · {result.isProtected ? "koruma devrede" : "açık seans"}.
-            {" "}Pozisyon sahibinin adresi <AddressLink address={result.owner} />.
-            {" "}Deneme {result.amount.toLocaleString("tr-TR")} likidite birimiyle yapıldı. Token aktarılmadı.
-          </p>
+          <StatusNote
+            tone="ok"
+            title={
+              <>
+                Çekim simülasyonu geçti. Blok {result.block.toLocaleString("tr-TR")} ·{" "}
+                {result.isProtected ? "koruma devrede" : "açık seans"}.
+              </>
+            }
+          >
+            <p className="text-[0.875rem] leading-relaxed text-dim">
+              Pozisyon sahibinin adresi <AddressLink address={result.owner} />. Deneme{" "}
+              {result.amount.toLocaleString("tr-TR")} likidite birimiyle yapıldı. Token aktarılmadı.
+            </p>
+          </StatusNote>
         )}
-        {result?.kind === "too-small" && <p>Bu pozisyonda %10 çekim için yeterli likidite kalmamış.</p>}
-        {result?.kind === "different-pool" && <p>Bu pozisyon başka bir havuza ait. Demo havuzunun kaydını kontrol edin.</p>}
-        {preview.isError && <p>{reverted
-          ? "Pozisyon okunurken veya çekim denenirken sözleşme çağrısı geri döndü."
-          : "Fuji verisi alınamadı. Yeniden deneyin."}</p>}
+        {result?.kind === "too-small" && (
+          <StatusNote tone="info" title="Bu pozisyonda %10 çekim için yeterli likidite kalmamış." />
+        )}
+        {result?.kind === "different-pool" && (
+          <StatusNote tone="error" title="Bu pozisyon başka bir havuza ait.">
+            <p className="text-[0.875rem] leading-relaxed text-dim">Demo havuzunun kaydını kontrol edin.</p>
+          </StatusNote>
+        )}
+        {preview.isError && (
+          <StatusNote
+            tone="error"
+            title={
+              reverted
+                ? "Pozisyon okunurken veya çekim denenirken sözleşme çağrısı geri döndü."
+                : "Fuji verisi alınamadı. Yeniden deneyin."
+            }
+          />
+        )}
       </div>
     </div>
   );
