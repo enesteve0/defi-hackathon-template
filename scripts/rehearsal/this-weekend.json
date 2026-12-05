@@ -1,0 +1,243 @@
+{
+  "generatedAt": "2026-12-05T07:15:07.636Z",
+  "chainId": 43114,
+  "pool": {
+    "id": "0x921cf0c62ffa5d194fd9af7b02804109b267f6f12952cdc9b7299d965cdd3592",
+    "manager": "0x06380c0e0912312b5150364b9dc4542ba0dbbc85",
+    "feeBps": 30,
+    "tickSpacing": 60
+  },
+  "feed": "0x192f2DBA961Bb0277520C082d6bfa87D5961333E",
+  "method": "The closure that contains the head block, from Friday 17:00 New York time to the head block, or to Sunday 17:00 New York time when it is over. Labels as in the nine-weekend rehearsal. A snapshot: run the command again for the current state.",
+  "headBlock": 102266126,
+  "asOf": "2026-12-05T07:14:50.000Z",
+  "widths": [
+    {
+      "ticks": 50,
+      "inBand": 14,
+      "correctiveOutside": 3,
+      "refused": 2
+    },
+    {
+      "ticks": 75,
+      "inBand": 14,
+      "correctiveOutside": 3,
+      "refused": 2
+    },
+    {
+      "ticks": 100,
+      "inBand": 14,
+      "correctiveOutside": 3,
+      "refused": 2
+    },
+    {
+      "ticks": 300,
+      "inBand": 18,
+      "correctiveOutside": 0,
+      "refused": 1
+    }
+  ],
+  "weekend": {
+    "start": "2026-12-04T22:00:00.000Z",
+    "end": "2026-12-05T07:14:50.000Z",
+    "referenceRound": "4592",
+    "referencePrice": 1.0827,
+    "preWindowBlock": 102226942,
+    "lastWindowBlock": 102266125,
+    "swaps": 19,
+    "usdcVolume": 2346.433545,
+    "at75": {
+      "inBand": 14,
+      "correctiveOutside": 3,
+      "refused": 2
+    },
+    "maxAbsDeviationTicks": 302
+  },
+  "refusedAt75": {
+    "count": 2,
+    "medianUsdc": 544.269409,
+    "under100Usdc": 0,
+    "followedByCorrectingSwapWithin60s": 1
+  },
+  "swaps": [
+    {
+      "time": "2026-12-04T22:46:42.000Z",
+      "block": 102230152,
+      "tx": "0xce7b064b3f1178c3dd420ade3489bc271693c4a2babe81ee26a090dfb0e0fd4f",
+      "usdc": 639.16316,
+      "fromTicks": -24,
+      "toTicks": -302,
+      "label": "refused"
+    },
+    {
+      "time": "2026-12-04T22:46:48.000Z",
+      "block": 102230153,
+      "tx": "0xda625ace517c40d6f025208709c7a7a6cf76997901063cbf92dd0a7959c0284e",
+      "usdc": 205.944005,
+      "fromTicks": -302,
+      "toTicks": -222,
+      "label": "correctiveOutside"
+    },
+    {
+      "time": "2026-12-04T22:50:40.000Z",
+      "block": 102230194,
+      "tx": "0x60d98c671d5d0a78ea3e49bc1049ea77cb04f9476c9fb784a57509bc486c529f",
+      "usdc": 329.188995,
+      "fromTicks": -222,
+      "toTicks": -105,
+      "label": "correctiveOutside"
+    },
+    {
+      "time": "2026-12-04T22:56:45.000Z",
+      "block": 102230643,
+      "tx": "0xa1454e753e0cc5e9670cb8b89e327f0811036b5a2ff5ef1b7a0b4f55e86ebf51",
+      "usdc": 106.838401,
+      "fromTicks": -105,
+      "toTicks": -20,
+      "label": "inBand"
+    },
+    {
+      "time": "2026-12-04T23:11:08.000Z",
+      "block": 102231475,
+      "tx": "0xe2d2ac1916ab3ca58bc41af3246ea1115f5b3bed220031739a968af88f8c28fd",
+      "usdc": 449.375658,
+      "fromTicks": -20,
+      "toTicks": -226,
+      "label": "refused"
+    },
+    {
+      "time": "2026-12-04T23:14:10.000Z",
+      "block": 102231713,
+      "tx": "0x0cecb2057701a99800edebc5133e7e0f68149c852eb41ceae8e5123c4a2ea4d1",
+      "usdc": 322.788043,
+      "fromTicks": -226,
+      "toTicks": -112,
+      "label": "correctiveOutside"
+    },
+    {
+      "time": "2026-12-04T23:15:03.000Z",
+      "block": 102231773,
+      "tx": "0x81f37f5e4ff057563a5089c212be932b7b1881c5f269721e2105157286a92401",
+      "usdc": 108.719709,
+      "fromTicks": -112,
+      "toTicks": -33,
+      "label": "inBand"
+    },
+    {
+      "time": "2026-12-04T23:19:16.000Z",
+      "block": 102232095,
+      "tx": "0x90d960513cce0341ba1b977c87029b9b29471d2197dc3b5ad32085949dcb5dfc",
+      "usdc": 59.404277,
+      "fromTicks": -33,
+      "toTicks": 14,
+      "label": "inBand"
+    },
+    {
+      "time": "2026-12-04T23:34:56.000Z",
+      "block": 102233318,
+      "tx": "0x3fe34b08024065dc4294c65c7fa85a076e43355a74fa67a268ebc54e18f440d7",
+      "usdc": 37.261639,
+      "fromTicks": 14,
+      "toTicks": -15,
+      "label": "inBand"
+    },
+    {
+      "time": "2026-12-04T23:35:13.000Z",
+      "block": 102233343,
+      "tx": "0xc9c240823132da29d9629ec810d4fdfc48530c371d4b2e7beb5f2342d50b3568",
+      "usdc": 21.601149,
+      "fromTicks": -15,
+      "toTicks": 2,
+      "label": "inBand"
+    },
+    {
+      "time": "2026-12-04T23:43:13.000Z",
+      "block": 102233976,
+      "tx": "0x061dd8c2df09adbf554a0a54961c15b90861ee9d2f61111b70762722cffcf78f",
+      "usdc": 0.588203,
+      "fromTicks": 2,
+      "toTicks": 2,
+      "label": "inBand"
+    },
+    {
+      "time": "2026-12-04T23:45:33.000Z",
+      "block": 102234167,
+      "tx": "0x9017a3f08fcd312b0aa6f62ce1001d87977cc3496e85b288f6b746eef56ce4d6",
+      "usdc": 0.576788,
+      "fromTicks": 2,
+      "toTicks": 3,
+      "label": "inBand"
+    },
+    {
+      "time": "2026-12-04T23:50:28.000Z",
+      "block": 102234566,
+      "tx": "0xb05b9340f4647a85450e672ed388fd92a01ce0afdd5e80c3ce636307bff25f82",
+      "usdc": 0.418146,
+      "fromTicks": 3,
+      "toTicks": 3,
+      "label": "inBand"
+    },
+    {
+      "time": "2026-12-04T23:50:49.000Z",
+      "block": 102234596,
+      "tx": "0xdec28a934ec16a3328035a7e779f64e1699f60c431eb904d86f86944086e6379",
+      "usdc": 5.092655,
+      "fromTicks": 3,
+      "toTicks": 7,
+      "label": "inBand"
+    },
+    {
+      "time": "2026-12-04T23:58:07.000Z",
+      "block": 102235127,
+      "tx": "0xaab00523373c717c36cb0702c91689d1f38eb6c2974c98216ee032548389216f",
+      "usdc": 35.309334,
+      "fromTicks": 7,
+      "toTicks": 41,
+      "label": "inBand"
+    },
+    {
+      "time": "2026-12-05T01:09:31.000Z",
+      "block": 102240517,
+      "tx": "0x35c964b965fb1991ab64c36e125f1339082f4b1c88ba66365a6c9313d2abb2ff",
+      "usdc": 22.896181,
+      "fromTicks": 41,
+      "toTicks": 18,
+      "label": "inBand"
+    },
+    {
+      "time": "2026-12-05T01:35:26.000Z",
+      "block": 102242496,
+      "tx": "0xb38daea5157d976267991107e296e0a4f43284907a39c2ca2b3486cd23cb712b",
+      "usdc": 0.894315,
+      "fromTicks": 18,
+      "toTicks": 18,
+      "label": "inBand"
+    },
+    {
+      "time": "2026-12-05T04:25:11.000Z",
+      "block": 102254734,
+      "tx": "0xb0d40e5453a1688de4a6fb0bab7c3cb8640b06fdf404a2dec947d61adafaba85",
+      "usdc": 0.329896,
+      "fromTicks": 18,
+      "toTicks": 18,
+      "label": "inBand"
+    },
+    {
+      "time": "2026-12-05T04:36:49.000Z",
+      "block": 102255552,
+      "tx": "0x3db4d38f990bedb1f1760f39d7a5b06baa325b61e2468f6a9352e8dc11b5b461",
+      "usdc": 0.042991,
+      "fromTicks": 18,
+      "toTicks": 18,
+      "label": "inBand"
+    }
+  ],
+  "caveats": [
+    "These are labels on observed pre- and post-swap states of swaps that settled on a pool without the hook.",
+    "With a live hook, prices, fees and trader behaviour would differ.",
+    "The counts say nothing about LP profit or loss or about money saved.",
+    "The sample covers one thin pool.",
+    "The tested widths describe this sample and give no recommendation.",
+    "These data do not show that weekends are worse than weekdays."
+  ]
+}

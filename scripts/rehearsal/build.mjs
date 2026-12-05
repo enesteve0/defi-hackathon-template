@@ -32,6 +32,7 @@ const REQUEST_ATTEMPTS = 6;
 const OUTPUT_DIR = new URL('../../app/public/data/', import.meta.url);
 const OUTPUT = new URL('rehearsal.json', OUTPUT_DIR);
 const WEEKDAY_OUTPUT = new URL('weekday-control.json', import.meta.url);
+const THIS_WEEKEND_OUTPUT = new URL('this-weekend.json', import.meta.url);
 
 const METHOD = 'Each weekend uses the last Chainlink EUR/USD round before the close. The rehearsal applies the inward-rounded price bounds to the exact pre-swap and post-swap sqrtPriceX96 from StateView and ordered Swap events. Whole ticks are displayed for context.';
 const CAVEATS = [
@@ -66,6 +67,19 @@ function studyWindows(weekdayControl) {
     }
   }
   return windows;
+}
+
+// The closure that contains the head block, or the latest finished one. It ends at the head block while it is still running.
+function currentWeekend(headTime) {
+  const head = new Date(headTime * 1_000);
+  const today = Date.UTC(head.getUTCFullYear(), head.getUTCMonth(), head.getUTCDate());
+  for (let back = 0; back < 8; back++) {
+    const date = today - back * DAY_MS;
+    if (new Date(date).getUTCDay() !== 5) continue;
+    const start = newYorkTime(date, 17);
+    if (start < headTime) return { start, end: Math.min(newYorkTime(date + 2 * DAY_MS, 17), headTime) };
+  }
+  throw new Error('No Friday close before the head block');
 }
 
 function iso(seconds) {
@@ -320,7 +334,10 @@ async function writeDataset(dataset, output) {
 async function main() {
   const args = process.argv.slice(2);
   const weekdayControl = args.length === 1 && args[0] === '--weekday-control';
-  if (args.length && !weekdayControl) throw new Error('Usage: node scripts/rehearsal/build.mjs [--weekday-control]');
+  const thisWeekend = args.length === 1 && args[0] === '--this-weekend';
+  if (args.length && !weekdayControl && !thisWeekend) {
+    throw new Error('Usage: node scripts/rehearsal/build.mjs [--weekday-control | --this-weekend]');
+  }
   const [chainId, head, genesis] = await Promise.all([rpc('eth_chainId'), blockAt('latest'), blockAt('0x0')]);
   if (Number(chainId) !== CHAIN_ID) throw new Error(`Expected chain ${CHAIN_ID}, received ${chainId}`);
 
@@ -330,7 +347,8 @@ async function main() {
   const closest = { gap: Infinity };
   let followedTotal = 0;
   let lower = genesis;
-  const windows = studyWindows(weekdayControl);
+  let listed = [];
+  const windows = thisWeekend ? [currentWeekend(head.time)] : studyWindows(weekdayControl);
   for (const [i, { start, end }] of windows.entries()) {
     const before = await blockBefore(start, lower, head);
     const last = await blockBefore(end, before, head);
@@ -340,6 +358,7 @@ async function main() {
       readSwaps(before.number + 1, last.number, start, end),
     ]);
     const summary = summarizeWindow(swaps, opening, reference, widths, refusedAmounts, closest);
+    if (thisWeekend) listed = swaps;
     const { at75, maxAbsDeviationTicks, usdcVolume, followedWithin60s } = summary;
     followedTotal += followedWithin60s;
     observations.push({
@@ -359,7 +378,17 @@ async function main() {
     second: exampleSwap(closest.second, 'corrective-outside'),
   } : null;
   const metadata = { generatedAt: new Date().toISOString(), chainId: CHAIN_ID, pool: POOL, feed: FEED };
-  if (weekdayControl) {
+  if (thisWeekend) {
+    await writeDataset({
+      ...metadata, method: 'The closure that contains the head block, from Friday 17:00 New York time to the head block, or to Sunday 17:00 New York time when it is over. Labels as in the nine-weekend rehearsal. A snapshot: run the command again for the current state.',
+      headBlock: head.number, asOf: iso(head.time), widths, weekend: observations[0], refusedAt75,
+      swaps: listed.map((swap) => ({
+        time: iso(swap.time), block: swap.block, tx: swap.tx, usdc: usdc(swap.microUsdc),
+        fromTicks: swap.from, toTicks: swap.to, label: swap.label,
+      })),
+      caveats: CAVEATS,
+    }, THIS_WEEKEND_OUTPUT);
+  } else if (weekdayControl) {
     await writeDataset({
       ...metadata, method: 'Two 48-hour windows per week beginning at 00:00 New York time on Monday and Wednesday. Each holds the last pre-window Chainlink observation fixed for comparison. The actual open-session hook applies no band after a qualifying post-open round.',
       widths, windows: observations, caveats: CAVEATS,

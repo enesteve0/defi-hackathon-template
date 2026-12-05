@@ -27,3 +27,7 @@ At ±75 ticks, 34 of 214 weekend swaps (15.9%) and 305 of 1,457 weekday swaps (2
 For each weekend the script pairs the last answer strictly before Friday's cutoff with the first at or after Sunday's cutoff. It checks the adjacent rounds at each boundary and accounts for the proxy's aggregator change. Distances are absolute log price changes in units of one tick, where a tick has a price ratio of 1.0001.
 
 The 245 consecutive weekends from 25 March 2022 through 29 November 2026 had a median gap of 14.79 ticks and a 90th percentile of 29.64 ticks (nearest rank). One gap exceeded 75 ticks. On 31 January to 2 February 2025 the feed moved from 1.03678 to 1.02490 USD per EUR, a gap of 115.25 ticks. At the slowest reopening the first report arrived 23 hours and 6 minutes after the scheduled open. The observations measure two published prices per weekend. They cannot establish the largest move between those reports, an optimal pool band or LP returns.
+
+## This weekend
+
+Run `node scripts/rehearsal/build.mjs --this-weekend` to label the swaps of the same mainnet pool in the closure that contains the head block, from Friday 17:00 New York time to the head block. It writes [this-weekend.json](this-weekend.json) with one row per swap: time, block, transaction, USDC amount, distance from the reference in whole ticks before and after, and the label at 75 ticks. The file is a snapshot of the moment it was generated; run the command again for the current state. The same limits apply as above: these swaps settled in a pool without the hook.
