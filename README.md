@@ -2,7 +2,7 @@
 
 **A Uniswap v4 hook on Avalanche. While the reference market is closed, a swap can end inside a band around the last pre-close Chainlink price. If it ends outside, it must move closer and stay on the same side. The hook cannot block liquidity removal.**
 
-**Try it in two minutes, no wallet:** [live demo](https://enesteve0.github.io/seans-demo/) · [verified hook on Fuji](https://testnet.snowtrace.io/address/0x45c0c096526f048271Ff571623e98f1188cf60C0#code) · [8 demo transactions](#32-transactions-the-demo-shows), 5 of them inside this weekend's closure
+**Try it in two minutes, no wallet:** [live demo](https://enesteve0.github.io/seans-demo/) · [verified hook on Fuji](https://testnet.snowtrace.io/address/0x45c0c096526f048271Ff571623e98f1188cf60C0#code) · [8 demo transactions](#32-transactions-the-demo-shows), 5 of them inside this weekend's closure · [video](https://youtu.be/0XpCQrp5jNw)
 
 **In one minute**
 
@@ -41,7 +41,7 @@ Seans is Turkish for a trading session. Terms used on this page:
 | **Short description** | Tokenized stocks and FX stablecoins trade in AMM pools around the clock while the markets that price them close, and a standard pool has no rule for those hours. Seans is a Uniswap v4 hook for one USDC/EURC pool on Avalanche Fuji: while the FX market is closed, a swap must end inside a band of 75 ticks either side of the last Chainlink EUR/USD price published before the close, or, if the pool is already outside, bring it strictly closer to that band on the same side. The hook holds no tokens, has no owner, and has no callback on adding or removing liquidity, so it cannot stop an LP from leaving. |
 | **Repository** | https://github.com/enesteve0/defi-hackathon-template |
 | **Live demo** | https://enesteve0.github.io/seans-demo/ (reads the live hook, pool and feed on Fuji) |
-| **Demo video** | pending: recording (2.5 minutes at most, public link) |
+| **Demo video** | https://youtu.be/0XpCQrp5jNw (2.5 minutes at most) |
 | **Pitch deck** | Not published separately (optional row) |
 | **Network** | Avalanche Fuji (43113) |
 | **L1 bonus claimed** | No |
@@ -564,7 +564,7 @@ Run the 26 frontend tests with `cd app && pnpm test`. They cover the calendar, p
 | Verified source on the explorer | ✅ Working | Verified through Routescan; the explorer returns the source of `SeansHook`. |
 | Demo page | ✅ Working | GitHub Pages reads the hook, pool and feed, runs the swap preview through the organizers' quoter, simulates an LP withdrawal with `eth_call` and links the LP withdrawal receipt (section 7). If Avalanche's public Fuji endpoint rate-limits the visitor, the page falls back to two other public endpoints. |
 | Weekend rehearsal dataset | ✅ Working | `scripts/rehearsal/build.mjs` regenerates it from public mainnet data (section 15). |
-| Demo video | ❌ Not started | pending: recording. |
+| Demo video | ✅ Working | Recorded on 5 December 2026: https://youtu.be/0XpCQrp5jNw |
 | Calendar with holidays and daylight-saving shifts | ❌ Not started | Next step. |
 | Equity market with a second feed | ❌ Not started | Next step. |
 
@@ -592,6 +592,8 @@ Nothing is mocked: `hackathon.json` → `mocked` is an empty array. The unit tes
 | Name | Role in this project | GitHub | Contact (X / LinkedIn) |
 |---|---|---|---|
 | Enes Özkan | Product and business. The code was written with AI coding agents under his direction. | [@enesteve0](https://github.com/enesteve0) | Through GitHub |
+
+**Team name:** HWBT (Hard Work Beats Talent), a team of one.
 
 **After the hackathon:** Enes continues with Seans at about 10 hours a week. The planned next steps are in section 13; dates are not set yet.
 
