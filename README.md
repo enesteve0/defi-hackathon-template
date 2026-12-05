@@ -505,7 +505,7 @@ Nothing is mocked: `hackathon.json` → `mocked` is an empty array. The unit tes
 
 - The 75-tick band is a demo setting, not a calibrated recommendation.
 - The calendar is a fixed weekly window. Daylight-saving shifts and holidays are not handled.
-- The feed publishes on a 24-hour heartbeat (its longest gap between two rounds) or when the price moves by about 0.25 percent. The frozen reference can therefore sit about 0.25 percent from the true close and be up to a day old.
+- The feed's nominal settings are a 24-hour heartbeat (its longest planned gap between two rounds) and a new round when the price moves by about 0.25 percent. The frozen reference can therefore sit about 0.25 percent from the true close and be about a day old. These are the feed's settings, not limits of the contract: the hook accepts the last round published before the close, whatever its age.
 - The reference treats one USDC as one US dollar and one EURC as one euro: the feed prices the currencies, not the tokens.
 - A missing round or a change of the feed's phase during a closure, before the reference is frozen, leaves no proof of the last round before the close. Swaps then stop until the session reopens with a new round. Liquidity removal stays open.
 - The automatic search for the reference walks back at most eight rounds. If the feed has published more rounds than that since the close, a swap cannot freeze the reference by itself, and someone has to call `freeze` with the round id.
