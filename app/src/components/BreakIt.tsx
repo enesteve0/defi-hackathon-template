@@ -221,6 +221,8 @@ export function BreakIt() {
   const client = usePublicClient({ chainId: chain.id });
   const [preview, setPreview] = useState<Preview>({ state: "idle" });
   const request = useRef(0);
+  const previewButton = useRef<HTMLButtonElement>(null);
+  const loading = preview.state === "loading";
 
   const live = board.chain;
   const isOpen = live?.reference.state === "none";
@@ -278,6 +280,8 @@ export function BreakIt() {
   function handleTryExactAmount(zeroForOne: boolean, amountIn: bigint, decimals: number) {
     form.setZeroForOne(zeroForOne);
     form.setAmount(toInputAmount(amountIn, decimals));
+    // The clicked button leaves with the old result; keep the keyboard on the form.
+    previewButton.current?.focus();
     void run({ zeroForOne, amountIn });
   }
 
@@ -287,16 +291,19 @@ export function BreakIt() {
         className="panel min-w-0 p-5 sm:p-6"
         onSubmit={(event) => {
           event.preventDefault();
-          void run();
+          if (!loading) void run();
         }}
       >
         <SwapFields form={form} presets={PRESETS} />
         <button
+          ref={previewButton}
           type="submit"
           className="btn mt-6 w-full"
-          disabled={!pool || form.amountIn === null || preview.state === "loading"}
+          disabled={!pool || form.amountIn === null}
+          aria-disabled={loading}
+          aria-busy={loading}
         >
-          {preview.state === "loading" ? "Önizleniyor…" : "Önizle"}
+          {loading ? "Önizleniyor…" : "Önizle"}
         </button>
         <p className="mt-3 text-[0.8125rem] leading-relaxed text-dim">
           {form.sell.symbol} satıp {form.buy.symbol} alırsınız. Önizleme hiçbir işlem göndermez.
@@ -306,7 +313,7 @@ export function BreakIt() {
 
       <div className="panel flex min-w-0 flex-col p-5 sm:p-6">
         <h3 className="eyebrow">ÖNİZLEME</h3>
-        <div className="mt-2.5" aria-live="polite" aria-busy={preview.state === "loading"}>
+        <div className="mt-2.5" aria-live="polite" aria-busy={loading}>
           {pool ? (
             <PreviewResult
               preview={shown}

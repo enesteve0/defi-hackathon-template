@@ -76,7 +76,7 @@ export function ExternalLink({
       aria-label={label ? `${label} (${NEW_TAB})` : undefined}
     >
       {children}
-      <ArrowUpRight className="icon-inline ml-1 size-3.5 text-faint" />
+      <ArrowUpRight className="icon-inline ml-0.5 -mr-0.5 size-3.5 text-faint" />
       {label ? null : <span className="sr-only"> ({NEW_TAB})</span>}
     </a>
   );

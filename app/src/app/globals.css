@@ -432,18 +432,24 @@
       transform var(--motion-fast) var(--ease-standard);
   }
 
-  .btn:hover:not(:disabled) {
+  .btn:hover:not(:disabled, [aria-disabled="true"]) {
     filter: brightness(1.08);
   }
 
-  .btn:active:not(:disabled) {
+  .btn:active:not(:disabled, [aria-disabled="true"]) {
     transform: translateY(1px);
   }
 
-  .btn:disabled {
+  .btn:disabled,
+  .btn[aria-disabled="true"] {
     cursor: not-allowed;
     background: var(--color-raise);
     color: var(--color-faint);
+  }
+
+  /* Busy, not unavailable: it keeps the keyboard focus while it works. */
+  .btn[aria-busy="true"] {
+    cursor: progress;
   }
 
   /* Every action that is not the section's one primary. */
@@ -453,13 +459,14 @@
     color: var(--color-paper);
   }
 
-  .btn-quiet:hover:not(:disabled) {
+  .btn-quiet:hover:not(:disabled, [aria-disabled="true"]) {
     filter: none;
     border-color: var(--color-dim);
     background: var(--color-raise);
   }
 
-  .btn-quiet:disabled {
+  .btn-quiet:disabled,
+  .btn-quiet[aria-disabled="true"] {
     border-color: var(--color-rule);
     background: transparent;
   }
@@ -477,6 +484,8 @@
     left: 0.75rem;
     z-index: 50;
     transform: translateY(calc(-100% - 1.5rem));
+    /* Keyboard actions are instant. */
+    transition: none;
   }
 
   .skip-link:focus {

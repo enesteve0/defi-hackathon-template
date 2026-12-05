@@ -63,8 +63,12 @@ export function WithdrawalPreview({ pool, tokenId, primary }: { pool: Pool; toke
       <button
         type="button"
         className={primary ? "btn" : "btn btn-quiet"}
-        disabled={!client || preview.isPending}
-        onClick={() => preview.mutate()}
+        disabled={!client}
+        aria-disabled={preview.isPending}
+        aria-busy={preview.isPending}
+        onClick={() => {
+          if (!preview.isPending) preview.mutate();
+        }}
       >
         {preview.isPending ? "Çekim deneniyor…" : "%10 çekimi önizle"}
       </button>

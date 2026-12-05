@@ -91,9 +91,14 @@ function latestRoundNote({ calendar, phase, oracle, chain }: Board): string | nu
           ? "Kapanıştan önce yayımlandı ve bu kapanışın referansı olarak zincirde donduruldu."
           : "Kapanıştan sonra yayımlandı; zincirde dondurulmuş referansı değiştirmez.";
       }
-      return publishedBeforeClose(round, calendar.closeTs)
+      if (!publishedBeforeClose(round, calendar.closeTs)) {
+        return "Kapanıştan sonra yayımlandı: referans bu tur değil, kapanıştan önce yayımlanan son turdur.";
+      }
+      // A candidate only when the hook says so (or before any hook exists); while
+      // its reads fail the reference may well be frozen, so say nothing.
+      return !chain || chain.reference.state === "candidate"
         ? "Kapanıştan önce yayımlandı ve daha yeni bir tur yok: şu an bu kapanışın referans adayı."
-        : "Kapanıştan sonra yayımlandı: referans bu tur değil, kapanıştan önce yayımlanan son turdur.";
+        : null;
     case "awaiting-oracle":
       return "Planlı açılıştan önce yayımlandı: seansı açmaya yetmez.";
     case "open":
@@ -499,7 +504,11 @@ export function StatusCard() {
             </p>
           </div>
           <div className="mt-4">
-            <BandGauge bandTicks={fuji.session.bandTicks} live={live ? gaugeOf(board, live) : null} />
+            <BandGauge
+              bandTicks={fuji.session.bandTicks}
+              live={live ? gaugeOf(board, live) : null}
+              hookDeployed={Boolean(pool)}
+            />
           </div>
         </div>
 

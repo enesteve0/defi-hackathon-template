@@ -26,7 +26,15 @@ const BAND_SHARE = 0.75;
 const MINOR_STEP = 5;
 const MAJOR_STEP = 25;
 
-export function BandGauge({ bandTicks, live }: { bandTicks: number; live: BandGaugeLive | null }) {
+export function BandGauge({
+  bandTicks,
+  live,
+  hookDeployed,
+}: {
+  bandTicks: number;
+  live: BandGaugeLive | null;
+  hookDeployed: boolean;
+}) {
   const span = bandTicks / BAND_SHARE;
   const pct = (ticks: number) => 50 + (Math.max(-span, Math.min(span, ticks)) / span) * 50;
 
@@ -40,7 +48,9 @@ export function BandGauge({ bandTicks, live }: { bandTicks: number; live: BandGa
   const offScale = pool ? Math.abs(pool.ticks) > span : false;
 
   const summary = !live
-    ? `Bant göstergesi: referansın iki yanında ${bandTicks} tick. Kanca henüz deploy edilmedi; fiyat gösterilmiyor.`
+    ? hookDeployed
+      ? `Bant göstergesi: referansın iki yanında ${bandTicks} tick. Fiyatlar okunuyor.`
+      : `Bant göstergesi: referansın iki yanında ${bandTicks} tick. Kanca henüz deploy edilmedi; fiyat gösterilmiyor.`
     : pool
       ? `Bant göstergesi: havuz fiyatı referanstan ${fmtSigned(pool.ticks, 1)} tick uzakta, bandın ${outside ? "dışında" : "içinde"}.`
       : "Bant göstergesi: havuz fiyatı okunamadı.";
