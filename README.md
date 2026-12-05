@@ -275,7 +275,7 @@ There is no customer, partner or pilot yet.
 
 ## 7. Demo
 
-Screenshots of the live page, taken on 5 December 2026 at 13:03 Istanbul time, twelve hours into the closure:
+Screenshots of the live page, taken on 5 December 2026 at 13:41 Istanbul time, twelve and a half hours into the closure:
 
 ![The session board: protected, the frozen Chainlink round 965, the pool price inside the band](docs/assets/seans-state-card.jpg)
 
@@ -300,7 +300,7 @@ State of the page:
 | Session state read from the hook (`status()`), countdown, latest Chainlink round | Working |
 | Receipts list, permission card (decoded from the deployed hook's address, with the verified-source badge), rehearsal section, limits | Working |
 | Frozen round, pool price and distance from the band (step 2) | Working: read from `frozen()`, the feed's `getRoundData` and the organizers' StateView |
-| Refusal preview (step 3) | Working: checked on the live page on 5 December at 05:16 Istanbul time, and the 2 USDC case again at 13:04 after the page's polish pass. A 2 USDC sale and a 10,000 USDC sale are refused with `OutsideBand`, the start and end prices and the band edges are shown, and the largest passing size found was about 1.15 USDC. A 0.01 USDC sale passes. |
+| Refusal preview (step 3) | Working: checked on the live page on 5 December at 05:16 Istanbul time, and the 2 USDC case again at 13:41 after the page's polish pass. A 2 USDC sale and a 10,000 USDC sale are refused with `OutsideBand`, the start and end prices and the band edges are shown, and the largest passing size found was about 1.15 USDC. A 0.01 USDC sale passes. |
 | Wallet swap (step 7) | Built: connect, balances, approval, swap, and the LP fee read from the receipt's `Swap` event. The flow was exercised in a browser with a test wallet on a local Fuji fork at block 62,109,902 (0.460971 EURC out for 0.5 USDC, fee 0.30%); that harness is not in the repository. A swap signed through the page on public Fuji has not been made: the public swaps in section 3.2 were sent from the deployer's key through the same router, the three inside the closure by the deployment script's demo stage and the open-session swap by a direct `cast send`. |
 | Liquidity withdrawal preview (step 5) | Working: checked on the live page on 5 December at 08:32 Istanbul time. "%10 çekimi önizle" pins the position's owner, the pool, the position's liquidity and the hook's status to one Fuji block, then simulates the removal of a tenth of the remaining liquidity to the owner. It uses only `eth_call`; no wallet signs anything. The page also links the confirmed withdrawal of section 3.2. A withdrawal button for a connected wallet is not built. |
 
