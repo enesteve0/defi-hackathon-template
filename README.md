@@ -529,7 +529,7 @@ Nothing is mocked: `hackathon.json` → `mocked` is an empty array. The unit tes
 |---|---|---|---|
 | Enes Özkan | Product and business. The code was written with AI coding agents under his direction. | [@enesteve0](https://github.com/enesteve0) | Through GitHub |
 
-**After the hackathon:** The planned next steps are in section 13. Hours per week and dates are not committed in writing yet; the owner states them at the event.
+**After the hackathon:** The planned next steps are in section 13. Hours per week and dates are not set yet.
 
 ## 15. Anything else
 
@@ -542,7 +542,7 @@ Nothing is mocked: `hackathon.json` → `mocked` is an empty array. The unit tes
 5. **(L1 teams) Why your own L1 instead of C-Chain?** Not an L1 team. Nothing here needs its own L1: the product needs an existing Uniswap v4 deployment, two stablecoins and a price feed, and all of them are on C-Chain.
 6. **How does it make money?** Not from swaps: the hook takes no cut. Its address carries no return-delta permission and it never holds tokens. The plan is a per-pool configuration licence for issuers and venues (the reference feed, a calendar with holidays, the band), and later a managed LP vault. No price is set yet.
 7. **What existed before kickoff, and what did you build this week?** Nothing existed before kickoff except the organizers' template. This week: the hook, its tests, the deployment script, the rehearsal dataset and the demo page.
-8. **Will you keep building after the hackathon, and how much time can the team give it?** The owner's plan is the list in question 9. Hours per week and dates are not committed in writing yet; the owner states them at the event.
+8. **Will you keep building after the hackathon, and how much time can the team give it?** The owner's plan is the list in question 9. Hours per week and dates are not set yet.
 9. **What do you want to achieve in the next 3 months, and what do you need for it?** A holiday-aware calendar set through a timelock, an equity market with a second feed, calibration of the band from at least two years of weekend gaps, and an external review. People, budget and dates for these steps are not set yet.
 
 **Weekend rehearsal dataset**
