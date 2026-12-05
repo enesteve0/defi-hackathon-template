@@ -48,7 +48,7 @@ The page reads as a product page with the live proof inside it, in this order: a
 
 ## Components and libraries
 
-Shared components live in `src/components/ui.tsx`: `ButtonLink`, `Badge` and `Card` (variants through class-variance-authority, classes joined by `cn()` from clsx and tailwind-merge), `StatusNote`, `ExternalLink`, `Disclosure`, `Section`. The FAQ uses the Radix accordion (keyboard and screen-reader behaviour come with it). Two effects come from Magic UI (MIT), adapted in `src/components/magicui/`: `BorderBeam` on the hero's live card (it needs `motion`) and `Marquee` for the moving strip. Icons are Lucide: `lucide-react` in the new sections, seven inlined paths in `icons.tsx` for the outcome notes. Add a component here before styling one inline twice.
+Shared components live in `src/components/ui.tsx`: `ButtonLink`, `Badge` and `Card` (variants through class-variance-authority, classes joined by `cn()` from clsx and tailwind-merge), `StatusNote`, `ExternalLink`, `Disclosure`, `Section`. The FAQ uses the Radix accordion (keyboard and screen-reader behaviour come with it). Six effects come from Magic UI (MIT), adapted in `src/components/magicui/`: `BorderBeam` on the hero's live card, `Marquee` for the moving strip, `BlurFade` for the entrance of the hero and of the sections around the demo flow, `AnimatedBeam` in the diagram under "Nasıl çalışır", `NumberTicker` in the stats row and `ScrollProgress` at the top of the page (all but `Marquee` need `motion`). The step and trust tiles are React Bits' `SpotlightCard` (MIT + Commons Clause, unchanged, in `src/components/reactbits/`); the hero gradient and the closing band's dither are Paper Shaders (`@paper-design/shaders-react`, Apache-2.0). Icons are Lucide: `lucide-react` in the new sections, seven inlined paths in `icons.tsx` for the outcome notes. Add a component here before styling one inline twice.
 
 ## Layout
 
@@ -79,7 +79,7 @@ Motion appears only when it has a job: feedback on a control, or a value that re
 - Tokens: `--motion-fast` (120ms) with `--ease-standard` for hover, focus and colour; `--motion-slower` (520ms) with `--ease-emphasized` for the gauge dot moving to a new pool price.
 - Content is on the page at first paint: no fade-up on load, no reveal on scroll. The FAQ opens and closes in 240ms and 160ms.
 - The lamp pulses three times when it lights, then holds still. Nothing in the board or the demo flow loops.
-- Two decorative loops live outside the flow: the moving strip under the hero (it pauses on hover) and the light on the live card's edge. Both stop under reduced motion. Add no third.
+- The decorative loops live outside the flow: the moving strip under the hero (it pauses on hover), the light on the live card's edge, the hero's slow gradient, the beams in the "Nasıl çalışır" diagram and the dither in the closing band. Under reduced motion the strip, the edge light and both shaders stop; the diagram's beams do not yet (known gap). The board and sections 01 to 07 have no entrance animation and no loop.
 - Anything the keyboard triggers is instant (the skip link does not slide).
 - `prefers-reduced-motion` stops the pulse, the dot's travel and smooth scrolling.
 - Never `transition-all`; name the property.
