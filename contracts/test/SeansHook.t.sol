@@ -170,6 +170,14 @@ contract SeansHookTest is Test {
         hook.afterRemoveLiquidity(address(this), key, params, BalanceDelta.wrap(0), BalanceDelta.wrap(0), "");
         vm.expectRevert(ISeansHook.HookNotImplemented.selector);
         hook.beforeAddLiquidity(address(this), key, params, "");
+        vm.expectRevert(ISeansHook.HookNotImplemented.selector);
+        hook.afterAddLiquidity(address(this), key, params, BalanceDelta.wrap(0), BalanceDelta.wrap(0), "");
+        vm.expectRevert(ISeansHook.HookNotImplemented.selector);
+        hook.afterInitialize(address(this), key, 0, 0);
+        vm.expectRevert(ISeansHook.HookNotImplemented.selector);
+        hook.beforeDonate(address(this), key, 0, 0, "");
+        vm.expectRevert(ISeansHook.HookNotImplemented.selector);
+        hook.afterDonate(address(this), key, 0, 0, "");
     }
 
     // ------------------------------------------------------------------ decimals and rounding
