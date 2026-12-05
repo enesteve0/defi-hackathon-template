@@ -441,8 +441,8 @@ export function Rehearsal() {
           </ol>
           {data.examplePair.second.toTicks === demoWidth && data.examplePair.second.label === "corrective-outside" ? (
             <p className="mt-3 border-t border-rule pt-3 text-[0.75rem] leading-relaxed text-dim">
-              Not: İkinci işlemin yuvarlanmış tam tick değeri yaklaşık +{demoWidth} görünse de, kesin
-              bitiş fiyatı (
+              Not: İkinci işlemin yuvarlanmış tam tick değeri yaklaşık +{demoWidth} görünse de, kesin{" "}
+              <span className="num text-paper">sqrtPriceX96</span> bitiş fiyatı (
               <span className="num text-paper">
                 {data.examplePair.second.toPrice !== null ? fmtNumber(data.examplePair.second.toPrice, 6) : "—"}
               </span>

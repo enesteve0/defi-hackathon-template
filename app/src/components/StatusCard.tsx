@@ -237,8 +237,8 @@ function ReferenceCell({ live, now }: { live: Live; now: number | null }) {
           </>
         ) : (
           <>
-            <span className="num text-lamp">Referans henüz dondurulmadı.</span> Kanca bu turu
-            seçiyor; ilk korumalı takas ya da dondurma işlemi onu zincire yazar.
+            <span className="num text-lamp">Referans henüz dondurulmadı.</span> Kancanın findRound()
+            çağrısı bu turu seçiyor; ilk korumalı takas ya da freeze() onu dondurur.
           </>
         )}
       </p>
@@ -272,7 +272,7 @@ function PoolCell({ live }: { live: Live }) {
         ) : null}
       </dl>
       <p className="mt-3 text-[0.8125rem] leading-relaxed text-dim">
-        Zincirden okundu: organizatörün StateView sözleşmesi.
+        Zincirden, StateView.getSlot0 ile okundu.
       </p>
     </>
   );
@@ -383,7 +383,7 @@ export function StatusCard() {
           </p>
           <p className="eyebrow">
             {board.source === "chain"
-              ? "KAYNAK: ZİNCİR · KANCANIN KENDİ DURUMU"
+              ? "KAYNAK: ZİNCİR · KANCANIN status() ÇAĞRISI"
               : "KAYNAK: TAKVİM + CHAINLINK · TARAYICIDA HESAPLANDI"}
           </p>
         </div>

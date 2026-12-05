@@ -2,7 +2,7 @@ import { fuji, type Receipt } from "@/config/contracts";
 import { TxLink } from "./ui";
 
 const KIND_LABEL: Record<Receipt["kind"], string> = {
-  deploy: "KURULUM",
+  deploy: "DEPLOY",
   init: "HAVUZ KURULUMU",
   liquidity: "LİKİDİTE",
   freeze: "DONDURMA",

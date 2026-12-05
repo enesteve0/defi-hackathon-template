@@ -110,7 +110,7 @@ function PreviewResult({
             <h4 className="eyebrow">AYNI YÖNDE GEÇEN EN BÜYÜK TUTAR</h4>
             {largest === undefined ? (
               <p className="num mt-2 text-[0.8125rem] text-dim">
-                Aranıyor… (en çok {SEARCH_CALLS} sorgu)
+                Aranıyor… (en çok {SEARCH_CALLS} çağrı)
               </p>
             ) : largest.status === "search-failed" ? (
               <p className="mt-2 text-[0.875rem] leading-relaxed text-dim">
@@ -149,10 +149,10 @@ function PreviewResult({
                   <p className="mt-1.5 text-[0.8125rem] leading-relaxed text-dim">
                     Karşılığı {fmtToken(largest.amountOut, buy.decimals)} {buy.symbol}.{" "}
                     {fmtToken(largest.amountIn, sell.decimals) === fmtToken(largest.upperBound, sell.decimals) ? (
-                      <>{largest.calls} önizleme sorgusuyla bulundu; gerçek sınır bu değerin hemen üstündedir.</>
+                      <>{largest.calls} V4Quoter çağrısıyla bulundu; gerçek sınır bu değerin hemen üstündedir.</>
                     ) : (
                       <>
-                        {largest.calls} önizleme sorgusuyla bulundu; gerçek sınır bu tutarla{" "}
+                        {largest.calls} V4Quoter çağrısıyla bulundu; gerçek sınır bu tutarla{" "}
                         <span className="num text-paper">
                           {fmtToken(largest.upperBound, sell.decimals)} {sell.symbol}
                         </span>{" "}
