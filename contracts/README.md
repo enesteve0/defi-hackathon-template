@@ -10,6 +10,7 @@
 | `test/SeansFork.t.sol` | Tests on a fork of Fuji against the organizers' Uniswap v4 contracts |
 | `test/SeansFeedReplay.t.sol` | Replay of a real feed weekend |
 | `test/SeansScript.t.sol` | Rehearsal of the deployment script's stages |
+| `test/SeansLive.t.sol` | Tests on a fork of Fuji against the deployed hook, its pool and its position |
 | `script/Seans.s.sol` | Staged deployment: approvals, hook, pool, demo transactions |
 | `broadcast/` | Records of the transactions the script sent to Fuji |
 

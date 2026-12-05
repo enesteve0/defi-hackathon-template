@@ -10,7 +10,7 @@
 - **What Seans does.** While the market is closed, a swap must end within 75 ticks (about 0.75 percent) of the last Chainlink EUR/USD price published before the close, or move the pool closer to that band. Any other swap reverts. The LP fee is 0.30% while closed and 0.05% while open.
 - **What it cannot do.** It cannot block an LP's exit. It holds no tokens and has no owner, no pause and no upgrade.
 - **What is live.** The hook on Avalanche Fuji with verified source, in the organizers' Uniswap v4 DEX. This weekend's reference was frozen on chain at the real FX close. 8 demo transactions. A demo page that needs no wallet. Nothing is mocked.
-- **What is checked.** 68 contract tests, 18 of them on a fork of Fuji; 24 frontend tests; Slither; an independent review (section 8).
+- **What is checked.** 72 contract tests, 22 of them on a fork of Fuji and 4 of those against the deployed hook itself; 24 frontend tests; Slither; an independent review (section 8).
 - **What we do not claim.** No LP savings, no evidence that weekends are worse than weekdays, and no customer yet. The band width is a demo setting (section 13).
 
 ![The live page during the weekend closure: protected, Chainlink round 965 frozen as the reference, the pool price inside the band](docs/assets/seans-state-card.jpg)
@@ -45,7 +45,7 @@ Seans is Turkish for a trading session. Terms used on this page:
 | **L1 bonus claimed** | No |
 | **Tech stack** | Solidity 0.8.26, Foundry, Uniswap v4 (hook), Chainlink data feed, Next.js, wagmi, viem, Tailwind CSS |
 | **Team** | Enes Özkan (solo), see [Team](#14-team) |
-| **Status** | Working on Fuji. The hook is deployed with verified source, the reference of the current closure is frozen on chain, and five of the eight demo transactions in section 3.2 ran inside the real weekend closure; the other three ran in the 40 minutes before it. The test suite passes, including tests on a fork of Fuji against the organizers' live contracts (section 11). Nothing is mocked. |
+| **Status** | Working on Fuji. The hook is deployed with verified source, the reference of the current closure is frozen on chain, and five of the eight demo transactions in section 3.2 ran inside the real weekend closure; the other three ran in the 40 minutes before it. The test suite passes, including tests on a fork of Fuji against the organizers' live contracts and against the deployed hook itself (section 11). Nothing is mocked. |
 
 ## 2. Event partner technologies
 
@@ -57,7 +57,7 @@ Seans is Turkish for a trading session. Terms used on this page:
 
 The target market is on Avalanche too. Ava Labs announced on 9 November 2026 that Avalanche will provide the core ledger technology to the clearing firm of an NYSE-affiliated upcoming digital trading platform for tokenized securities, designed for 24/7 trading, clearing and settlement, subject to regulatory approvals ([announcement](https://www.prnewswire.com/news-releases/avalanche-to-serve-as-core-ledger-technology-for-clearing-and-settlement-of-nyse-affiliated-upcoming-tokenized-securities-platform-302932803.html)). That platform is planned, not live, and it is a clearing ledger, not a DEX. Seans has no relation to it. It matters here for one reason: a platform designed for 24/7 trading means trading through the hours when the reference market is closed. Circle's EURC and USDC are deployed natively on Avalanche.
 
-**What you would lose on another EVM chain:** Everything the product is built on and checked against: the organizers' Uniswap v4 deployment on Fuji (PoolManager, swap router, PositionManager, quoter), Circle's EURC and USDC, the Chainlink EUR/USD feed, and the 18 tests that run on a fork of Fuji. The rehearsal dataset is Avalanche data too: 214 real weekend swaps of a Uniswap v4 EURC/USDC pool on C-Chain mainnet (section 15). The Solidity itself is portable to any chain with Uniswap v4. The deployment, those tests, the dataset and the market case would have to be redone.
+**What you would lose on another EVM chain:** Everything the product is built on and checked against: the organizers' Uniswap v4 deployment on Fuji (PoolManager, swap router, PositionManager, quoter), Circle's EURC and USDC, the Chainlink EUR/USD feed, and the 22 tests that run on a fork of Fuji. The rehearsal dataset is Avalanche data too: 214 real weekend swaps of a Uniswap v4 EURC/USDC pool on C-Chain mainnet (section 15). The Solidity itself is portable to any chain with Uniswap v4. The deployment, those tests, the dataset and the market case would have to be redone.
 
 | Partner | Product | What it does in your project | How central is it? |
 |---|---|---|---|
@@ -166,6 +166,7 @@ Milestone commits, oldest first. Dates and the full list are in `git log`.
 | `d8ac732`, `00d2fad` | Deployment on Fuji with verified source; the reference frozen at the real FX close; the demo transactions |
 | `4b0cb0c`, `9ac957a` | Rehearsal labels computed from exact prices; a reproducible weekday comparison |
 | `2344f3b`, `9a41efb` | Demo page: corrected status text and a bounded search for the largest amount that still passes |
+| `bd681b3` | Fork tests against the deployed hook: its stored reference, its pool and its position |
 
 ---
 
@@ -176,7 +177,7 @@ EURC/USDC trades in AMM pools around the clock. The FX market that prices it is 
 **Regulators and exchanges treat closed and overnight hours as a price problem.**
 
 - NYSE Arca starts trading 23 hours a day, 5 days a week on Sunday 6 December 2026. It still closes from Friday 20:00 ET to Sunday 21:00 ET (49 hours), pauses for one hour on weekdays and closes on holidays. Source: [NYSE Arca Regulatory Memo RM-26-08, 10 Nov 2026](https://www.nyse.com/publicdocs/nyse/markets/nyse-arca/rule-interpretations/2026/Extended_Hours_Trading_%28Arca_Equities%29_%2811.10.2026%29.pdf).
-- For the overnight session, US equity markets get price bands from that date. A trade may not execute more than 20 percent below the lower, or 20 percent above the higher, of two reference prices fixed beforehand: the official closing price and the consolidated last round lot sale as of 7:30 p.m. ET. Trading centers must prevent trades outside the bands, and there is no automatic trading pause. The bands cover the overnight session, not the weekend. Sources: SEC Releases [34-106042](https://www.sec.gov/files/rules/sro/nms/2026/34-106042.pdf) (5 Aug 2026, approval of the plan amendment), [34-106624](https://www.sec.gov/files/rules/sro/nms/2026/34-106624.pdf) (7 Oct 2026, the 7:30 p.m. time) and [34-106989](https://www.sec.gov/files/rules/sro/nysearca/2026/34-106989.pdf) (25 Nov 2026, NYSE Arca's rule filing).
+- For the overnight session, US equity markets are due to get price bands, expected to start on the same date. A trade may not execute more than 20 percent below the lower, or 20 percent above the higher, of two reference prices fixed beforehand: the official closing price and the consolidated last round lot sale as of 7:30 p.m. ET. Trading centers must prevent trades outside the bands, and there is no automatic trading pause. The bands cover the overnight session, not the weekend. Sources: SEC Releases [34-106042](https://www.sec.gov/files/rules/sro/nms/2026/34-106042.pdf) (5 Aug 2026, approval of the plan amendment), [34-106624](https://www.sec.gov/files/rules/sro/nms/2026/34-106624.pdf) (7 Oct 2026, the 7:30 p.m. time) and [34-106989](https://www.sec.gov/files/rules/sro/nysearca/2026/34-106989.pdf) (25 Nov 2026, NYSE Arca's rule filing).
 - The SEC order of 17 September 2026 that permits trading tokenized stocks through AMM pools says that pool prices "could dislocate" from the share price, and it makes each venue describe "any circuit breakers or reference price bands". Source: [SEC Release 34-106402](https://www.sec.gov/files/rules/exorders/2026/34-106402.pdf).
 - IOSCO reported on 18 November 2026 that trading tokenized stocks while the underlying market is closed may lead to lower liquidity, wider price gaps and prices formed on incomplete information. Source: [IOSCO, Tokenization of Financial Assets: 2026 Monitoring Report](https://www.iosco.org/library/pubdocs/pdf/IOSCOPD832.pdf).
 - One public incident: on 3 July 2025 the tokenized Amazon share AMZNX printed 23,781.22 USD on the Jupiter exchange, more than 100 times the share's closing price. Source: [a summary of a Wall Street Journal report](https://tech.slashdot.org/story/25/07/16/1428240/stock-tracking-tokens-debut-with-price-chaos-amazon-token-spikes-100x). That market is not on Avalanche, and the report does not say whether the stock market was closed at that moment.
@@ -439,7 +440,7 @@ SEANS_HOOK=0x... SEANS_TOKEN_ID=n forge script script/Seans.s.sol --rpc-url fuji
 | `SEANS_TOKEN_ID` | Only for deployment stage 4 | Id of the liquidity position. Stage 3 prints it. |
 | `NEXT_PUBLIC_BASE_PATH` | Only to build the page for a sub-path host | Base path of the static export, for example `/seans-demo` on GitHub Pages. `scripts/publish-demo.sh` sets it. |
 
-**Tests:** `cd contracts && forge test` runs 68 tests in four files. The hook moves no funds; every path that moves funds through the hooked pool has a fork test (section 8.1). Fuzz tests (tests with randomized inputs) run 256 cases each.
+**Tests:** `cd contracts && forge test` runs 72 tests in five files. The hook moves no funds; every path that moves funds through the hooked pool has a fork test (section 8.1). Fuzz tests (tests with randomized inputs) run 256 cases each.
 
 | File | Tests | What they cover |
 |---|---|---|
@@ -447,6 +448,7 @@ SEANS_HOOK=0x... SEANS_TOKEN_ID=n forge script script/Seans.s.sol --rpc-url fuji
 | `contracts/test/SeansFork.t.sol` | 13 | The live Fuji contracts at pinned block 62,099,874: swaps through the organizers' router, a preview through their quoter, liquidity through their PositionManager, and the real Chainlink feed. |
 | `contracts/test/SeansFeedReplay.t.sol` | 4 | The real Fuji feed over the weekend of 27 to 29 November 2026, at five pinned blocks. The PoolManager is a stand-in, because those blocks are older than the organizers' deployment. |
 | `contracts/test/SeansScript.t.sol` | 1 | A rehearsal of three of the deployment script's four stages on a Fuji fork: approvals, pool opening and demo transactions, ending with the pool inside the band. The hook itself is deployed by the test, because the script's CREATE2 route only applies when broadcasting. |
+| `contracts/test/SeansLive.t.sol` | 4 | The deployed hook itself, at pinned block 62,109,902, 20 blocks after the last demo transaction. No hook is deployed and the clock is not moved. The stored reference is round 965 and the stored band matches; a 2 USDC sale through the organizers' router reverts with `OutsideBand`; a 0.5 USDC sale passes with fee 3000 and stays inside the band; the position's owner removes a tenth of the liquidity while the band applies. |
 
 The frontend has its own unit tests: `cd app && pnpm test` runs 24 tests: the calendar, price, permission-bit and formatting math, the layered decoding of a hook refusal, the end-price estimate, and the search for the largest amount that still passes. The rehearsal's price-band math has 3 more: `node --test scripts/rehearsal/price-band.test.mjs`.
 
@@ -461,6 +463,7 @@ The frontend has its own unit tests: `cd app && pnpm test` runs 24 tests: the ca
 │   ├── test/SeansFork.t.sol         fork tests against the live Fuji contracts
 │   ├── test/SeansFeedReplay.t.sol   replay of one real feed weekend
 │   ├── test/SeansScript.t.sol       rehearsal of the deployment script
+│   ├── test/SeansLive.t.sol         fork tests against the deployed hook
 │   ├── test/utils/Mocks.sol         stand-ins used by the unit tests only
 │   ├── script/Seans.s.sol           staged Fuji deployment and demo transactions
 │   ├── lib/v4-periphery/            Uniswap v4, a git submodule
