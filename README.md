@@ -572,7 +572,7 @@ Nothing is mocked: `hackathon.json` → `mocked` is an empty array. The unit tes
 - One pool only. No reopening auction, no equity market, no event windows.
 - No external audit.
 
-**Next steps:** a holiday-aware calendar, set through a timelock (a contract that delays a change so that users can react before it applies); an equity market with a second feed; calibration of the band from at least two years of weekend gaps; an external review. People, budget and dates for these steps are not set yet.
+**Next steps:** a holiday-aware calendar, set through a timelock (a contract that delays a change so that users can react before it applies); an equity market with a second feed; calibration of the band from at least two years of weekend gaps; an external review. The owner gives the project about 10 hours a week after the hackathon; other people, budget and dates for these steps are not set yet.
 
 ## 14. Team
 
@@ -580,7 +580,7 @@ Nothing is mocked: `hackathon.json` → `mocked` is an empty array. The unit tes
 |---|---|---|---|
 | Enes Özkan | Product and business. The code was written with AI coding agents under his direction. | [@enesteve0](https://github.com/enesteve0) | Through GitHub |
 
-**After the hackathon:** The planned next steps are in section 13. Hours per week and dates are not set yet.
+**After the hackathon:** Enes continues with Seans at about 10 hours a week. The planned next steps are in section 13; dates are not set yet.
 
 ## 15. Anything else
 
@@ -593,8 +593,8 @@ Nothing is mocked: `hackathon.json` → `mocked` is an empty array. The unit tes
 5. **(L1 teams) Why your own L1 instead of C-Chain?** Not an L1 team. Nothing here needs its own L1: the product needs an existing Uniswap v4 deployment, two stablecoins and a price feed, and all of them are on C-Chain.
 6. **How does it make money?** Not from swaps: the hook takes no cut. Its address carries no return-delta permission and it never holds tokens. The code is open source and ownerless; what is sold is the work around it: a managed service per pool for issuers and venues (a calibrated band, a calendar with holidays, the reference freeze, monitoring, a written description of the control), and later a managed LP vault. Comparable risk services are paid for today in lending markets (section 6). Price hypothesis: a free 90-day pilot for the first three design partners, then 500 USD per pool per month. There is no customer yet.
 7. **What existed before kickoff, and what did you build this week?** Nothing existed before kickoff except the organizers' template. This week: the hook, its tests, the deployment script, the rehearsal dataset and the demo page.
-8. **Will you keep building after the hackathon, and how much time can the team give it?** The owner's plan is the list in question 9. Hours per week and dates are not set yet.
-9. **What do you want to achieve in the next 3 months, and what do you need for it?** A holiday-aware calendar set through a timelock, an equity market with a second feed, calibration of the band from at least two years of weekend gaps, and an external review. People, budget and dates for these steps are not set yet.
+8. **Will you keep building after the hackathon, and how much time can the team give it?** Yes. The owner continues at about 10 hours a week. The plan is the list in question 9; dates are not set yet.
+9. **What do you want to achieve in the next 3 months, and what do you need for it?** A holiday-aware calendar set through a timelock, an equity market with a second feed, calibration of the band from at least two years of weekend gaps, and an external review. The owner gives it about 10 hours a week; other people, budget and dates for these steps are not set yet.
 
 **Weekend rehearsal dataset**
 
