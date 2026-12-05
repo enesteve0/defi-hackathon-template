@@ -70,7 +70,8 @@ Motion appears only when it has a job: feedback on a control, or a value that re
 ## Words
 
 - Turkish first. Sentences use the "siz" voice; buttons are short verbs ("Önizle", "Takas et", "Fuji'ye geç").
-- Outcome before mechanism. Developer names (eth_call, WrappedError, UnexpectedRevertBytes, Permit2, sqrtPriceX96) sit in a closed "Teknik ayrıntı" disclosure next to where they matter, so nothing true is removed.
+- Technical terms stay in English and are not translated: function, contract and error names (`status()`, `StateView.getSlot0`, V4Quoter, `findRound()`, `freeze()`, `OutsideBand`, `sqrtPriceX96`) and settled words such as DEPLOY. The Turkish around a term says what it means.
+- Outcome before mechanism: long technical asides (eth_call, WrappedError, UnexpectedRevertBytes, Permit2) sit in a closed "Teknik ayrıntı" disclosure next to where they matter.
 - No em or en dashes in prose, no exclamation marks, no filler adjectives. Measured figures come from the chain, from the rehearsal file built from chain data, or from the deployment configuration; the few fixed facts in the text (the feed's deviation threshold, its 24-hour heartbeat, the weekly calendar) are properties of the feed and the hook, not measurements.
 - The labels quoted in the README's demo walkthrough and the section anchors (`durum`, `kirmayi-dene`, `cuzdan`, `makbuzlar`, `izinler`, `prova`, `sinirlar`) do not change without changing the README too.
 
