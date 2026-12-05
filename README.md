@@ -439,7 +439,7 @@ When an LP adds or removes liquidity, the call goes from the PositionManager to 
 |---|---|---|
 | Contracts | Solidity 0.8.26 (EVM version cancun), Foundry 1.10.1, Uniswap `v4-core` and `v4-periphery` | The organizers' DEX on Fuji is Uniswap v4, and a hook is its extension point. Cancun gives transient storage for the start price of a swap. Foundry runs fork tests against the live contracts. |
 | Frontend | Next.js 16.5.0, React 19.3.1, wagmi 2, viem 2, TanStack Query 5, Tailwind CSS 4.3.3 | A static page that reads the chain in the browser. No server to keep running through judging. |
-| Backend / indexing | None | The page reads over the public Fuji RPC. The dataset is built by a Node.js 22 script with no dependencies. |
+| Backend / indexing | None | The page reads over Avalanche's public Fuji RPC. That endpoint rate-limits by IP, so when it does not answer the page tries two more public endpoints in a fixed order (PublicNode, then dRPC). The dataset is built by a Node.js 22 script with no dependencies. |
 | Oracles / data | Chainlink EUR/USD data feed on Fuji. For the dataset: the public Avalanche C-Chain RPC and Routescan's keyless logs API. | Chainlink keeps past rounds readable on chain, which the proof of the last round before the close needs. |
 | AI / ML | N/A | There is no AI component in the product at runtime. |
 | Blockchain | Avalanche Fuji (C-Chain testnet, chain id 43113), Solidity, Foundry | The organizers' Uniswap v4 deployment, Circle's USDC and EURC and the Chainlink feed are all on Fuji. |
@@ -549,7 +549,7 @@ Run the 26 frontend tests with `cd app && pnpm test`. They cover the calendar, p
 | Open-session path: fee 0.05%, no band | ✅ Working | One swap before the close, with fee 500 in its `Swap` event (section 3.2), and tests (`test_openSessionSwap_feeIs500_noBand`, `testFork_openSessionSwap_feeIs500_noBand`). The reopening falls after judging and is shown by the feed replay tests. |
 | Deployment script, four stages | ✅ Working | Three stages are rehearsed on a Fuji fork (`testFork_scriptStages_openPoolAboveBand_thenDemo`): approvals, pool opening and demo transactions. The hook deployment stage runs only when broadcasting. All four stages ran on Fuji; their broadcast records are in `contracts/broadcast/Seans.s.sol/43113/`. |
 | Verified source on the explorer | ✅ Working | Verified through Routescan; the explorer returns the source of `SeansHook`. |
-| Demo page | ✅ Working | GitHub Pages reads the hook, pool and feed, runs the swap preview through the organizers' quoter, simulates an LP withdrawal with `eth_call` and links the LP withdrawal receipt (section 7). |
+| Demo page | ✅ Working | GitHub Pages reads the hook, pool and feed, runs the swap preview through the organizers' quoter, simulates an LP withdrawal with `eth_call` and links the LP withdrawal receipt (section 7). If Avalanche's public Fuji endpoint rate-limits the visitor, the page falls back to two other public endpoints. |
 | Weekend rehearsal dataset | ✅ Working | `scripts/rehearsal/build.mjs` regenerates it from public mainnet data (section 15). |
 | Demo video | ❌ Not started | pending: recording. |
 | Calendar with holidays and daylight-saving shifts | ❌ Not started | Next step. |
