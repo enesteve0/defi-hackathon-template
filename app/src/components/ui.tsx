@@ -2,6 +2,8 @@ import type { ReactNode } from "react";
 import type { Address, Hex } from "viem";
 import { addressUrl, txUrl } from "@/config/contracts";
 import { shortHex } from "@/lib/format";
+import { cva, type VariantProps } from "class-variance-authority";
+import { cn } from "./cn";
 import { ArrowUpRight, CircleAlert, CircleCheck, Info, Shield, type IconProps } from "./icons";
 
 /** A numbered page section: index and title in a left rail, content on the right. */
@@ -82,9 +84,14 @@ export function ExternalLink({
   );
 }
 
-type ButtonVariant = "primary" | "secondary";
-
-const BUTTON: Record<ButtonVariant, string> = { primary: "btn", secondary: "btn btn-quiet" };
+/** Variants of the one button style; its CSS lives in globals.css (.btn). */
+export const buttonVariants = cva("btn", {
+  variants: {
+    variant: { primary: "", secondary: "btn-quiet" },
+    size: { md: "", sm: "btn-sm" },
+  },
+  defaultVariants: { variant: "primary", size: "md" },
+});
 
 /**
  * A link styled as a button. Primary is the section's one main action; the
@@ -92,55 +99,59 @@ const BUTTON: Record<ButtonVariant, string> = { primary: "btn", secondary: "btn 
  */
 export function ButtonLink({
   href,
-  variant = "primary",
-  small = false,
+  variant,
+  size,
   external = false,
+  className,
   children,
-}: {
+}: VariantProps<typeof buttonVariants> & {
   href: string;
-  variant?: ButtonVariant;
-  small?: boolean;
   external?: boolean;
+  className?: string;
   children: ReactNode;
 }) {
-  const className = `${BUTTON[variant]}${small ? " btn-sm" : ""}`;
+  const classes = cn(buttonVariants({ variant, size }), className);
   return external ? (
-    <ExternalLink href={href} className={className}>
+    <ExternalLink href={href} className={classes}>
       {children}
     </ExternalLink>
   ) : (
-    <a href={href} className={className}>
+    <a href={href} className={classes}>
       {children}
     </a>
   );
 }
 
-type BadgeTone = "neutral" | "protected" | "live";
+const badgeVariants = cva("inline-flex items-center gap-2 rounded-full border px-3 py-1 text-[0.8125rem] font-medium", {
+  variants: {
+    tone: {
+      neutral: "border-rule bg-board text-dim",
+      protected: "border-lamp/30 bg-lamp/5 text-lamp",
+      live: "border-rule bg-board text-paper",
+    },
+  },
+  defaultVariants: { tone: "neutral" },
+});
 
-const BADGE: Record<BadgeTone, string> = {
-  neutral: "border-rule bg-board text-dim",
-  protected: "border-lamp/30 bg-lamp/5 text-lamp",
-  live: "border-rule bg-board text-paper",
-};
+const BADGE_DOT = { neutral: "bg-faint", protected: "bg-lamp", live: "bg-paper" } as const;
 
 /** A short status label. The words carry the meaning; the dot only marks it. */
-export function Badge({ tone = "neutral", children }: { tone?: BadgeTone; children: ReactNode }) {
+export function Badge({
+  tone,
+  className,
+  children,
+}: VariantProps<typeof badgeVariants> & { className?: string; children: ReactNode }) {
   return (
-    <span
-      className={`inline-flex items-center gap-2 rounded-full border px-3 py-1 text-[0.8125rem] font-medium ${BADGE[tone]}`}
-    >
-      <span
-        aria-hidden="true"
-        className={`size-1.5 rounded-full ${tone === "protected" ? "bg-lamp" : tone === "live" ? "bg-paper" : "bg-faint"}`}
-      />
+    <span className={cn(badgeVariants({ tone }), className)}>
+      <span aria-hidden="true" className={cn("size-1.5 rounded-full", BADGE_DOT[tone ?? "neutral"])} />
       {children}
     </span>
   );
 }
 
 /** A plain card: the one level of boxing the page allows. */
-export function Card({ className = "", children }: { className?: string; children: ReactNode }) {
-  return <div className={`panel ${className}`}>{children}</div>;
+export function Card({ className, children }: { className?: string; children: ReactNode }) {
+  return <div className={cn("panel", className)}>{children}</div>;
 }
 
 /** Technical detail kept on the page but out of the way: closed until asked for. */
