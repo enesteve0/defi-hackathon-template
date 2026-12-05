@@ -343,6 +343,30 @@ There is no backend, no indexer and no database.
 
 **Key flows:** a swap while the band applies, end to end.
 
+```mermaid
+sequenceDiagram
+    participant T as Trader
+    participant R as V4SwapRouter
+    participant M as PoolManager
+    participant H as SeansHook
+    participant F as Chainlink feed
+    T->>R: exactInputSingle
+    R->>M: swap
+    M->>H: beforeSwap
+    H->>F: read rounds when needed
+    Note over H: Session closed by the calendar. Freeze the reference if this closure has none. Record the start price.
+    H-->>M: LP fee 0.30 percent with the override flag
+    M->>M: run the swap
+    M->>H: afterSwap
+    alt end price inside the band, or outside but strictly closer on the same side
+        H-->>M: ok
+        M-->>T: the swap settles
+    else any other end price
+        H-->>M: revert OutsideBand
+        M-->>T: the whole swap reverts and no tokens move
+    end
+```
+
 1. The trader calls `exactInputSingle` on the organizers' V4SwapRouter with the pool key (the two tokens, the dynamic-fee flag, tick spacing 1, the hook address).
 2. The router calls the PoolManager, and the PoolManager calls `SeansHook.beforeSwap`.
 3. The hook works out the session from the block time. If this closure has no reference yet, it walks back from the feed's latest round to the last round before the close (`findRound`), proves it and stores the band (`_freeze`). If it cannot, the swap reverts with `ReferenceUnavailable` or `RoundNotEligible`.
