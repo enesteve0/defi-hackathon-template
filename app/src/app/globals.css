@@ -521,6 +521,61 @@
     color: var(--color-paper);
   }
 
+  /* ---------- dark surfaces ---------- */
+
+  /* The board, the hero's live card and the closing band are night surfaces on
+     a light page: the same tokens, re-pointed, so everything inside follows. */
+  .surface-dark {
+    --color-ink: #0b0f0d;
+    --color-board: #101513;
+    --color-panel: #141a17;
+    --color-raise: #1c2420;
+    --color-rule: #27312c;
+    --color-edge: #3a4741;
+    --color-paper: #ecebe4;
+    --color-dim: #a9b1a9;
+    --color-faint: #88938c;
+    --color-lamp: #f5b942;
+    --color-control: #6b7770;
+    color: var(--color-paper);
+    color-scheme: dark;
+  }
+
+  .surface-dark .slats[data-lit="true"] {
+    background-image: radial-gradient(36rem 20rem at 0% 0%, rgb(245 185 66 / 0.14), transparent 70%);
+  }
+
+  .surface-dark .gauge-band[data-live="true"] {
+    border-inline-color: rgb(245 185 66 / 0.8);
+    background: linear-gradient(to bottom, rgb(245 185 66 / 0.16), rgb(245 185 66 / 0.05));
+  }
+
+  .surface-dark .gauge-dot {
+    box-shadow:
+      0 0 0 4px rgb(245 185 66 / 0.2),
+      0 0 1.25rem rgb(245 185 66 / 0.45);
+  }
+
+  .surface-dark .flap::after {
+    background: rgb(0 0 0 / 0.5);
+  }
+
+  .surface-dark.hero-wash {
+    background-image: radial-gradient(52rem 28rem at 50% -8rem, rgb(245 185 66 / 0.16), transparent 70%);
+  }
+
+  /* A marker stroke under the words that carry the claim. */
+  .mark {
+    background-image: linear-gradient(
+      transparent 60%,
+      rgb(245 185 66 / 0.65) 60%,
+      rgb(245 185 66 / 0.65) 93%,
+      transparent 93%
+    );
+    padding-inline: 0.06em;
+    margin-inline: -0.06em;
+  }
+
   /* ---------- hero ---------- */
 
   /* A soft wash behind the hero and the closing call: the accent, far away and faint. */

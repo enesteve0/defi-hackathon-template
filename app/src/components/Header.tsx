@@ -49,8 +49,8 @@ function LogoMark() {
 /** Sticky top bar: the brand, the seven section links and the network. */
 export function SiteHeader() {
   return (
-    <header className="sticky top-0 z-40 border-b border-rule bg-ink/85 backdrop-blur">
-      <div className="mx-auto flex h-16 max-w-[1180px] items-center gap-4 px-5 sm:gap-6 sm:px-8">
+    <header className="sticky top-0 z-40 px-3 pt-3 sm:px-5">
+      <div className="mx-auto flex h-14 max-w-[1180px] items-center gap-4 rounded-full border border-rule bg-board/90 px-4 shadow-lg shadow-paper/5 backdrop-blur sm:gap-6 sm:px-5">
         <p className="flex shrink-0 items-center gap-2.5">
           <LogoMark />
           <span className="text-[1.0625rem] font-semibold tracking-[-0.01em]">Seans</span>
@@ -106,9 +106,9 @@ export function Hero() {
           </Badge>
           <h1
             id="hero-title"
-            className="mt-6 max-w-[14ch] text-[clamp(2.375rem,5.4vw,4rem)] leading-[1.03] font-semibold tracking-[-0.03em] text-balance"
+            className="mt-6 max-w-[13ch] text-[clamp(2.75rem,6.2vw,4.75rem)] leading-[0.98] font-bold tracking-[-0.035em] [font-stretch:92%] text-balance"
           >
-            Piyasa kapalıyken de kuralı olan havuz.
+            Piyasa kapalıyken de <span className="mark">kuralı olan</span> havuz.
           </h1>
           <p className="prose-tr mt-6 max-w-[36rem] text-[1.125rem] text-pretty">
             FX piyasası kapalıyken <span lang="en">EURC/USDC</span> havuzunu son{" "}
@@ -159,6 +159,61 @@ export function Hero() {
   );
 }
 
+/**
+ * A small drawing of the band around the reference. One band half-height is
+ * 75 ticks, so the left spike (24 to 302 ticks) is drawn at the real scale;
+ * the right one shows what the rule does and is a sketch.
+ */
+function BandSketch({ variant }: { variant: "free" | "banded" }) {
+  return (
+    <svg viewBox="0 0 320 112" aria-hidden="true" className="mt-5 block w-full">
+      <rect x="0" y="64" width="320" height="28" className={variant === "banded" ? "fill-lamp/15" : "fill-raise"} />
+      <line x1="0" y1="64" x2="320" y2="64" strokeDasharray="4 4" className={variant === "banded" ? "stroke-lamp" : "stroke-edge"} />
+      <line x1="0" y1="92" x2="320" y2="92" strokeDasharray="4 4" className={variant === "banded" ? "stroke-lamp" : "stroke-edge"} />
+      <line x1="0" y1="78" x2="320" y2="78" className="stroke-edge" />
+      {variant === "free" ? (
+        <>
+          <polyline
+            fill="none"
+            strokeWidth="2"
+            strokeLinejoin="round"
+            className="stroke-paper"
+            points="0,76 30,74 60,75 90,73 118,74 122,22 150,26 175,40 195,60 215,70 250,74 290,72 320,74"
+          />
+          <circle cx="122" cy="22" r="3.5" className="fill-paper" />
+          <text x="132" y="20" fontSize="10" className="num fill-paper">
+            302 tick
+          </text>
+        </>
+      ) : (
+        <>
+          <polyline
+            fill="none"
+            strokeWidth="2"
+            strokeLinejoin="round"
+            className="stroke-paper"
+            points="0,76 30,74 60,75 90,70 118,67 150,68 175,71 195,74 215,77 250,81 290,78 320,79"
+          />
+          <line x1="118" y1="67" x2="122" y2="30" strokeWidth="2" strokeDasharray="3 3" className="stroke-lamp" />
+          <path d="M117 25 l10 10 M127 25 l-10 10" strokeWidth="2" strokeLinecap="round" className="stroke-lamp" />
+          <text x="134" y="33" fontSize="10" className="fill-lamp">
+            reddedildi
+          </text>
+        </>
+      )}
+      <text x="316" y="60" fontSize="9" textAnchor="end" className="num fill-faint">
+        +75
+      </text>
+      <text x="316" y="104" fontSize="9" textAnchor="end" className="num fill-faint">
+        −75
+      </text>
+      <text x="4" y="104" fontSize="9" className="fill-faint">
+        Cuma 22:00 UTC
+      </text>
+    </svg>
+  );
+}
+
 /** Why it is needed: one real weekend swap on a pool with no rule, beside the same hours with the rule. */
 export function Problem() {
   return (
@@ -170,11 +225,13 @@ export function Problem() {
       <div className="mt-8 grid gap-4 md:grid-cols-2">
         <Card className="p-6 sm:p-7">
           <p className="eyebrow">KURALSIZ HAVUZ · BU HAFTA SONU, ANA AĞ</p>
+          <BandSketch variant="free" />
           <p className="num mt-5 text-[2.5rem] leading-none font-medium text-paper">≈ %3</p>
           <p className="mt-4 text-[0.9375rem] leading-relaxed text-dim">
             4 Aralık Cuma 22:46 UTC&apos;de, FX kapanışından 46 dakika sonra, 639 USDC&apos;lik tek bir alım
             Avalanche ana ağındaki kancasız bir <span lang="en">EURC/USDC</span> havuzunu son{" "}
             <span lang="en">Chainlink</span> fiyatından 24 tick&apos;ten 302 tick&apos;e, yaklaşık %3 uzağa taşıdı.
+            Çizim bu sıçramayı gerçek ölçüsünde gösterir.
           </p>
           <p className="mt-4 text-[0.875rem]">
             <ExternalLink href={MAINNET_EXAMPLE_TX}>İşlemi Snowtrace&apos;te gör</ExternalLink>
@@ -185,11 +242,12 @@ export function Problem() {
             <p className="eyebrow">SEANS&apos;LI HAVUZ · AYNI PENCERE</p>
             <Badge tone="protected">Koruma</Badge>
           </div>
+          <BandSketch variant="banded" />
           <p className="num mt-5 text-[2.5rem] leading-none font-medium text-paper">±{BAND_PERCENT}</p>
           <p className="mt-4 text-[0.9375rem] leading-relaxed text-dim">
             Takas, referansın ±{fuji.session.bandTicks} tick çevresindeki bantta bitmek zorundadır; bandın
             dışında başlayan takas yalnızca referansa yaklaşabilir. Bandı zorlayan takas geri alınır, havuz
-            fiyatı değişmez.
+            fiyatı değişmez. Çizim temsilidir.
           </p>
           <p className="mt-4 text-[0.875rem]">
             <a href="#kirmayi-dene" className="link inline-flex items-center gap-1.5">

@@ -32,7 +32,7 @@ export function HeroLive() {
   const parts = countdown.seconds === null ? null : splitDuration(countdown.seconds);
 
   return (
-    <div className="panel hero-card p-6 sm:p-7">
+    <div className="panel hero-card surface-dark p-6 sm:p-7">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="eyebrow">CANLI · ZİNCİRDEN OKUNUYOR</p>
         <Badge tone={state.tone}>{state.label}</Badge>

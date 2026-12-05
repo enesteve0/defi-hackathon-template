@@ -5,7 +5,7 @@ import { ButtonLink, ExternalLink } from "./ui";
 /** One last way in, for a reader who scrolled past everything. */
 export function ClosingCta() {
   return (
-    <section aria-labelledby="kapanis-title" className="hero-wash border-t border-rule">
+    <section aria-labelledby="kapanis-title" className="surface-dark hero-wash bg-ink">
       <div className="mx-auto flex max-w-[1180px] flex-col items-center px-5 py-16 text-center sm:px-8 sm:py-24">
         <h2 id="kapanis-title" className="section-title max-w-[18ch] text-balance">
           Bandı kendiniz zorlayın.
@@ -29,7 +29,7 @@ export function ClosingCta() {
 /** Closing strip: where this runs and that nothing here is worth money. */
 export function Footer() {
   return (
-    <footer className="border-t border-rule">
+    <footer className="surface-dark border-t border-rule bg-ink">
       <div className="mx-auto flex max-w-[1180px] flex-col gap-6 px-5 py-10 sm:px-8 md:flex-row md:items-start md:justify-between">
         <div>
           <p className="text-[1.0625rem] font-semibold tracking-[-0.01em]">Seans</p>
