@@ -1,6 +1,6 @@
 # Seans demo page: design rules
 
-The page is a night-session exchange board: dark surfaces, warm paper text, figures set like a mechanical board, and one amber lamp. It has to be understood in two minutes by someone who has never seen it, on a laptop, a phone or a projector. These rules keep it that way. `pnpm check:design` checks the ones a script can check; the review list at the end covers the rest.
+The page is a calm, light product page around one live board: off-white canvas, white cards, near-black text and buttons, figures in a mono face, and one amber accent that means "protected". It has to be understood in two minutes by someone who has never seen it, on a laptop, a phone or a projector. These rules keep it that way. `pnpm check:design` checks the ones a script can check; the review list at the end covers the rest.
 
 Values live in `src/app/globals.css` (`@theme` and `@layer components`). Components use the token names, never literal colours.
 
@@ -10,26 +10,26 @@ Nine surface and text roles, one control edge, one accent.
 
 | Role | Token | Use |
 |---|---|---|
-| Page | `ink` #090c0b | Canvas, field and toggle wells |
-| Board | `board` #0e1311 | The status board and its cells |
-| Card | `panel` #121816 | Cards (`.panel`) |
-| Raised | `raise` #19211e | Selected segment, hover on quiet buttons, highlighted digits |
-| Divider | `rule` #222b27 | Hairlines between rows and cells (decorative, no floor) |
-| Edge | `edge` #37443e | Neutral note rule, gauge marks |
-| Control edge | `control` #626e67 | Borders of things you operate |
-| Text | `paper` #e9e5d9 | Body text and values |
-| Secondary | `dim` #a3aba3 | Explanations, labels |
-| Captions | `faint` #808b84 | Units, row numbers, timestamps |
-| Accent | `lamp` #f2b441 | See below |
+| Page | `ink` #f6f6f4 | Canvas and toggle wells; text on dark buttons |
+| Board | `board` #ffffff | The status board, fields and the chosen segment |
+| Card | `panel` #ffffff | Cards (`.panel`, `Card`) |
+| Raised | `raise` #f0f0ed | Countdown tiles, hover on quiet buttons and links, highlighted digits |
+| Divider | `rule` #e6e6e1 | Hairlines between rows and cells (decorative, no floor) |
+| Edge | `edge` #d6d6d0 | Neutral note rule, gauge marks |
+| Control edge | `control` #7d827d | Borders of things you operate |
+| Text | `paper` #121614 | Body text, values and primary buttons |
+| Secondary | `dim` #4d5550 | Explanations, labels |
+| Captions | `faint` #636a65 | Units, row numbers, timestamps |
+| Accent | `lamp` #b45309 | See below |
 
-Measured (WCAG 2.2): `paper` 13.05 to 15.60:1, `dim` 6.97 to 8.34:1 and `faint` 4.65 to 5.56:1 on every surface; `control` 3.09 to 3.69:1; `lamp` 9.74 to 10.65:1 as text and 8.91:1 or more as a focus ring; `ink` on `lamp` 10.65:1. Text floor 4.5:1, control edges and graphics 3:1. `pnpm check:design --contrast` prints the table.
+Measured (WCAG 2.2): `paper` 15.98 to 18.25:1, `dim` 6.74 to 7.69:1 and `faint` 4.87 to 5.56:1 on every surface; `control` 3.43 to 3.92:1; `lamp` 4.64 to 5.02:1 as text and 4.40:1 or more as a focus ring; `ink` on `paper` (primary button) 16.87:1. Text floor 4.5:1, control edges and graphics 3:1. `pnpm check:design --contrast` prints the table.
 
-**Amber means "protected", and it is the one primary action.** It marks the session word, the lamp, the live band and the pool dot on the gauge, a frozen reference, a pool outside the band, and a refusal (the protection doing its job). It also fills the section's one primary button and draws the focus ring. It never marks an error, a success, a link, a section number, a label or decoration. Nothing on the page is red or green, so price direction and outcomes are never colour alone.
+**Amber means "protected", and it is the one primary action.** It marks the session word, the lamp, the live band and the pool dot on the gauge, a frozen reference, a pool outside the band, and a refusal (the protection doing its job). It also draws the focus ring and the selection; the section's one primary button is near-black (`paper`), so amber stays a state, not a call to action. It never marks an error, a success, a link, a section number, a label or decoration. Nothing on the page is red or green, so price direction and outcomes are never colour alone.
 
 ## Type
 
 - **Archivo** for everything people read, including the captions over values (`.eyebrow`: narrow, semibold, 12px, light tracking).
-- **Martian Mono** (`.num`) for figures, hashes, addresses and code names only, with tabular digits.
+- **IBM Plex Mono** (`.num`) for figures, hashes, addresses and code names only, with tabular digits.
 - **12px floor** for anything a person reads. Common steps: 12 (captions, units, addresses), 13 (notes), 14 (secondary), 15 to 16 (body, leads), 20 to 26 (figures), plus the section titles and the one oversized status word.
 - **Capitals are typed in the source.** The page is `lang="tr"`, so CSS `uppercase` would turn the i of "Chainlink" into İ. English names inside Turkish text carry `lang="en"`.
 - Numbers are formatted by hand, Turkish style (1,08362 and %0,30), so the server and the browser render the same text.
