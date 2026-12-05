@@ -30,7 +30,7 @@ const PHASE: Record<BoardPhase, { word: string; lit: boolean; text: string }> = 
   closed: {
     word: "KORUMALI",
     lit: true,
-    text: `FX piyasası kapalı. Bu pencerede her takas bandın içinde bitmek zorundadır; LP ücreti ${FEE_PROTECTED}.`,
+    text: `FX piyasası kapalı. Her takas bandın içinde bitmeli ya da dışarıda başlıyorsa aynı tarafta referansa kesinlikle yaklaşmalıdır; LP ücreti ${FEE_PROTECTED}.`,
   },
   "awaiting-oracle": {
     word: "KORUMALI",
@@ -79,12 +79,18 @@ function windowOf({ calendar, phase }: Board): { label: string; from: number; to
 }
 
 /** Why the feed's latest round is, or is not, the reference. It is never assumed to be. */
-function latestRoundNote({ calendar, phase, oracle }: Board): string | null {
+function latestRoundNote({ calendar, phase, oracle, chain }: Board): string | null {
   const round = oracle.round;
   if (!round || calendar === null) return null;
   if (round.answer <= 0n) return "Bu turun değeri pozitif değil; referans olamaz ve seansı açamaz.";
+  const frozenRef = chain?.reference.state === "frozen" ? chain.reference : null;
   switch (phase) {
     case "closed":
+      if (frozenRef) {
+        return frozenRef.roundId === round.roundId
+          ? "Kapanıştan önce yayımlandı ve bu kapanışın referansı olarak zincirde donduruldu."
+          : "Kapanıştan sonra yayımlandı; zincirde dondurulmuş referansı değiştirmez.";
+      }
       return publishedBeforeClose(round, calendar.closeTs)
         ? "Kapanıştan önce yayımlandı ve daha yeni bir tur yok: şu an bu kapanışın referans adayı."
         : "Kapanıştan sonra yayımlandı: referans bu tur değil, kapanıştan önce yayımlanan son turdur.";
@@ -180,7 +186,7 @@ function gaugeOf(board: Board, live: Live): BandGaugeLive | null {
   };
 }
 
-function ReferenceCell({ live }: { live: Live }) {
+function ReferenceCell({ live, now }: { live: Live; now: number | null }) {
   const ref = live.reference;
   if (ref.state === "loading") return <Muted>Okunuyor…</Muted>;
   if (ref.state === "none") {
@@ -212,14 +218,17 @@ function ReferenceCell({ live }: { live: Live }) {
         </div>
         <div className="flex gap-2">
           <dt className="text-faint">yayım</dt>
-          <dd className="text-paper">{fmtUtcFull(ref.updatedAt)} UTC</dd>
+          <dd>
+            <span className="block text-paper">{fmtUtcFull(ref.updatedAt)} UTC</span>
+            {now !== null ? <span className="block">{fmtAgo(now - Number(ref.updatedAt))}</span> : null}
+          </dd>
         </div>
       </dl>
       <p className="mt-3 text-[0.8125rem] leading-relaxed text-dim">
         {ref.state === "frozen" ? (
           <>
-            <span className="text-lamp">Zincirde donduruldu.</span> Bant kenarları kancanın sakladığı
-            değerlerdir.
+            <span className="text-lamp">Zincirde donduruldu.</span> Kapanıştan önce yayımlanan son
+            pozitif tur; akış sabit saatle değil, nominal sapma veya kalp atışıyla güncellenir.
           </>
         ) : (
           <>
@@ -433,7 +442,7 @@ export function StatusCard() {
         <div className="cells border-t border-rule sm:grid-cols-2 lg:grid-cols-4">
           <Cell label="REFERANS TUR">
             {live ? (
-              <ReferenceCell live={live} />
+              <ReferenceCell live={live} now={board.now} />
             ) : (
               <HookPending>
                 Referans, kapanıştan önce yayımlanan son Chainlink turudur. Kanca onu zincirde

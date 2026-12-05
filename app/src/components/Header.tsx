@@ -1,22 +1,57 @@
 import type { CSSProperties } from "react";
-import { fuji } from "@/config/contracts";
+import { addressUrl, fuji } from "@/config/contracts";
 import { fmtFee } from "@/lib/format";
 
-/** Wordmark, network, and the one paragraph that says what Seans is. */
+const NAV_ITEMS = [
+  { href: "#durum", index: "01", label: "Durum" },
+  { href: "#kirmayi-dene", index: "02", label: "Kırmayı dene" },
+  { href: "#cuzdan", index: "03", label: "Takas" },
+  { href: "#makbuzlar", index: "04", label: "Makbuzlar" },
+  { href: "#izinler", index: "05", label: "İzinler" },
+  { href: "#prova", index: "06", label: "Prova" },
+  { href: "#sinirlar", index: "07", label: "Sınırlar" },
+] as const;
+
+/** Wordmark, network, quick section index, and the one paragraph that says what Seans is. */
 export function Header() {
   return (
     <header className="mx-auto max-w-[1180px] px-5 pt-6 pb-9 sm:px-8 sm:pt-8 sm:pb-12">
-      <div className="rise flex items-center justify-between gap-4" style={{ "--i": 0 } as CSSProperties}>
+      <div className="rise flex flex-wrap items-center justify-between gap-4" style={{ "--i": 0 } as CSSProperties}>
         <p className="wordmark" aria-hidden="true">
           SEANS
         </p>
-        <p className="eyebrow flex items-center gap-2 whitespace-nowrap">
-          <span className="size-1.5 rounded-full bg-lamp" aria-hidden="true" />
-          <span>
-            <span className="max-[359px]:hidden">AVALANCHE </span>FUJI · {fuji.chainId}
-          </span>
-        </p>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
+          {fuji.hook?.verified ? (
+            <a
+              href={`${addressUrl(fuji.hook.address)}#code`}
+              target="_blank"
+              rel="noreferrer"
+              className="eyebrow link !no-underline hover:!text-lamp"
+            >
+              ✓ DOĞRULANMIŞ KANCA ↗
+            </a>
+          ) : null}
+          <p className="eyebrow flex items-center gap-2 whitespace-nowrap">
+            <span className="size-1.5 rounded-full bg-lamp" aria-hidden="true" />
+            <span>
+              <span className="max-[359px]:hidden">AVALANCHE </span>FUJI · {fuji.chainId}
+            </span>
+          </p>
+        </div>
       </div>
+
+      <nav aria-label="Sayfa bölümleri" className="rise mt-4 border-t border-rule pt-3" style={{ "--i": 0 } as CSSProperties}>
+        <ul className="flex flex-wrap items-center gap-x-5 gap-y-2">
+          {NAV_ITEMS.map((item) => (
+            <li key={item.href}>
+              <a href={item.href} className="eyebrow inline-flex items-baseline gap-1.5 transition-colors hover:text-lamp">
+                <span className="text-faint">{item.index}</span>
+                <span>{item.label}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
 
       <div className="rise mt-10 grid gap-x-10 gap-y-5 sm:mt-14 lg:grid-cols-12" style={{ "--i": 1 } as CSSProperties}>
         <h1 className="text-[clamp(1.75rem,4.2vw,2.75rem)] leading-[1.08] font-semibold tracking-[-0.01em] [font-stretch:88%] lg:col-span-7">

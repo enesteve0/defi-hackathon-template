@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { BaseError, parseEventLogs, UserRejectedRequestError, type Hex } from "viem";
 import {
   useAccount,
@@ -52,6 +53,7 @@ function Swap() {
   const { disconnect } = useDisconnect();
   const { switchChain, isPending: isSwitching } = useSwitchChain();
   const client = usePublicClient({ chainId: chain.id });
+  const queryClient = useQueryClient();
   const { writeContractAsync } = useWriteContract();
   const [flow, setFlow] = useState<Flow>({ step: "idle" });
 
@@ -143,6 +145,7 @@ function Swap() {
         buySymbol: buy.symbol,
       });
       void wallet.refetch();
+      void queryClient.invalidateQueries();
     } catch (error) {
       setFlow({ step: "error", message: messageOf(error) });
     }
@@ -329,9 +332,10 @@ export function WalletActions() {
           ) : withdrawals.length > 0 ? (
             <div>
               <h4 className="eyebrow">KAYITLI ÇEKİM İŞLEMİ</h4>
-              <ul className="mt-2 space-y-2">
+              <ul className="mt-2.5 space-y-2.5">
                 {withdrawals.map((receipt) => (
-                  <li key={receipt.txHash}>
+                  <li key={receipt.txHash} className="space-y-1">
+                    <p className="text-[0.8125rem] leading-snug text-dim">{receipt.what}</p>
                     <TxLink hash={receipt.txHash} />
                   </li>
                 ))}

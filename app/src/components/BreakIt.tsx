@@ -1,12 +1,13 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { formatUnits } from "viem";
 import { usePublicClient } from "wagmi";
 import { chain, fuji, pool } from "@/config/contracts";
-import { useBoard } from "@/hooks/useBoard";
+import { useBoard, type Board } from "@/hooks/useBoard";
 import { fmtRate, fmtSigned, fmtToken } from "@/lib/format";
-import { estimateEndSqrtX96, ticksBetween, usdPerEurFromSqrtX96 } from "@/lib/price";
-import { largestPassing, quoteExactIn, type Quote } from "@/lib/quote";
+import { estimateAmountToBandEdge, estimateEndSqrtX96, ticksBetween, usdPerEurFromSqrtX96 } from "@/lib/price";
+import { largestPassing, quoteExactIn, type LargestPassingResult, type Quote } from "@/lib/quote";
 import { RefusalNote } from "./Refusal";
 import { SwapFields, useSwapForm } from "./SwapForm";
 import { HookPending } from "./ui";
@@ -22,9 +23,168 @@ type Preview =
       state: "done";
       quote: Quote;
       zeroForOne: boolean;
-      /** `undefined` while the bisection runs, `null` when no size passes. */
-      largest?: { amountIn: bigint; amountOut: bigint } | null;
+      /** `undefined` while the search runs. */
+      largest?: LargestPassingResult;
     };
+
+/** Format an exact token base-unit amount for the Turkish decimal input field without rounding up. */
+function toInputAmount(amount: bigint, decimals: number): string {
+  return formatUnits(amount, decimals).replace(".", ",");
+}
+
+function PreviewResult({
+  preview,
+  live,
+  isOpen,
+  onTryExactAmount,
+}: {
+  preview: Preview;
+  live: Board["chain"];
+  isOpen: boolean;
+  onTryExactAmount: (zeroForOne: boolean, amountIn: bigint, decimals: number) => void;
+}) {
+  const { usdc, eurc } = fuji.tokens;
+
+  if (preview.state === "idle") {
+    return (
+      <p className="text-[0.875rem] leading-relaxed text-dim">
+        Bir tutar girip Önizle&apos;ye basın. Soru, organizatörün V4Quoter sözleşmesine eth_call ile
+        gider; cüzdan, bakiye ya da onay gerekmez.
+      </p>
+    );
+  }
+  if (preview.state === "loading") return <p className="num text-[0.8125rem] text-dim">Soruluyor…</p>;
+  if (preview.state === "failed") {
+    return (
+      <p className="text-[0.9375rem] leading-relaxed text-paper">
+        Fuji RPC ucuna ulaşılamadı. Bu bir ret değildir; birazdan yeniden deneyin.
+      </p>
+    );
+  }
+
+  const sell = preview.zeroForOne ? usdc : eurc;
+  const buy = preview.zeroForOne ? eurc : usdc;
+  const { quote } = preview;
+
+  if (!quote.ok) {
+    const largest = preview.largest;
+    return (
+      <div>
+        <RefusalNote refusal={quote.refusal} />
+        {quote.refusal.kind === "not-enough-liquidity" ? (
+          <div className="mt-4">
+            <button
+              type="button"
+              className="chip num"
+              onClick={() => onTryExactAmount(preview.zeroForOne, 2_000_000n, sell.decimals)}
+            >
+              2 {sell.symbol} ile bandı dene
+            </button>
+          </div>
+        ) : null}
+        {quote.refusal.kind === "outside-band" ? (
+          <div className="mt-4 border-t border-rule pt-4">
+            <h4 className="eyebrow">AYNI YÖNDE GEÇEN EN BÜYÜK TUTAR</h4>
+            {largest === undefined ? (
+              <p className="num mt-2 text-[0.8125rem] text-dim">
+                Aranıyor… (en çok {SEARCH_CALLS} çağrı)
+              </p>
+            ) : largest.status === "none-in-direction" ? (
+              <p className="mt-2 text-[0.875rem] leading-relaxed text-paper">
+                Bu yönde en küçük birim dahi geçmedi: havuz zaten bandın dışında ve bu yön fiyatı
+                referanstan uzaklaştırıyor.
+              </p>
+            ) : largest.status === "not-found-in-budget" ? (
+              <p className="mt-2 text-[0.875rem] leading-relaxed text-dim">
+                {largest.calls} çağrı içinde geçen bir tutar bulunamadı (en küçük denenen{" "}
+                <span className="num text-paper">
+                  {fmtToken(largest.smallestTried, sell.decimals)} {sell.symbol}
+                </span>
+                ). Daha küçük bir tutarla yeniden deneyin.
+              </p>
+            ) : (
+              <>
+                <div className="mt-2 flex flex-wrap items-baseline justify-between gap-3">
+                  <p className="num text-[1.25rem] leading-tight text-paper">
+                    ≈ {fmtToken(largest.amountIn, sell.decimals)}{" "}
+                    <span className="text-[0.75rem] text-dim">{sell.symbol}</span>
+                  </p>
+                  <button
+                    type="button"
+                    className="chip num"
+                    onClick={() => onTryExactAmount(preview.zeroForOne, largest.amountIn, sell.decimals)}
+                  >
+                    Bu tutarı önizle
+                  </button>
+                </div>
+                  <p className="mt-1.5 text-[0.8125rem] leading-relaxed text-dim">
+                    Karşılığı {fmtToken(largest.amountOut, buy.decimals)} {buy.symbol}.{" "}
+                    {fmtToken(largest.amountIn, sell.decimals) === fmtToken(largest.upperBound, sell.decimals) ? (
+                      <>{largest.calls} V4Quoter çağrısıyla bulundu; gerçek sınır bu değerin hemen üstündedir.</>
+                    ) : (
+                      <>
+                        {largest.calls} V4Quoter çağrısıyla bulundu; gerçek sınır bu tutarla{" "}
+                        <span className="num text-paper">
+                          {fmtToken(largest.upperBound, sell.decimals)} {sell.symbol}
+                        </span>{" "}
+                        arasındadır.
+                      </>
+                    )}
+                  </p>
+              </>
+            )}
+          </div>
+        ) : null}
+      </div>
+    );
+  }
+
+  // USD per EUR actually paid or received, fee included.
+  const usdcSide = preview.zeroForOne ? quote.amountIn : quote.amountOut;
+  const eurcSide = preview.zeroForOne ? quote.amountOut : quote.amountIn;
+  const fill = eurcSide > 0n ? Number(usdcSide) / Number(eurcSide) : null;
+
+  const ref = live?.reference;
+  const enforced = ref && (ref.state === "frozen" || ref.state === "candidate") ? ref : null;
+  const endSqrt =
+    live?.pool && live.pool.liquidity !== null && live.feePips !== null
+      ? estimateEndSqrtX96(live.pool.sqrtPriceX96, live.pool.liquidity, preview.zeroForOne, quote.amountIn, live.feePips)
+      : null;
+  const end = endSqrt ? usdPerEurFromSqrtX96(endSqrt) : null;
+
+  return (
+    <div>
+      <p className="num text-[0.8125rem] text-paper">Takas geçer</p>
+      <p className="num mt-2 text-[1.5rem] leading-tight text-paper">
+        {fmtToken(quote.amountOut, buy.decimals)} <span className="text-[0.75rem] text-dim">{buy.symbol}</span>
+      </p>
+      <p className="mt-1.5 text-[0.8125rem] leading-relaxed text-dim">
+        {fmtToken(quote.amountIn, sell.decimals)} {sell.symbol} karşılığında
+        {fill !== null ? `; ücret dahil gerçekleşme fiyatı ${fmtRate(fill)} USD/EUR` : ""}.
+      </p>
+      {end !== null ? (
+        <p className="mt-3 text-[0.8125rem] leading-relaxed text-dim">
+          Takas sonrası tahmini havuz fiyatı{" "}
+          <span className="num text-paper">{fmtRate(end)}</span> USD/EUR
+          {enforced ? (
+            <>
+              : referanstan{" "}
+              <span className="num text-paper">{fmtSigned(ticksBetween(end, enforced.usdPerEur), 1)} tick</span>,
+              bandın {end >= enforced.lowerUsdPerEur && end <= enforced.upperUsdPerEur ? "içinde" : "dışında ama referansa daha yakın"}
+            </>
+          ) : null}
+          . Bu bir tahmindir: tek likidite aralığı varsayılarak hesaplandı.
+        </p>
+      ) : null}
+      {isOpen ? (
+        <p className="mt-3 text-[0.8125rem] leading-relaxed text-dim">
+          Seans şu an açık: bant uygulanmadığı için hiçbir tutar banttan dolayı reddedilmez. Reddi
+          görmek için Cuma 22:00 UTC&apos;den sonra deneyin.
+        </p>
+      ) : null}
+    </div>
+  );
+}
 
 /** "Try to break it": preview a swap through the V4Quoter and explain a refusal. */
 export function BreakIt() {
@@ -34,21 +194,34 @@ export function BreakIt() {
   const [preview, setPreview] = useState<Preview>({ state: "idle" });
   const request = useRef(0);
 
-  const { usdc, eurc } = fuji.tokens;
   const live = board.chain;
   const isOpen = live?.reference.state === "none";
 
-  async function run() {
-    if (!client || !pool || form.amountIn === null) return;
+  async function run(override?: { zeroForOne: boolean; amountIn: bigint }) {
+    const zeroForOne = override ? override.zeroForOne : form.zeroForOne;
+    const amountIn = override ? override.amountIn : form.amountIn;
+    if (!client || !pool || amountIn === null) return;
+
     const id = ++request.current;
-    const { zeroForOne, amountIn } = form;
     setPreview({ state: "loading" });
     try {
       const quote = await quoteExactIn(client, zeroForOne, amountIn);
       if (request.current !== id) return;
       setPreview({ state: "done", quote, zeroForOne });
       if (!quote.ok && quote.refusal.kind === "outside-band") {
-        const largest = await largestPassing(client, zeroForOne, amountIn, SEARCH_CALLS);
+        // Compute a single-range analytical hint using the refusal's own exact band edges when liquidity is known.
+        const hint =
+          live?.pool && live.pool.liquidity !== null && live.feePips !== null
+            ? estimateAmountToBandEdge(
+                quote.refusal.startPrice,
+                live.pool.liquidity,
+                zeroForOne,
+                quote.refusal.lo,
+                quote.refusal.hi,
+                live.feePips,
+              )
+            : null;
+        const largest = await largestPassing(client, zeroForOne, amountIn, SEARCH_CALLS, hint);
         if (request.current !== id) return;
         setPreview({ state: "done", quote, zeroForOne, largest });
       }
@@ -57,106 +230,10 @@ export function BreakIt() {
     }
   }
 
-  function renderResult() {
-    if (preview.state === "idle") {
-      return (
-        <p className="text-[0.875rem] leading-relaxed text-dim">
-          Bir tutar girip Önizle&apos;ye basın. Soru, organizatörün V4Quoter sözleşmesine eth_call ile
-          gider; cüzdan, bakiye ya da onay gerekmez.
-        </p>
-      );
-    }
-    if (preview.state === "loading") return <p className="num text-[0.8125rem] text-dim">Soruluyor…</p>;
-    if (preview.state === "failed") {
-      return (
-        <p className="text-[0.9375rem] leading-relaxed text-paper">
-          Fuji RPC ucuna ulaşılamadı. Bu bir ret değildir; birazdan yeniden deneyin.
-        </p>
-      );
-    }
-
-    const sell = preview.zeroForOne ? usdc : eurc;
-    const buy = preview.zeroForOne ? eurc : usdc;
-    const { quote } = preview;
-
-    if (!quote.ok) {
-      return (
-        <div>
-          <RefusalNote refusal={quote.refusal} />
-          {quote.refusal.kind === "outside-band" ? (
-            <div className="mt-4 border-t border-rule pt-4">
-              <h4 className="eyebrow">AYNI YÖNDE GEÇEN EN BÜYÜK TUTAR</h4>
-              {preview.largest === undefined ? (
-                <p className="num mt-2 text-[0.8125rem] text-dim">
-                  Aranıyor… (en çok {SEARCH_CALLS} çağrı)
-                </p>
-              ) : preview.largest === null ? (
-                <p className="mt-2 text-[0.875rem] leading-relaxed text-paper">
-                  Bu yönde denenen hiçbir tutar geçmedi: bu yön fiyatı referanstan uzaklaştırıyor.
-                </p>
-              ) : (
-                <>
-                  <p className="num mt-2 text-[1.25rem] leading-tight text-paper">
-                    ≈ {fmtToken(preview.largest.amountIn)}{" "}
-                    <span className="text-[0.75rem] text-dim">{sell.symbol}</span>
-                  </p>
-                  <p className="mt-1.5 text-[0.8125rem] leading-relaxed text-dim">
-                    Karşılığı {fmtToken(preview.largest.amountOut)} {buy.symbol}. {SEARCH_CALLS} çağrılık
-                    ikili aramayla bulundu; gerçek sınır bunun biraz üstünde olabilir.
-                  </p>
-                </>
-              )}
-            </div>
-          ) : null}
-        </div>
-      );
-    }
-
-    // USD per EUR actually paid or received, fee included.
-    const usdcSide = preview.zeroForOne ? quote.amountIn : quote.amountOut;
-    const eurcSide = preview.zeroForOne ? quote.amountOut : quote.amountIn;
-    const fill = eurcSide > 0n ? Number(usdcSide) / Number(eurcSide) : null;
-
-    const ref = live?.reference;
-    const enforced = ref && (ref.state === "frozen" || ref.state === "candidate") ? ref : null;
-    const endSqrt =
-      live?.pool && live.pool.liquidity !== null && live.feePips !== null
-        ? estimateEndSqrtX96(live.pool.sqrtPriceX96, live.pool.liquidity, preview.zeroForOne, quote.amountIn, live.feePips)
-        : null;
-    const end = endSqrt ? usdPerEurFromSqrtX96(endSqrt) : null;
-
-    return (
-      <div>
-        <p className="num text-[0.8125rem] text-paper">Takas geçer</p>
-        <p className="num mt-2 text-[1.5rem] leading-tight text-paper">
-          {fmtToken(quote.amountOut)} <span className="text-[0.75rem] text-dim">{buy.symbol}</span>
-        </p>
-        <p className="mt-1.5 text-[0.8125rem] leading-relaxed text-dim">
-          {fmtToken(quote.amountIn)} {sell.symbol} karşılığında
-          {fill !== null ? `; ücret dahil gerçekleşme fiyatı ${fmtRate(fill)} USD/EUR` : ""}.
-        </p>
-        {end !== null ? (
-          <p className="mt-3 text-[0.8125rem] leading-relaxed text-dim">
-            Takas sonrası tahmini havuz fiyatı{" "}
-            <span className="num text-paper">{fmtRate(end)}</span> USD/EUR
-            {enforced ? (
-              <>
-                : referanstan{" "}
-                <span className="num text-paper">{fmtSigned(ticksBetween(end, enforced.usdPerEur), 1)} tick</span>,
-                bandın {end >= enforced.lowerUsdPerEur && end <= enforced.upperUsdPerEur ? "içinde" : "dışında ama referansa daha yakın"}
-              </>
-            ) : null}
-            . Bu bir tahmindir: tek likidite aralığı varsayılarak hesaplandı.
-          </p>
-        ) : null}
-        {isOpen ? (
-          <p className="mt-3 text-[0.8125rem] leading-relaxed text-dim">
-            Seans şu an açık: bant uygulanmadığı için hiçbir tutar banttan dolayı reddedilmez. Reddi
-            görmek için Cuma 22:00 UTC&apos;den sonra deneyin.
-          </p>
-        ) : null}
-      </div>
-    );
+  function handleTryExactAmount(zeroForOne: boolean, amountIn: bigint, decimals: number) {
+    form.setZeroForOne(zeroForOne);
+    form.setAmount(toInputAmount(amountIn, decimals));
+    void run({ zeroForOne, amountIn });
   }
 
   return (
@@ -186,7 +263,12 @@ export function BreakIt() {
         <h3 className="eyebrow">ÖNİZLEME</h3>
         <div className="mt-2.5" aria-live="polite">
           {pool ? (
-            renderResult()
+            <PreviewResult
+              preview={preview}
+              live={live}
+              isOpen={isOpen}
+              onTryExactAmount={handleTryExactAmount}
+            />
           ) : (
             <HookPending>
               Kanca yayımlandığında bu panel, organizatörün V4Quoter sözleşmesine eth_call ile sorar.

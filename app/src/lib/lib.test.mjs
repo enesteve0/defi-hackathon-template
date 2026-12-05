@@ -160,8 +160,9 @@ test("format: durations and hashes", () => {
 });
 
 import { encodeErrorResult, parseAbi } from "viem";
-import { estimateEndSqrtX96 } from "./price.ts";
+import { estimateAmountToBandEdge, estimateEndSqrtX96 } from "./price.ts";
 import { unwrapRevert } from "./revert.ts";
+import { searchLargestPassing } from "./search.ts";
 
 const errors = parseAbi([
   "error UnexpectedRevertBytes(bytes revertData)",
@@ -206,4 +207,56 @@ test("price: the end-price estimate matches a live quote within a tick", () => {
   // amount1 out = L * (sqrtStart - sqrtEnd) / 2^96
   const out = (200793010n * (start - end)) / 2n ** 96n;
   assert.ok(out >= 1_846_860n && out <= 1_846_864n, String(out));
+});
+
+test("price: analytical band-edge input estimate matches live Fuji bounds", () => {
+  // Live Fuji state during Dec 5 closure (round 965 frozen, pool at tick -757).
+  const start = 76288795452523401000202949208n;
+  const liquidity = 180713709n;
+  const lo = 75825023718180055490445217667n;
+  const hi = 76395820669788566700814405372n;
+  const usdcHint = estimateAmountToBandEdge(start, liquidity, true, lo, hi, 3000);
+  const eurcHint = estimateAmountToBandEdge(start, liquidity, false, lo, hi, 3000);
+  assert.ok(usdcHint !== null && usdcHint > 1_140_000n && usdcHint < 1_165_000n, String(usdcHint));
+  assert.ok(eurcHint !== null && eurcHint > 240_000n && eurcHint < 250_000n, String(eurcHint));
+  // Already outside and moving away -> 0n.
+  assert.equal(estimateAmountToBandEdge(lo - 1n, liquidity, true, lo, hi, 3000), 0n);
+  assert.equal(estimateAmountToBandEdge(hi + 1n, liquidity, false, lo, hi, 3000), 0n);
+  assert.equal(estimateAmountToBandEdge(start, 0n, true, lo, hi, 3000), null);
+});
+
+test("search: huge refused input (10,000 USDC) still finds the ~1.15 USDC cap", async () => {
+  const cap = 1_151_620n;
+  const probe = async (amt) => (amt <= cap ? { ok: true, amountOut: (amt * 918n) / 1000n } : { ok: false });
+
+  // With analytical hint
+  const withHint = await searchLargestPassing(probe, 10_000_000_000n, { maxCalls: 12, hint: 1_151_599n });
+  assert.equal(withHint.status, "found");
+  assert.ok(withHint.amountIn <= cap && cap - withHint.amountIn <= 500n, String(withHint.amountIn));
+  assert.ok(withHint.calls <= 12);
+
+  // Without hint (pure geometric -> arithmetic fallback)
+  const noHint = await searchLargestPassing(probe, 10_000_000_000n, { maxCalls: 12, hint: null });
+  assert.equal(noHint.status, "found");
+  assert.ok(noHint.amountIn <= cap && cap - noHint.amountIn <= 20_000n, String(noHint.amountIn));
+  assert.ok(noHint.calls <= 12);
+});
+
+test("search: tiny refused input (0.01) and moving-away direction are handled accurately", async () => {
+  const tinyCap = 3_456n;
+  const tinyProbe = async (amt) => (amt <= tinyCap ? { ok: true, amountOut: amt } : { ok: false });
+  const tiny = await searchLargestPassing(tinyProbe, 10_000n, { maxCalls: 12 });
+  assert.equal(tiny.status, "found");
+  assert.ok(tiny.amountIn <= tinyCap && tinyCap - tiny.amountIn <= 25n, String(tiny.amountIn));
+  assert.ok(tiny.upperBound > tinyCap);
+
+  const noneProbe = async () => ({ ok: false });
+  const awayWithHint = await searchLargestPassing(noneProbe, 2_000_000n, { maxCalls: 12, hint: 0n });
+  assert.deepEqual(awayWithHint, { status: "none-in-direction", calls: 1 });
+
+  const awayNoHint = await searchLargestPassing(noneProbe, 10_000_000_000n, { maxCalls: 12 });
+  assert.deepEqual(awayNoHint, { status: "none-in-direction", calls: 1 });
+
+  const unit = await searchLargestPassing(noneProbe, 1n, { maxCalls: 12 });
+  assert.deepEqual(unit, { status: "none-in-direction", calls: 0 });
 });

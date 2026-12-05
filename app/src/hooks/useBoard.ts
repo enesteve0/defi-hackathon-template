@@ -19,6 +19,9 @@ export type Reference = {
   /** Band edges. Exact (the hook's lo/hi) when frozen, 1.0001^±band around the answer for a candidate. */
   lowerUsdPerEur: number;
   upperUsdPerEur: number;
+  /** Exact on-chain pool-space sqrtPriceX96 band bounds when frozen. */
+  loSqrtX96?: bigint;
+  hiSqrtX96?: bigint;
 };
 
 export type ReferenceState =
@@ -138,6 +141,8 @@ export function useBoard(): Board {
           // The pool price is the inverse, so the hook's `hi` is the lower USD/EUR edge.
           lowerUsdPerEur: frozenNow ? usdPerEurFromSqrtX96(frozenNow[3]) : usdPerEur / band,
           upperUsdPerEur: frozenNow ? usdPerEurFromSqrtX96(frozenNow[2]) : usdPerEur * band,
+          loSqrtX96: frozenNow ? frozenNow[2] : undefined,
+          hiSqrtX96: frozenNow ? frozenNow[3] : undefined,
         };
       }
     }

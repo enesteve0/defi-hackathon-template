@@ -73,3 +73,35 @@ export function estimateEndSqrtX96(
   }
   return sqrtPriceX96 + (net * Q96) / liquidity;
 }
+
+/**
+ * Single-range gross input estimate that brings the pool from `sqrtPriceX96`
+ * to the binding band edge (`lo` when selling currency0, `hi` when selling
+ * currency1). Returns `0n` when the pool is already at or beyond that edge
+ * (so no positive swap in this direction can end inside or closer), and `null`
+ * when inputs are degenerate. Used only as a search hint; V4Quoter stays authoritative.
+ */
+export function estimateAmountToBandEdge(
+  sqrtPriceX96: bigint,
+  liquidity: bigint,
+  zeroForOne: boolean,
+  lo: bigint,
+  hi: bigint,
+  feePips: number,
+): bigint | null {
+  if (liquidity <= 0n || sqrtPriceX96 <= 0n || lo <= 0n || hi <= lo || feePips < 0 || feePips >= 1_000_000) {
+    return null;
+  }
+  const Q96 = 1n << 96n;
+  const FEE_DENOM = 1_000_000n;
+  const netFactor = FEE_DENOM - BigInt(feePips);
+
+  if (zeroForOne) {
+    if (sqrtPriceX96 <= lo) return 0n;
+    const net = (liquidity * (sqrtPriceX96 - lo) * Q96) / (sqrtPriceX96 * lo);
+    return (net * FEE_DENOM) / netFactor;
+  }
+  if (sqrtPriceX96 >= hi) return 0n;
+  const net = (liquidity * (hi - sqrtPriceX96)) / Q96;
+  return (net * FEE_DENOM) / netFactor;
+}

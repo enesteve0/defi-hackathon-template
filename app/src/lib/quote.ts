@@ -1,8 +1,10 @@
 import { BaseError, ContractFunctionRevertedError, type Address, type PublicClient } from "viem";
 import { fuji, pool, quoterAbi, revertAbi } from "@/config/contracts";
 import { unwrapRevert, type Refusal } from "./revert";
+import { searchLargestPassing, type LargestPassingResult } from "./search";
 
 export type { Refusal } from "./revert";
+export type { LargestPassingResult } from "./search";
 
 export type Quote =
   | { ok: true; amountIn: bigint; amountOut: bigint }
@@ -51,27 +53,23 @@ export async function quoteExactIn(
 }
 
 /**
- * The largest amount in [0, refused] that the quoter accepts, by bisection.
- * `maxCalls` bounds the RPC cost; the answer is exact to about refused / 2^maxCalls.
+ * Finds the largest amount in [1, refused - 1] that the quoter accepts.
+ * Uses an optional analytical `hint` and geometric-to-arithmetic bisection so
+ * very large inputs (e.g. 10,000 USDC) still converge accurately within `maxCalls`.
  */
 export async function largestPassing(
   client: PublicClient,
   zeroForOne: boolean,
   refused: bigint,
   maxCalls = 12,
-): Promise<{ amountIn: bigint; amountOut: bigint } | null> {
-  let low = 0n;
-  let high = refused;
-  let best: { amountIn: bigint; amountOut: bigint } | null = null;
-  for (let i = 0; i < maxCalls && high - low > 1n; i++) {
-    const mid = (low + high) / 2n;
-    const quote = await quoteExactIn(client, zeroForOne, mid);
-    if (quote.ok) {
-      best = { amountIn: mid, amountOut: quote.amountOut };
-      low = mid;
-    } else {
-      high = mid;
-    }
-  }
-  return best;
+  hint?: bigint | null,
+): Promise<LargestPassingResult> {
+  return searchLargestPassing(
+    async (amountIn) => {
+      const quote = await quoteExactIn(client, zeroForOne, amountIn);
+      return quote.ok ? { ok: true, amountOut: quote.amountOut } : { ok: false };
+    },
+    refused,
+    { maxCalls, hint },
+  );
 }
