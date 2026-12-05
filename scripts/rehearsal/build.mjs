@@ -1,5 +1,6 @@
 import { mkdir, rename, rm, writeFile } from 'node:fs/promises';
 import { setTimeout as delay } from 'node:timers/promises';
+import { priceBand, classifySwap } from './price-band.mjs';
 
 const CHAIN_ID = 43114;
 const RPC = 'https://api.avax.network/ext/bc/C/rpc';
@@ -31,7 +32,7 @@ const REQUEST_ATTEMPTS = 6;
 const OUTPUT_DIR = new URL('../../app/public/data/', import.meta.url);
 const OUTPUT = new URL('rehearsal.json', OUTPUT_DIR);
 
-const METHOD = 'Each weekend uses the last pre-close Chainlink EUR/USD round, inverted into pool ticks. The pool tick at Friday close and the ordered Swap events determine the observed pre- and post-swap ticks classified at each width.';
+const METHOD = 'Each weekend uses the last Chainlink EUR/USD round before the close. The rehearsal applies the inward-rounded price bounds to the exact pre-swap and post-swap sqrtPriceX96 from StateView and ordered Swap events. Whole ticks are displayed for context.';
 const CAVEATS = [
   'These are labels on observed pre- and post-swap states of swaps that settled on a pool without the hook.',
   'With a live hook, prices, fees and trader behaviour would differ.',
@@ -143,6 +144,7 @@ async function readReference(start, before) {
     }
     if (updatedAt < BigInt(start)) {
       return {
+        answer,
         round: aggregatorRound.toString(),
         price: Number(answer) / 1e8,
         tick: Math.floor(Math.log(1e8 / Number(answer)) / Math.log1p(0.0001)),
@@ -154,10 +156,10 @@ async function readReference(start, before) {
   }
 }
 
-async function startingTick(before) {
+async function startingState(before) {
   const [sqrtPriceX96, tick] = abiWords(await call(STATE_VIEW, GET_SLOT0 + POOL.id.slice(2), before), 4);
   if (sqrtPriceX96 === 0n) throw new Error(`Pool is uninitialized at block ${before.number}`);
-  return Number(BigInt.asIntN(24, tick));
+  return { sqrtPriceX96, tick: Number(BigInt.asIntN(24, tick)) };
 }
 
 let nextLogRequest = 0;
@@ -200,10 +202,10 @@ async function readSwaps(fromBlock, toBlock, start, end) {
         }
         if (seen.has(key)) throw new Error(`Duplicate swap log at ${key}`);
         seen.add(key);
-        const [amount0, , , , tick] = abiWords(log.data, 6);
+        const [amount0, , sqrtPriceX96, , tick] = abiWords(log.data, 6);
         const signedAmount = BigInt.asIntN(128, amount0);
         swaps.push({
-          block, index, time, tx: log.transactionHash,
+          block, index, time, tx: log.transactionHash, sqrtPriceX96,
           microUsdc: signedAmount < 0n ? -signedAmount : signedAmount,
           tick: Number(BigInt.asIntN(24, tick)),
         });
@@ -218,32 +220,36 @@ function counts() {
   return { inBand: 0, correctiveOutside: 0, refused: 0 };
 }
 
-function classify(from, to, width) {
-  if (Math.abs(to) <= width) return 'inBand';
-  if (Math.sign(from) === Math.sign(to) && Math.abs(to) < Math.abs(from)) return 'correctiveOutside';
-  return 'refused';
-}
-
 function usdc(microUsdc) {
   return Number(microUsdc) / 1e6;
 }
 
 function exampleSwap(swap, label) {
-  return { tx: swap.tx, time: iso(swap.time), usdc: usdc(swap.microUsdc),
-    fromTicks: swap.from, toTicks: swap.to, label };
+  const displayPrice = (sqrtPrice) => (2 ** 96 / Number(sqrtPrice)) ** 2;
+  return {
+    tx: swap.tx, time: iso(swap.time), block: swap.block, logIndex: swap.index,
+    usdc: usdc(swap.microUsdc), fromTicks: swap.from, toTicks: swap.to,
+    fromPrice: displayPrice(swap.startSqrtPriceX96), toPrice: displayPrice(swap.sqrtPriceX96),
+    referencePrice: swap.referencePrice, label,
+  };
 }
 
-function summarizeWindow(swaps, openingDeviation, totals, refusedAmounts, closest) {
+function summarizeWindow(swaps, opening, reference, totals, refusedAmounts, closest) {
   const at75 = counts();
-  let from = openingDeviation;
+  const bands = totals.map(({ ticks }) => priceBand(reference.answer, ticks));
+  let from = opening.tick - reference.tick;
+  let startSqrtPriceX96 = opening.sqrtPriceX96;
   let previous;
   let maxAbsDeviationTicks = Math.abs(from);
   let volume = 0n;
   for (const swap of swaps) {
     if (previous && swap.time < previous.time) throw new Error(`Out-of-order timestamp at ${swap.tx}`);
     swap.from = from;
-    for (const width of totals) {
-      const label = classify(from, swap.to, width.ticks);
+    swap.to = swap.tick - reference.tick;
+    swap.startSqrtPriceX96 = startSqrtPriceX96;
+    swap.referencePrice = reference.price;
+    for (const [i, width] of totals.entries()) {
+      const label = classifySwap(startSqrtPriceX96, swap.sqrtPriceX96, bands[i]);
       width[label]++;
       if (width.ticks === DEMO_WIDTH) {
         at75[label]++;
@@ -256,6 +262,7 @@ function summarizeWindow(swaps, openingDeviation, totals, refusedAmounts, closes
     }
     previous = swap;
     from = swap.to;
+    startSqrtPriceX96 = swap.sqrtPriceX96;
     maxAbsDeviationTicks = Math.max(maxAbsDeviationTicks, Math.abs(from));
     volume += swap.microUsdc;
   }
@@ -308,13 +315,12 @@ async function main() {
     const end = newYorkClose(friday + 2 * DAY_MS);
     const before = await blockBefore(start, lower, head);
     const last = await blockBefore(end, before, head);
-    const [reference, openingTick, swaps] = await Promise.all([
+    const [reference, opening, swaps] = await Promise.all([
       readReference(start, before),
-      startingTick(before),
+      startingState(before),
       readSwaps(before.number + 1, last.number, start, end),
     ]);
-    for (const swap of swaps) swap.to = swap.tick - reference.tick;
-    const summary = summarizeWindow(swaps, openingTick - reference.tick, widths, refusedAmounts, closest);
+    const summary = summarizeWindow(swaps, opening, reference, widths, refusedAmounts, closest);
     const { at75, maxAbsDeviationTicks, usdcVolume, followedWithin60s } = summary;
     followedTotal += followedWithin60s;
     weekends.push({

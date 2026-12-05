@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-04T20:27:58.299Z",
+  "generatedAt": "2026-12-05T01:50:41.386Z",
   "chainId": 43114,
   "pool": {
     "id": "0x921cf0c62ffa5d194fd9af7b02804109b267f6f12952cdc9b7299d965cdd3592",
@@ -8,18 +8,18 @@
     "tickSpacing": 60
   },
   "feed": "0x192f2DBA961Bb0277520C082d6bfa87D5961333E",
-  "method": "Each weekend uses the last pre-close Chainlink EUR/USD round, inverted into pool ticks. The pool tick at Friday close and the ordered Swap events determine the observed pre- and post-swap ticks classified at each width.",
+  "method": "Each weekend uses the last Chainlink EUR/USD round before the close. The rehearsal applies the inward-rounded price bounds to the exact pre-swap and post-swap sqrtPriceX96 from StateView and ordered Swap events. Whole ticks are displayed for context.",
   "widths": [
     {
       "ticks": 50,
-      "inBand": 88,
-      "correctiveOutside": 76,
-      "refused": 50
+      "inBand": 84,
+      "correctiveOutside": 81,
+      "refused": 49
     },
     {
       "ticks": 75,
-      "inBand": 152,
-      "correctiveOutside": 28,
+      "inBand": 151,
+      "correctiveOutside": 29,
       "refused": 34
     },
     {
@@ -44,8 +44,8 @@
       "swaps": 9,
       "usdcVolume": 194.761214,
       "at75": {
-        "inBand": 6,
-        "correctiveOutside": 0,
+        "inBand": 5,
+        "correctiveOutside": 1,
         "refused": 3
       },
       "maxAbsDeviationTicks": 140
@@ -167,24 +167,34 @@
     "count": 34,
     "medianUsdc": 64.609158,
     "under100Usdc": 22,
-    "followedByCorrectingSwapWithin60s": 15
+    "followedByCorrectingSwapWithin60s": 16
   },
   "examplePair": {
     "note": "two consecutive real swaps on the same pool",
     "first": {
-      "tx": "0x767246f33fc2922c094dd9656918306f72d07b238971b1aaef91815480a02386",
-      "time": "2026-10-11T18:16:26.000Z",
-      "usdc": 119.18763,
-      "fromTicks": 56,
-      "toTicks": -131,
+      "tx": "0x083eee0a5b7e2b89cee338524f01efaa8eef0382961a8987bef2c6a4a6035bc4",
+      "time": "2026-10-04T05:33:40.000Z",
+      "block": 96716311,
+      "logIndex": 13,
+      "usdc": 52.715012,
+      "fromTicks": 57,
+      "toTicks": 140,
+      "fromPrice": 1.1191222342386211,
+      "toPrice": 1.1098777364985006,
+      "referencePrice": 1.12549,
       "label": "refused"
     },
     "second": {
-      "tx": "0xdec6cc24c6b2c05e0ce66b0d0ea00df2ec87c9d8c22dca7aeac8582fede241b9",
-      "time": "2026-10-11T18:16:26.000Z",
-      "usdc": 17.10931,
-      "fromTicks": -131,
-      "toTicks": -104,
+      "tx": "0xbbe40a49fbd59fc60e69a603943d6c1779223ca5fbc8160e77b5aee7a0ba1986",
+      "time": "2026-10-04T05:33:40.000Z",
+      "block": 96716311,
+      "logIndex": 19,
+      "usdc": 41.099364,
+      "fromTicks": 140,
+      "toTicks": 75,
+      "fromPrice": 1.1098777364985006,
+      "toPrice": 1.1170602865223558,
+      "referencePrice": 1.12549,
       "label": "corrective-outside"
     }
   },
