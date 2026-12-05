@@ -1,6 +1,6 @@
 import { BreakIt } from "@/components/BreakIt";
 import { Footer } from "@/components/Footer";
-import { Header } from "@/components/Header";
+import { Hero, HowItWorks, SiteHeader } from "@/components/Header";
 import { Limits } from "@/components/Limits";
 import { Permissions } from "@/components/Permissions";
 import { Receipts } from "@/components/Receipts";
@@ -12,8 +12,10 @@ import { Section } from "@/components/ui";
 export default function Home() {
   return (
     <>
-      <Header />
+      <SiteHeader />
       <main id="icerik" tabIndex={-1} className="flex-1 outline-none">
+        <Hero />
+        <HowItWorks />
         <StatusCard />
 
         <div className="mt-16 sm:mt-24">

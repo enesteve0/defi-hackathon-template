@@ -82,6 +82,67 @@ export function ExternalLink({
   );
 }
 
+type ButtonVariant = "primary" | "secondary";
+
+const BUTTON: Record<ButtonVariant, string> = { primary: "btn", secondary: "btn btn-quiet" };
+
+/**
+ * A link styled as a button. Primary is the section's one main action; the
+ * rest are secondary. External links open a new tab and say so.
+ */
+export function ButtonLink({
+  href,
+  variant = "primary",
+  small = false,
+  external = false,
+  children,
+}: {
+  href: string;
+  variant?: ButtonVariant;
+  small?: boolean;
+  external?: boolean;
+  children: ReactNode;
+}) {
+  const className = `${BUTTON[variant]}${small ? " btn-sm" : ""}`;
+  return external ? (
+    <ExternalLink href={href} className={className}>
+      {children}
+    </ExternalLink>
+  ) : (
+    <a href={href} className={className}>
+      {children}
+    </a>
+  );
+}
+
+type BadgeTone = "neutral" | "protected" | "live";
+
+const BADGE: Record<BadgeTone, string> = {
+  neutral: "border-rule bg-board text-dim",
+  protected: "border-lamp/30 bg-lamp/5 text-lamp",
+  live: "border-rule bg-board text-paper",
+};
+
+/** A short status label. The words carry the meaning; the dot only marks it. */
+export function Badge({ tone = "neutral", children }: { tone?: BadgeTone; children: ReactNode }) {
+  return (
+    <span
+      className={`inline-flex items-center gap-2 rounded-full border px-3 py-1 text-[0.8125rem] font-medium ${BADGE[tone]}`}
+    >
+      <span
+        aria-hidden="true"
+        className={`size-1.5 rounded-full ${tone === "protected" ? "bg-lamp" : tone === "live" ? "bg-paper" : "bg-faint"}`}
+      />
+      {children}
+    </span>
+  );
+}
+
+/** A plain card: the one level of boxing the page allows. */
+export function Card({ className = "", children }: { className?: string; children: ReactNode }) {
+  return <div className={`panel ${className}`}>{children}</div>;
+}
+
 /** Technical detail kept on the page but out of the way: closed until asked for. */
 export function Disclosure({
   summary = "Teknik ayrıntı",
