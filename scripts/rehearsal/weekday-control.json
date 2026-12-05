@@ -1,0 +1,336 @@
+{
+  "generatedAt": "2026-12-05T02:07:58.859Z",
+  "chainId": 43114,
+  "pool": {
+    "id": "0x921cf0c62ffa5d194fd9af7b02804109b267f6f12952cdc9b7299d965cdd3592",
+    "manager": "0x06380c0e0912312b5150364b9dc4542ba0dbbc85",
+    "feeBps": 30,
+    "tickSpacing": 60
+  },
+  "feed": "0x192f2DBA961Bb0277520C082d6bfa87D5961333E",
+  "method": "Two 48-hour windows per week beginning at 00:00 New York time on Monday and Wednesday. Each holds the last pre-window Chainlink observation fixed for comparison. The actual open-session hook applies no band after a qualifying post-open round.",
+  "widths": [
+    {
+      "ticks": 50,
+      "inBand": 514,
+      "correctiveOutside": 535,
+      "refused": 408
+    },
+    {
+      "ticks": 75,
+      "inBand": 706,
+      "correctiveOutside": 446,
+      "refused": 305
+    },
+    {
+      "ticks": 100,
+      "inBand": 851,
+      "correctiveOutside": 351,
+      "refused": 255
+    },
+    {
+      "ticks": 300,
+      "inBand": 1355,
+      "correctiveOutside": 49,
+      "refused": 53
+    }
+  ],
+  "windows": [
+    {
+      "start": "2026-09-28T04:00:00.000Z",
+      "end": "2026-09-30T04:00:00.000Z",
+      "referenceRound": "4290",
+      "referencePrice": 1.13911,
+      "preWindowBlock": 96300252,
+      "lastWindowBlock": 96432075,
+      "swaps": 43,
+      "usdcVolume": 846.094523,
+      "at75": {
+        "inBand": 7,
+        "correctiveOutside": 22,
+        "refused": 14
+      },
+      "maxAbsDeviationTicks": 357
+    },
+    {
+      "start": "2026-09-30T04:00:00.000Z",
+      "end": "2026-10-02T04:00:00.000Z",
+      "referenceRound": "4299",
+      "referencePrice": 1.13368,
+      "preWindowBlock": 96432075,
+      "lastWindowBlock": 96575835,
+      "swaps": 18,
+      "usdcVolume": 443.508198,
+      "at75": {
+        "inBand": 5,
+        "correctiveOutside": 7,
+        "refused": 6
+      },
+      "maxAbsDeviationTicks": 195
+    },
+    {
+      "start": "2026-10-05T04:00:00.000Z",
+      "end": "2026-10-07T04:00:00.000Z",
+      "referenceRound": "4327",
+      "referencePrice": 1.11797,
+      "preWindowBlock": 96780900,
+      "lastWindowBlock": 96928230,
+      "swaps": 29,
+      "usdcVolume": 844.237478,
+      "at75": {
+        "inBand": 22,
+        "correctiveOutside": 3,
+        "refused": 4
+      },
+      "maxAbsDeviationTicks": 269
+    },
+    {
+      "start": "2026-10-07T04:00:00.000Z",
+      "end": "2026-10-09T04:00:00.000Z",
+      "referenceRound": "4344",
+      "referencePrice": 1.12346,
+      "preWindowBlock": 96928230,
+      "lastWindowBlock": 97091991,
+      "swaps": 46,
+      "usdcVolume": 1539.845171,
+      "at75": {
+        "inBand": 20,
+        "correctiveOutside": 14,
+        "refused": 12
+      },
+      "maxAbsDeviationTicks": 343
+    },
+    {
+      "start": "2026-10-12T04:00:00.000Z",
+      "end": "2026-10-14T04:00:00.000Z",
+      "referenceRound": "4360",
+      "referencePrice": 1.12015,
+      "preWindowBlock": 97331270,
+      "lastWindowBlock": 97498453,
+      "swaps": 37,
+      "usdcVolume": 1028.977933,
+      "at75": {
+        "inBand": 14,
+        "correctiveOutside": 16,
+        "refused": 7
+      },
+      "maxAbsDeviationTicks": 249
+    },
+    {
+      "start": "2026-10-14T04:00:00.000Z",
+      "end": "2026-10-16T04:00:00.000Z",
+      "referenceRound": "4364",
+      "referencePrice": 1.12013,
+      "preWindowBlock": 97498453,
+      "lastWindowBlock": 97674338,
+      "swaps": 40,
+      "usdcVolume": 956.255347,
+      "at75": {
+        "inBand": 24,
+        "correctiveOutside": 6,
+        "refused": 10
+      },
+      "maxAbsDeviationTicks": 162
+    },
+    {
+      "start": "2026-10-19T04:00:00.000Z",
+      "end": "2026-10-21T04:00:00.000Z",
+      "referenceRound": "4391",
+      "referencePrice": 1.1234,
+      "preWindowBlock": 97936553,
+      "lastWindowBlock": 98115643,
+      "swaps": 11,
+      "usdcVolume": 192.168312,
+      "at75": {
+        "inBand": 10,
+        "correctiveOutside": 0,
+        "refused": 1
+      },
+      "maxAbsDeviationTicks": 75
+    },
+    {
+      "start": "2026-10-21T04:00:00.000Z",
+      "end": "2026-10-23T04:00:00.000Z",
+      "referenceRound": "4399",
+      "referencePrice": 1.12338,
+      "preWindowBlock": 98115643,
+      "lastWindowBlock": 98299560,
+      "swaps": 30,
+      "usdcVolume": 698.014073,
+      "at75": {
+        "inBand": 20,
+        "correctiveOutside": 6,
+        "refused": 4
+      },
+      "maxAbsDeviationTicks": 129
+    },
+    {
+      "start": "2026-10-26T04:00:00.000Z",
+      "end": "2026-10-28T04:00:00.000Z",
+      "referenceRound": "4416",
+      "referencePrice": 1.12215,
+      "preWindowBlock": 98571744,
+      "lastWindowBlock": 98745706,
+      "swaps": 24,
+      "usdcVolume": 1094.76215,
+      "at75": {
+        "inBand": 9,
+        "correctiveOutside": 9,
+        "refused": 6
+      },
+      "maxAbsDeviationTicks": 151
+    },
+    {
+      "start": "2026-10-28T04:00:00.000Z",
+      "end": "2026-10-30T04:00:00.000Z",
+      "referenceRound": "4423",
+      "referencePrice": 1.1134,
+      "preWindowBlock": 98745706,
+      "lastWindowBlock": 98922806,
+      "swaps": 36,
+      "usdcVolume": 1523.014805,
+      "at75": {
+        "inBand": 30,
+        "correctiveOutside": 3,
+        "refused": 3
+      },
+      "maxAbsDeviationTicks": 106
+    },
+    {
+      "start": "2026-11-02T05:00:00.000Z",
+      "end": "2026-11-04T05:00:00.000Z",
+      "referenceRound": "4445",
+      "referencePrice": 1.115971,
+      "preWindowBlock": 99191109,
+      "lastWindowBlock": 99373414,
+      "swaps": 20,
+      "usdcVolume": 233.31516,
+      "at75": {
+        "inBand": 20,
+        "correctiveOutside": 0,
+        "refused": 0
+      },
+      "maxAbsDeviationTicks": 40
+    },
+    {
+      "start": "2026-11-04T05:00:00.000Z",
+      "end": "2026-11-06T05:00:00.000Z",
+      "referenceRound": "4463",
+      "referencePrice": 1.12331,
+      "preWindowBlock": 99373414,
+      "lastWindowBlock": 99556372,
+      "swaps": 616,
+      "usdcVolume": 43353.560795,
+      "at75": {
+        "inBand": 112,
+        "correctiveOutside": 314,
+        "refused": 190
+      },
+      "maxAbsDeviationTicks": 690
+    },
+    {
+      "start": "2026-11-09T05:00:00.000Z",
+      "end": "2026-11-11T05:00:00.000Z",
+      "referenceRound": "4486",
+      "referencePrice": 1.114305,
+      "preWindowBlock": 99821537,
+      "lastWindowBlock": 99995222,
+      "swaps": 73,
+      "usdcVolume": 4916.48659,
+      "at75": {
+        "inBand": 49,
+        "correctiveOutside": 19,
+        "refused": 5
+      },
+      "maxAbsDeviationTicks": 619
+    },
+    {
+      "start": "2026-11-11T05:00:00.000Z",
+      "end": "2026-11-13T05:00:00.000Z",
+      "referenceRound": "4498",
+      "referencePrice": 1.11647,
+      "preWindowBlock": 99995222,
+      "lastWindowBlock": 100174136,
+      "swaps": 383,
+      "usdcVolume": 25050.753305,
+      "at75": {
+        "inBand": 322,
+        "correctiveOutside": 22,
+        "refused": 39
+      },
+      "maxAbsDeviationTicks": 801
+    },
+    {
+      "start": "2026-11-16T05:00:00.000Z",
+      "end": "2026-11-18T05:00:00.000Z",
+      "referenceRound": "4511",
+      "referencePrice": 1.1023,
+      "preWindowBlock": 100449152,
+      "lastWindowBlock": 100629291,
+      "swaps": 14,
+      "usdcVolume": 694.917847,
+      "at75": {
+        "inBand": 13,
+        "correctiveOutside": 0,
+        "refused": 1
+      },
+      "maxAbsDeviationTicks": 91
+    },
+    {
+      "start": "2026-11-18T05:00:00.000Z",
+      "end": "2026-11-20T05:00:00.000Z",
+      "referenceRound": "4520",
+      "referencePrice": 1.09894,
+      "preWindowBlock": 100629291,
+      "lastWindowBlock": 100844681,
+      "swaps": 5,
+      "usdcVolume": 246.389432,
+      "at75": {
+        "inBand": 5,
+        "correctiveOutside": 0,
+        "refused": 0
+      },
+      "maxAbsDeviationTicks": 48
+    },
+    {
+      "start": "2026-11-23T05:00:00.000Z",
+      "end": "2026-11-25T05:00:00.000Z",
+      "referenceRound": "4534",
+      "referencePrice": 1.09848,
+      "preWindowBlock": 101134313,
+      "lastWindowBlock": 101320270,
+      "swaps": 22,
+      "usdcVolume": 847.685393,
+      "at75": {
+        "inBand": 16,
+        "correctiveOutside": 4,
+        "refused": 2
+      },
+      "maxAbsDeviationTicks": 189
+    },
+    {
+      "start": "2026-11-25T05:00:00.000Z",
+      "end": "2026-11-27T05:00:00.000Z",
+      "referenceRound": "4554",
+      "referencePrice": 1.0952,
+      "preWindowBlock": 101320270,
+      "lastWindowBlock": 101511041,
+      "swaps": 10,
+      "usdcVolume": 758.301417,
+      "at75": {
+        "inBand": 8,
+        "correctiveOutside": 1,
+        "refused": 1
+      },
+      "maxAbsDeviationTicks": 85
+    }
+  ],
+  "caveats": [
+    "These are labels on observed pre- and post-swap states of swaps that settled on a pool without the hook.",
+    "With a live hook, prices, fees and trader behaviour would differ.",
+    "The counts say nothing about LP profit or loss or about money saved.",
+    "The sample covers one thin pool.",
+    "The tested widths describe this sample and give no recommendation.",
+    "These data do not show that weekends are worse than weekdays."
+  ]
+}

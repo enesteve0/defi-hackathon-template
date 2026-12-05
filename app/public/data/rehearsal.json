@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-05T01:50:41.386Z",
+  "generatedAt": "2026-12-05T02:08:51.810Z",
   "chainId": 43114,
   "pool": {
     "id": "0x921cf0c62ffa5d194fd9af7b02804109b267f6f12952cdc9b7299d965cdd3592",
@@ -41,6 +41,8 @@
       "end": "2026-10-04T21:00:00.000Z",
       "referenceRound": "4321",
       "referencePrice": 1.12549,
+      "preWindowBlock": 96628325,
+      "lastWindowBlock": 96761294,
       "swaps": 9,
       "usdcVolume": 194.761214,
       "at75": {
@@ -55,6 +57,8 @@
       "end": "2026-10-11T21:00:00.000Z",
       "referenceRound": "4358",
       "referencePrice": 1.11991,
+      "preWindowBlock": 97151769,
+      "lastWindowBlock": 97308623,
       "swaps": 22,
       "usdcVolume": 549.893392,
       "at75": {
@@ -69,6 +73,8 @@
       "end": "2026-10-18T21:00:00.000Z",
       "referenceRound": "4385",
       "referencePrice": 1.123775,
+      "preWindowBlock": 97739636,
+      "lastWindowBlock": 97911931,
       "swaps": 31,
       "usdcVolume": 2119.80093,
       "at75": {
@@ -83,6 +89,8 @@
       "end": "2026-10-25T21:00:00.000Z",
       "referenceRound": "4411",
       "referencePrice": 1.1198,
+      "preWindowBlock": 98367855,
+      "lastWindowBlock": 98546053,
       "swaps": 20,
       "usdcVolume": 782.099154,
       "at75": {
@@ -97,6 +105,8 @@
       "end": "2026-11-01T22:00:00.000Z",
       "referenceRound": "4442",
       "referencePrice": 1.115545,
+      "preWindowBlock": 98986531,
+      "lastWindowBlock": 99165487,
       "swaps": 33,
       "usdcVolume": 1279.55572,
       "at75": {
@@ -111,6 +121,8 @@
       "end": "2026-11-08T22:00:00.000Z",
       "referenceRound": "4484",
       "referencePrice": 1.1142,
+      "preWindowBlock": 99620430,
+      "lastWindowBlock": 99795053,
       "swaps": 13,
       "usdcVolume": 380.082655,
       "at75": {
@@ -125,6 +137,8 @@
       "end": "2026-11-15T22:00:00.000Z",
       "referenceRound": "4509",
       "referencePrice": 1.103535,
+      "preWindowBlock": 100239835,
+      "lastWindowBlock": 100424305,
       "swaps": 72,
       "usdcVolume": 3665.753082,
       "at75": {
@@ -139,6 +153,8 @@
       "end": "2026-11-22T22:00:00.000Z",
       "referenceRound": "4531",
       "referencePrice": 1.097405,
+      "preWindowBlock": 100918321,
+      "lastWindowBlock": 101105827,
       "swaps": 10,
       "usdcVolume": 453.040673,
       "at75": {
@@ -153,6 +169,8 @@
       "end": "2026-11-29T22:00:00.000Z",
       "referenceRound": "4567",
       "referencePrice": 1.093675,
+      "preWindowBlock": 101578620,
+      "lastWindowBlock": 101750793,
       "swaps": 4,
       "usdcVolume": 71.200518,
       "at75": {

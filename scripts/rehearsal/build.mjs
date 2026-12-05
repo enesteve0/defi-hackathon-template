@@ -31,6 +31,7 @@ const LOG_REQUEST_INTERVAL_MS = 1_250;
 const REQUEST_ATTEMPTS = 6;
 const OUTPUT_DIR = new URL('../../app/public/data/', import.meta.url);
 const OUTPUT = new URL('rehearsal.json', OUTPUT_DIR);
+const WEEKDAY_OUTPUT = new URL('weekday-control.json', import.meta.url);
 
 const METHOD = 'Each weekend uses the last Chainlink EUR/USD round before the close. The rehearsal applies the inward-rounded price bounds to the exact pre-swap and post-swap sqrtPriceX96 from StateView and ordered Swap events. Whole ticks are displayed for context.';
 const CAVEATS = [
@@ -42,13 +43,29 @@ const CAVEATS = [
   'These data do not show that weekends are worse than weekdays.',
 ];
 
-function newYorkClose(date) {
+function newYorkTime(date, hour) {
   // At 17:00 UTC, New York has already passed any early-morning clock change.
-  const wallClock = date + 17 * 3_600_000;
-  const zone = NY_CLOCK.formatToParts(wallClock).find(({ type }) => type === 'timeZoneName').value;
+  const zone = NY_CLOCK.formatToParts(date + 17 * 3_600_000).find(({ type }) => type === 'timeZoneName').value;
   const [, sign, hours, minutes] = /^GMT([+-])(\d{2}):(\d{2})$/.exec(zone);
   const offsetSeconds = (sign === '+' ? 1 : -1) * (Number(hours) * 60 + Number(minutes)) * 60;
-  return wallClock / 1_000 - offsetSeconds;
+  return date / 1_000 + hour * 3_600 - offsetSeconds;
+}
+
+function studyWindows(weekdayControl) {
+  const windows = [];
+  for (let i = 0; i < WEEKEND_COUNT; i++) {
+    const friday = FIRST_FRIDAY + i * 7 * DAY_MS;
+    if (weekdayControl) {
+      // Two adjacent 48-hour periods in the same week as the Friday closure.
+      for (const previousDays of [4, 2]) {
+        const date = friday - previousDays * DAY_MS;
+        windows.push({ start: newYorkTime(date, 0), end: newYorkTime(date + 2 * DAY_MS, 0) });
+      }
+    } else {
+      windows.push({ start: newYorkTime(friday, 17), end: newYorkTime(friday + 2 * DAY_MS, 17) });
+    }
+  }
+  return windows;
 }
 
 function iso(seconds) {
@@ -288,31 +305,33 @@ function refusedStats(amounts, followedByCorrectingSwapWithin60s) {
     followedByCorrectingSwapWithin60s };
 }
 
-async function writeDataset(dataset) {
-  await mkdir(OUTPUT_DIR, { recursive: true });
-  const temporary = new URL(`.rehearsal-${process.pid}-${Date.now()}.json`, OUTPUT_DIR);
+async function writeDataset(dataset, output) {
+  const directory = new URL('.', output);
+  await mkdir(directory, { recursive: true });
+  const temporary = new URL(`.rehearsal-${process.pid}-${Date.now()}.json`, directory);
   try {
     await writeFile(temporary, `${JSON.stringify(dataset, null, 2)}\n`, { flag: 'wx' });
-    await rename(temporary, OUTPUT);
+    await rename(temporary, output);
   } finally {
     await rm(temporary, { force: true });
   }
 }
 
 async function main() {
+  const args = process.argv.slice(2);
+  const weekdayControl = args.length === 1 && args[0] === '--weekday-control';
+  if (args.length && !weekdayControl) throw new Error('Usage: node scripts/rehearsal/build.mjs [--weekday-control]');
   const [chainId, head, genesis] = await Promise.all([rpc('eth_chainId'), blockAt('latest'), blockAt('0x0')]);
   if (Number(chainId) !== CHAIN_ID) throw new Error(`Expected chain ${CHAIN_ID}, received ${chainId}`);
 
   const widths = WIDTHS.map((ticks) => ({ ticks, ...counts() }));
-  const weekends = [];
+  const observations = [];
   const refusedAmounts = [];
   const closest = { gap: Infinity };
   let followedTotal = 0;
   let lower = genesis;
-  for (let i = 0; i < WEEKEND_COUNT; i++) {
-    const friday = FIRST_FRIDAY + i * 7 * DAY_MS;
-    const start = newYorkClose(friday);
-    const end = newYorkClose(friday + 2 * DAY_MS);
+  const windows = studyWindows(weekdayControl);
+  for (const [i, { start, end }] of windows.entries()) {
     const before = await blockBefore(start, lower, head);
     const last = await blockBefore(end, before, head);
     const [reference, opening, swaps] = await Promise.all([
@@ -323,11 +342,12 @@ async function main() {
     const summary = summarizeWindow(swaps, opening, reference, widths, refusedAmounts, closest);
     const { at75, maxAbsDeviationTicks, usdcVolume, followedWithin60s } = summary;
     followedTotal += followedWithin60s;
-    weekends.push({
+    observations.push({
       start: iso(start), end: iso(end), referenceRound: reference.round, referencePrice: reference.price,
+      preWindowBlock: before.number, lastWindowBlock: last.number,
       swaps: swaps.length, usdcVolume, at75, maxAbsDeviationTicks,
     });
-    console.error(`${i + 1}/${WEEKEND_COUNT} ${iso(start)} to ${iso(end)} (${(end - start) / 3_600}h): ` +
+    console.error(`${i + 1}/${windows.length} ${iso(start)} to ${iso(end)} (${(end - start) / 3_600}h): ` +
       `${swaps.length} swaps, ${usdcVolume.toFixed(6)} USDC, ${at75.refused} refused at ${DEMO_WIDTH}`);
     lower = last;
   }
@@ -338,12 +358,19 @@ async function main() {
     first: exampleSwap(closest.first, 'refused'),
     second: exampleSwap(closest.second, 'corrective-outside'),
   } : null;
-  await writeDataset({
-    generatedAt: new Date().toISOString(), chainId: CHAIN_ID, pool: POOL, feed: FEED,
-    method: METHOD, widths, weekends, refusedAt75, examplePair, caveats: CAVEATS,
-  });
+  const metadata = { generatedAt: new Date().toISOString(), chainId: CHAIN_ID, pool: POOL, feed: FEED };
+  if (weekdayControl) {
+    await writeDataset({
+      ...metadata, method: 'Two 48-hour windows per week beginning at 00:00 New York time on Monday and Wednesday. Each holds the last pre-window Chainlink observation fixed for comparison. The actual open-session hook applies no band after a qualifying post-open round.',
+      widths, windows: observations, caveats: CAVEATS,
+    }, WEEKDAY_OUTPUT);
+  } else {
+    await writeDataset({
+      ...metadata, method: METHOD, widths, weekends: observations, refusedAt75, examplePair, caveats: CAVEATS,
+    }, OUTPUT);
+  }
   console.table(widths);
-  console.log(`${weekends.reduce((sum, weekend) => sum + weekend.swaps, 0)} swaps across ${weekends.length} weekends.`);
+  console.log(`${observations.reduce((sum, w) => sum + w.swaps, 0)} swaps across ${windows.length} windows.`);
   console.table([refusedAt75]);
 }
 

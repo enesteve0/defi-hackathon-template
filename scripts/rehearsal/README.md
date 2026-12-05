@@ -13,3 +13,9 @@ A swap ending within the band is in-band. A swap ending outside is corrective on
 Run `node --test scripts/rehearsal/price-band.test.mjs` to check both exact bounds against the values stored on Fuji at block 62,109,861, the correction and overshoot rules, and a historical edge case where a rounded tick touches the boundary but the price remains outside.
 
 These labels describe swaps that settled in one thin pool without the hook. A live hook would change prices, fees and trader behaviour. The counts say nothing about LP profit or loss or money saved. The widths describe this sample and give no recommendation. The sample does not show that weekends are worse than weekdays.
+
+## Weekday comparison
+
+Run `node scripts/rehearsal/build.mjs --weekday-control` to regenerate [the weekday observations](weekday-control.json) independently of the weekend export. This uses the same pool, feed, reference proof and price math over two 48-hour windows per study week, Monday through Tuesday and Wednesday through Thursday in New York. The benchmark is artificially frozen at the start of each window. Actual open-session swaps on Seans carry no such band after the feed confirms reopening.
+
+At ±75 ticks, 34 of 214 weekend swaps (15.9%) and 305 of 1,457 weekday swaps (20.9%) would have been refused under their respective frozen references. The two busiest weekday windows account for 999 swaps. Market conditions, trade mix and time of day differ. This comparison documents the cost of one hypothetical policy in one pool. It cannot establish that closing the external FX market caused the deviations.
