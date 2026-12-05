@@ -18,6 +18,7 @@ import { quoteExactIn, refusalOf, type Refusal } from "@/lib/quote";
 import { RefusalNote } from "./Refusal";
 import { SwapFields, useSwapForm } from "./SwapForm";
 import { AddressLink, HookPending, TxLink } from "./ui";
+import { WithdrawalPreview } from "./WithdrawalPreview";
 
 const PRESETS = ["0,1", "0,5", "2"];
 /** Accept up to 1% less than the fresh quote. */
@@ -326,6 +327,9 @@ export function WalletActions() {
             </div>
           ) : null}
         </dl>
+        {pool && fuji.pool.positionTokenId !== null && (
+          <WithdrawalPreview pool={pool} tokenId={fuji.pool.positionTokenId} />
+        )}
         <div className="mt-6">
           {!pool ? (
             <HookPending>Kanca adresi yayımlandığında bu panel etkinleşir.</HookPending>
@@ -343,8 +347,7 @@ export function WalletActions() {
             </div>
           ) : (
             <p className="text-[0.875rem] leading-relaxed text-dim">
-              Bu sayfada çekim düğmesi yok: pozisyonu yalnızca sahibi çekebilir. Koruma sırasında
-              yapılan çekim işlemi zincire yazıldığında Makbuzlar bölümünde ve burada listelenir.
+              Kayıtlı bir likidite çekimi henüz eklenmedi.
             </p>
           )}
         </div>

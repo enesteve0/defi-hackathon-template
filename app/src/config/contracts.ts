@@ -305,6 +305,14 @@ export const stateViewAbi = parseAbi([
   "function getLiquidity(bytes32 poolId) view returns (uint128 liquidity)",
 ]);
 
+export const positionManagerAbi = parseAbi([
+  POOL_KEY_STRUCT,
+  "function ownerOf(uint256 tokenId) view returns (address)",
+  "function getPositionLiquidity(uint256 tokenId) view returns (uint128)",
+  "function getPoolAndPositionInfo(uint256 tokenId) view returns (PoolKey poolKey, uint256 info)",
+  "function modifyLiquidities(bytes unlockData, uint256 deadline) payable",
+]);
+
 /**
  * Uniswap v4 V4Quoter. Call with eth_call / simulateContract: it needs no
  * wallet, balance or allowance. When the hook refuses, it reverts with

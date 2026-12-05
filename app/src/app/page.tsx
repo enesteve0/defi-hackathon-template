@@ -30,7 +30,7 @@ export default function Home() {
             id="cuzdan"
             index="03"
             title="Gerçek takas ve likidite çekme"
-            lead="Önizlemenin ötesi: kendi cüzdanınızla zincire yazılan işlemler."
+            lead="Cüzdanınızla takas yapabilir veya demo pozisyonundan likidite çekimini cüzdansız deneyebilirsiniz."
           >
             <WalletActions />
           </Section>

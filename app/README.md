@@ -18,6 +18,8 @@ pnpm test                 # calendar, price, permission-bit and formatting math
 
 `pnpm build` writes a static site to `out/` (`output: "export"`); any static host can serve it. Set `NEXT_PUBLIC_BASE_PATH` (for example `/repository-name`) at build time when the site is not served from the domain root.
 
+In the liquidity card, **%10 çekimi önizle** checks the configured NFT position against the Seans pool. It reads the current owner and remaining position liquidity, then simulates the same decrease-and-transfer actions as the recorded withdrawal. All calls use one Fuji block. The zero minimum token amounts test whether the exit can execute. The result reports liquidity units, and the historical withdrawal has its own receipt link.
+
 ## Configuration
 
 `src/config/fuji.json` is the only file that changes after a contract deploy: `hook`, `pool.poolId`, `pool.positionTokenId` and `receipts`. While `hook` is `null`, every value that needs the hook shows "Kanca henüz deploy edilmedi" instead of a number.
