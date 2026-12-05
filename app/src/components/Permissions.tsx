@@ -56,7 +56,7 @@ export function Permissions() {
                   label={`${hook.address} adresini explorer'da aç`}
                 >
                   {hook.address.slice(0, -4)}
-                  <span className="text-lamp">{hook.address.slice(-4)}</span>
+                  <span className="rounded-sm bg-raise px-0.5 text-paper">{hook.address.slice(-4)}</span>
                 </ExternalLink>
               </dd>
             </div>
@@ -66,7 +66,7 @@ export function Permissions() {
                 {hook.verified ? (
                   <ExternalLink
                     href={`${addressUrl(hook.address)}#code`}
-                    className="num inline-flex items-center gap-2 rounded-full border border-lamp px-2.5 py-1 text-[0.75rem] text-lamp hover:bg-lamp hover:text-ink"
+                    className="num inline-flex items-center gap-2 rounded-full border border-control px-2.5 py-1 text-[0.75rem] text-paper hover:border-dim hover:bg-raise"
                   >
                     <Check className="size-3.5" /> Explorer&apos;da doğrulandı
                   </ExternalLink>
@@ -85,7 +85,7 @@ export function Permissions() {
           </dl>
           {exitFree ? (
             <p className="mt-5 border-t border-rule pt-4 text-[0.9375rem] leading-relaxed">
-              <span className="text-lamp">İki likidite çekme biti de kapalı.</span> PoolManager,
+              <span className="font-semibold text-paper">İki likidite çekme biti de kapalı.</span> PoolManager,
               likidite çekilirken bu kancayı hiç çağırmaz; kanca bir LP&apos;nin çıkışını
               engelleyemez.{" "}
               <span className="text-dim">
@@ -119,8 +119,8 @@ export function Permissions() {
           const on = mask !== null ? isBitSet(mask, flag.bit) : EXPECTED_BITS.includes(flag.bit);
           const isExit = REMOVE_LIQUIDITY_BITS.includes(flag.bit);
           const state = decoded ? (on ? "AÇIK" : "KAPALI") : on ? "BEKLENEN: AÇIK" : "BEKLENEN: KAPALI";
-          const lamp = `${decoded ? "" : "border-dashed"} ${on ? "border-lamp" : "border-edge"} ${
-            decoded && on ? "bg-lamp" : ""
+          const lamp = `${decoded ? "" : "border-dashed"} ${on ? "border-paper" : "border-edge"} ${
+            decoded && on ? "bg-paper" : ""
           }`;
 
           return (
@@ -135,7 +135,7 @@ export function Permissions() {
               </span>
               <span
                 className={`eyebrow col-start-3 pt-0.5 sm:col-start-5 sm:row-start-1 sm:text-right ${
-                  on ? "text-lamp" : "text-faint"
+                  on ? "text-paper" : "text-faint"
                 }`}
               >
                 {state}

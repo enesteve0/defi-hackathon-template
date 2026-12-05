@@ -374,7 +374,7 @@ export function StatusCard() {
         {/* strip */}
         <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 border-b border-rule px-5 py-3 sm:px-6">
           <p className="eyebrow">
-            <span className="text-lamp">01</span> · SEANS DURUMU
+            <span className="text-faint">01</span> · SEANS DURUMU
           </p>
           <p className="eyebrow">
             {board.source === "chain"

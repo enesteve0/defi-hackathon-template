@@ -284,9 +284,9 @@ export function Rehearsal() {
           const isDemo = row.ticks === demoWidth;
           return (
             <li key={row.ticks} className="px-4 py-3.5">
-              <p className={`num text-[0.9375rem] font-medium ${isDemo ? "text-lamp" : "text-paper"}`}>
+              <p className={`num text-[0.9375rem] font-medium text-paper`}>
                 ±{fmtNumber(row.ticks)} tick
-                {isDemo ? <span className="ml-2 text-[0.75rem] font-normal">demo ayarı</span> : null}
+                {isDemo ? <span className="ml-2 text-[0.75rem] font-normal text-dim">demo ayarı</span> : null}
               </p>
               <dl className="mt-2 space-y-1 text-[0.8125rem]">
                 {[
@@ -322,9 +322,9 @@ export function Rehearsal() {
               const isDemo = row.ticks === demoWidth;
               return (
                 <tr key={row.ticks} className="border-b border-rule last:border-b-0">
-                  <th scope="row" className={`px-4 py-3 font-medium ${isDemo ? "text-lamp" : "text-paper"}`}>
+                  <th scope="row" className={`px-4 py-3 font-medium text-paper`}>
                     ±{fmtNumber(row.ticks)}
-                    {isDemo ? <span className="ml-2 text-[0.75rem] font-normal">demo ayarı</span> : null}
+                    {isDemo ? <span className="ml-2 text-[0.75rem] font-normal text-dim">demo ayarı</span> : null}
                   </th>
                   <td className="px-4 py-3 text-right text-paper">{fmtNumber(row.inBand)}</td>
                   <td className="px-4 py-3 text-right text-paper">{fmtNumber(row.correctiveOutside)}</td>

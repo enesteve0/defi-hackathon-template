@@ -22,7 +22,7 @@ export function Section({
     <section id={id} aria-labelledby={`${id}-title`} className="border-t border-rule">
       <div className="mx-auto grid max-w-[1180px] gap-x-10 gap-y-8 px-5 py-14 sm:px-8 lg:grid-cols-12 lg:py-20">
         <header className="lg:col-span-4">
-          <p className="eyebrow text-lamp">{index}</p>
+          <p className="num text-[0.75rem] text-faint">{index}</p>
           <h2 id={`${id}-title`} className="section-title mt-3">
             {title}
           </h2>

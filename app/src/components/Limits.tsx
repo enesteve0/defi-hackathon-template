@@ -31,7 +31,7 @@ export function Limits() {
       <ol className="border-t border-rule">
         {limits.map((limit, index) => (
           <li key={limit} className="flex gap-4 border-b border-rule py-4 sm:gap-6 sm:py-5">
-            <span className="num w-6 flex-none pt-1 text-[0.75rem] text-lamp">{String(index + 1).padStart(2, "0")}</span>
+            <span className="num w-6 flex-none pt-1 text-[0.75rem] text-faint">{String(index + 1).padStart(2, "0")}</span>
             <p className="text-[1.0625rem] leading-relaxed text-paper sm:text-[1.125rem]">{limit}</p>
           </li>
         ))}

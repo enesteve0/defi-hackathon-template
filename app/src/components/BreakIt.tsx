@@ -322,16 +322,16 @@ export function BreakIt() {
         </div>
         <ol className="mt-6 space-y-3 border-t border-rule pt-5 text-[0.875rem] leading-relaxed text-dim">
           <li className="flex gap-3">
-            <span className="num text-[0.75rem] text-lamp">1</span>
+            <span className="num text-[0.75rem] text-faint">1</span>
             Korumadayken takas bandın içinde bitiyorsa geçer.
           </li>
           <li className="flex gap-3">
-            <span className="num text-[0.75rem] text-lamp">2</span>
+            <span className="num text-[0.75rem] text-faint">2</span>
             Bandın dışında başlayan takas, aynı tarafta kalıp referansa kesinlikle yaklaşarak
             bitiyorsa geçer.
           </li>
           <li className="flex gap-3">
-            <span className="num text-[0.75rem] text-lamp">3</span>
+            <span className="num text-[0.75rem] text-faint">3</span>
             Diğer her takası kanca geri çevirir; havuz fiyatı değişmez.
           </li>
         </ol>

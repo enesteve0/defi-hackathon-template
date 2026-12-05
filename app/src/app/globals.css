@@ -143,9 +143,10 @@
       text-decoration-color var(--motion-fast) var(--ease-standard);
   }
 
+  /* Amber is kept for "protected"; a hovered link just firms up. */
   .link:hover {
-    color: var(--color-lamp);
-    text-decoration-color: var(--color-lamp);
+    color: var(--color-paper);
+    text-decoration-color: var(--color-paper);
   }
 
   /* An icon set inside a line of text sits on the text's baseline. */

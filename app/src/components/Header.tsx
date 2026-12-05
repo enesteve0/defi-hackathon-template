@@ -32,7 +32,7 @@ export function Header() {
             </ExternalLink>
           ) : null}
           <p className="flex items-center gap-2 text-[0.8125rem] whitespace-nowrap text-dim">
-            <span className="size-1.5 rounded-full bg-lamp" aria-hidden="true" />
+            <span className="size-1.5 rounded-full bg-dim" aria-hidden="true" />
             <span>
               <span className="max-[359px]:hidden">Avalanche </span>Fuji · <span className="num">{fuji.chainId}</span>
             </span>
