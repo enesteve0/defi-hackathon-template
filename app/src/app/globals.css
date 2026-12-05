@@ -1,5 +1,10 @@
 @import "tailwindcss";
 
+/* The design rules and their check name classes in prose ("uppercase",
+   "transition-all"); keep them out of the class scan so they add nothing. */
+@source not "../../DESIGN.md";
+@source not "../../scripts";
+
 /*
  * Seans: a night-session exchange board.
  * Near-black green ink, warm paper text, and exactly one accent: the amber
